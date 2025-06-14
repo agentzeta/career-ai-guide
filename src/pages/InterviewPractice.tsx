@@ -1,293 +1,138 @@
-import Navigation from '@/components/Navigation';
-import VideoInterviewDemo from '@/components/interview/VideoInterviewDemo';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Video, 
-  Mic, 
-  Play, 
-  Square,
-  RotateCcw,
-  TrendingUp,
-  Clock,
-  MessageSquare,
-  User,
-  Sparkles,
-  ArrowRight
-} from 'lucide-react';
+
+import React, { useState } from "react";
+import Navigation from "@/components/Navigation";
+import VideoInterviewDemo from "@/components/interview/VideoInterviewDemo";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Video, MessageSquare, Target, Award, Clock, TrendingUp } from "lucide-react";
 
 const InterviewPractice = () => {
-  const navigate = useNavigate();
+  const [selectedMode, setSelectedMode] = useState<"ai-chat" | "video" | null>(null);
 
-  const interviewTypes = [
+  const practiceOptions = [
     {
-      id: 1,
-      title: "Technical Interview",
-      description: "Coding challenges and system design questions",
-      duration: "45-60 minutes",
-      difficulty: "Advanced",
-      questions: 25,
-      color: "emerald"
+      id: "ai-chat",
+      title: "AI Chat Interview",
+      description: "Practice with our AI interviewer through text-based conversations",
+      icon: MessageSquare,
+      features: ["Real-time feedback", "Customizable difficulty", "Industry-specific questions"],
+      color: "bg-blue-50 border-blue-200 hover:bg-blue-100"
     },
     {
-      id: 2,
-      title: "Behavioral Interview",
-      description: "STAR method and soft skills assessment",
-      duration: "30-45 minutes", 
-      difficulty: "Intermediate",
-      questions: 15,
-      color: "blue"
-    },
-    {
-      id: 3,
-      title: "Case Study",
-      description: "Problem-solving and analytical thinking",
-      duration: "60-90 minutes",
-      difficulty: "Expert",
-      questions: 8,
-      color: "purple"
+      id: "video",
+      title: "Video Interview",
+      description: "Simulate real interview conditions with video recording and analysis",
+      icon: Video,
+      features: ["Body language analysis", "Speech pattern feedback", "Confidence scoring"],
+      color: "bg-purple-50 border-purple-200 hover:bg-purple-100"
     }
   ];
 
-  const recentSessions = [
-    {
-      id: 1,
-      type: "Technical",
-      date: "2024-06-12",
-      score: 92,
-      feedback: "Excellent problem-solving approach"
-    },
-    {
-      id: 2,
-      type: "Behavioral", 
-      date: "2024-06-10",
-      score: 78,
-      feedback: "Good storytelling, improve eye contact"
-    },
-    {
-      id: 3,
-      type: "Case Study",
-      date: "2024-06-08",
-      score: 85,
-      feedback: "Strong analytical skills demonstrated"
-    }
+  const stats = [
+    { label: "Practice Sessions", value: "0", icon: Target },
+    { label: "Average Score", value: "N/A", icon: Award },
+    { label: "Time Practiced", value: "0 min", icon: Clock },
+    { label: "Improvement", value: "N/A", icon: TrendingUp }
   ];
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'Expert':
-        return 'bg-red-50 text-red-600 border-red-200';
-      case 'Advanced':
-        return 'bg-orange-50 text-orange-600 border-orange-200';
-      case 'Intermediate':
-        return 'bg-yellow-50 text-yellow-600 border-yellow-200';
-      default:
-        return 'bg-green-50 text-green-600 border-green-200';
-    }
-  };
+  if (selectedMode === "video") {
+    return <VideoInterviewDemo onBack={() => setSelectedMode(null)} />;
+  }
 
-  const getTypeColor = (color: string) => {
-    switch (color) {
-      case 'emerald':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
-      case 'blue':
-        return 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100';
-      case 'purple':
-        return 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100';
-      default:
-        return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-    }
-  };
+  if (selectedMode === "ai-chat") {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navigation />
+        <main className="pt-8 pb-16">
+          <div className="max-w-4xl mx-auto px-4">
+            <div className="mb-8">
+              <Button 
+                variant="ghost" 
+                onClick={() => setSelectedMode(null)}
+                className="mb-4"
+              >
+                ← Back to Interview Options
+              </Button>
+              <h1 className="text-3xl font-light text-gray-900 mb-2">AI Chat Interview</h1>
+              <p className="text-gray-600">Practice your interview skills with our AI interviewer</p>
+            </div>
+            
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <MessageSquare className="w-16 h-16 text-blue-600 mx-auto mb-4" />
+                <h3 className="text-xl font-medium text-gray-900 mb-2">AI Chat Interview Coming Soon</h3>
+                <p className="text-gray-600 mb-6">
+                  We're building an advanced AI interviewer that will help you practice with realistic scenarios.
+                </p>
+                <Button disabled className="bg-gray-400">
+                  Start Chat Interview
+                </Button>
+              </div>
+            </Card>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
-      
-      <main className="pt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Header */}
-          <div className="text-center mb-16">
-            <div className="flex items-center justify-center mb-4">
-              <Sparkles className="w-8 h-8 text-emerald-600 mr-3" />
-              <h1 className="text-4xl font-light text-gray-900">Interview Practice</h1>
-            </div>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Master your interview skills with AI-powered feedback and real-time analysis
+      <main className="pt-8 pb-16">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="text-center mb-12">
+            <h1 className="text-3xl font-light text-gray-900 mb-4">Interview Practice</h1>
+            <p className="text-lg text-gray-600 font-light">
+              Build confidence with AI-powered interview simulations
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main Practice Area */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* AI Video Interview Demo */}
-              <VideoInterviewDemo />
-
-              {/* Practice Session Card */}
-              <Card className="border-0 shadow-sm bg-white p-8">
-                <h3 className="text-2xl font-light text-gray-900 mb-8">Choose Your Practice Session</h3>
-                
-                <div className="space-y-4 mb-8">
-                  {interviewTypes.map((type) => (
-                    <div key={type.id} className={`p-6 rounded-xl border transition-all duration-200 cursor-pointer ${getTypeColor(type.color)}`}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3 mb-3">
-                            <h4 className="text-lg font-medium">{type.title}</h4>
-                            <Badge className={`border ${getDifficultyColor(type.difficulty)}`}>
-                              {type.difficulty}
-                            </Badge>
-                          </div>
-                          <p className="text-gray-600 mb-4">{type.description}</p>
-                          <div className="flex items-center space-x-6 text-sm text-gray-500">
-                            <div className="flex items-center space-x-2">
-                              <Clock size={16} />
-                              <span>{type.duration}</span>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <MessageSquare size={16} />
-                              <span>{type.questions} questions</span>
-                            </div>
-                          </div>
-                        </div>
-                        <Button className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg">
-                          Start Practice
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Video Practice Interface */}
-                <div className="border border-gray-200 rounded-xl p-8 bg-gray-50">
-                  <div className="aspect-video bg-gray-900 rounded-lg mb-6 flex items-center justify-center">
-                    <div className="text-center">
-                      <Video className="mx-auto mb-3 text-white/60" size={64} />
-                      <p className="text-white/80 text-lg">Ready to begin your practice session</p>
-                      <p className="text-white/60 text-sm mt-1">Click "Start Recording" when you're ready</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-center space-x-4">
-                    <Button className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg">
-                      <Square size={18} className="mr-2" />
-                      Start Recording
-                    </Button>
-                    <Button variant="outline" className="border-gray-300 px-6 py-3 rounded-lg">
-                      <Mic size={18} className="mr-2" />
-                      Test Audio
-                    </Button>
-                    <Button variant="outline" className="border-gray-300 px-6 py-3 rounded-lg">
-                      <RotateCcw size={18} className="mr-2" />
-                      Reset
-                    </Button>
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            {stats.map((stat, index) => (
+              <Card key={index} className="p-6 text-center">
+                <stat.icon className="w-8 h-8 text-blue-600 mx-auto mb-3" />
+                <div className="text-2xl font-light text-gray-900 mb-1">{stat.value}</div>
+                <div className="text-sm text-gray-600">{stat.label}</div>
               </Card>
-
-              {/* Recent Sessions */}
-              <Card className="border-0 shadow-sm bg-white p-8">
-                <h3 className="text-2xl font-light text-gray-900 mb-8">Recent Practice Sessions</h3>
-                <div className="space-y-4">
-                  {recentSessions.map((session) => (
-                    <div key={session.id} className="flex items-center justify-between p-6 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center">
-                          <Play className="text-emerald-600" size={20} />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-gray-900">{session.type} Interview</h4>
-                          <p className="text-sm text-gray-500">{session.date}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <span className="text-lg font-medium text-gray-900">{session.score}%</span>
-                          <TrendingUp className="text-emerald-600" size={16} />
-                        </div>
-                        <p className="text-sm text-gray-500">{session.feedback}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-8">
-              {/* Performance Stats */}
-              <Card className="border-0 shadow-sm bg-white p-6">
-                <h3 className="text-xl font-light text-gray-900 mb-6">Your Progress</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-gray-600">Sessions Completed</span>
-                    <span className="text-xl font-medium text-gray-900">24</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-gray-600">Average Score</span>
-                    <span className="text-xl font-medium text-emerald-600">85%</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-gray-600">Best Score</span>
-                    <span className="text-xl font-medium text-blue-600">96%</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-gray-600">Practice Time</span>
-                    <span className="text-xl font-medium text-gray-900">12.5h</span>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Tips */}
-              <Card className="border-0 shadow-sm bg-white p-6">
-                <h3 className="text-xl font-light text-gray-900 mb-6">Pro Tips</h3>
-                <div className="space-y-4">
-                  <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
-                    <p className="text-sm text-emerald-800">💡 Maintain eye contact with the camera</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
-                    <p className="text-sm text-blue-800">🗣️ Speak clearly and at a moderate pace</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-purple-50 border border-purple-200">
-                    <p className="text-sm text-purple-800">⏰ Take time to think before answering</p>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Quick Actions */}
-              <Card className="border-0 shadow-sm bg-white p-6">
-                <h3 className="text-xl font-light text-gray-900 mb-6">Quick Actions</h3>
-                <div className="space-y-3">
-                  <Button variant="outline" className="w-full justify-start border-gray-300 hover:bg-gray-50">
-                    <User size={16} className="mr-3" />
-                    View Detailed Feedback
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start border-gray-300 hover:bg-gray-50">
-                    <TrendingUp size={16} className="mr-3" />
-                    Performance Analytics
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start border-gray-300 hover:bg-gray-50">
-                    <MessageSquare size={16} className="mr-3" />
-                    Question Bank
-                  </Button>
-                </div>
-              </Card>
-            </div>
+            ))}
           </div>
 
-          {/* Call to Action */}
-          <div className="text-center pt-16 border-t border-gray-200 mt-16">
-            <Button
-              size="lg"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
-              onClick={() => navigate('/jobs')}
-            >
-              Find Jobs That Match Your Skills
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Button>
-            <p className="text-sm text-gray-500 mt-2">Ready to apply what you've practiced? Browse job opportunities</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {practiceOptions.map((option) => (
+              <Card key={option.id} className={`p-6 cursor-pointer transition-all ${option.color}`} onClick={() => setSelectedMode(option.id as any)}>
+                <div className="flex items-start space-x-4">
+                  <div className="p-3 bg-white rounded-lg shadow-sm">
+                    <option.icon className="w-6 h-6 text-gray-700" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-medium text-gray-900 mb-2">{option.title}</h3>
+                    <p className="text-gray-600 mb-4">{option.description}</p>
+                    <div className="space-y-2">
+                      {option.features.map((feature, index) => (
+                        <Badge key={index} variant="secondary" className="mr-2">
+                          {feature}
+                        </Badge>
+                      ))}
+                    </div>
+                    <Button className="mt-4 w-full bg-gray-900 hover:bg-gray-800">
+                      Start Practice
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
+
+          <Card className="mt-12 p-6 bg-blue-50 border-blue-200">
+            <div className="text-center">
+              <h3 className="text-lg font-medium text-blue-900 mb-2">Pro Tip</h3>
+              <p className="text-blue-700">
+                Regular practice is key to interview success. Aim for at least 2-3 practice sessions per week 
+                to build confidence and improve your responses.
+              </p>
+            </div>
+          </Card>
         </div>
       </main>
     </div>

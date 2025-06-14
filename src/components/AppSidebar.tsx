@@ -30,7 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const navigationItems = [
   {
-    title: "Dashboard",
+    title: "Home",
     url: "/dashboard",
     icon: Home,
   },
@@ -93,14 +93,14 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center space-x-2 px-2 py-2">
-          <Brain className="text-black" size={24} />
-          <span className="text-lg font-light text-gray-900">CareerAI Pro</span>
+          <Brain className="text-blue-600" size={24} />
+          <span className="text-lg font-light text-blue-900">CareerAI Pro</span>
         </div>
       </SidebarHeader>
       
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-blue-700">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navigationItems.map((item) => {
@@ -108,7 +108,7 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                      <Link to={item.url}>
+                      <Link to={item.url} className={`${isActive(item.url) ? 'text-blue-700 bg-blue-50' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
                         <Icon size={16} />
                         <span>{item.title}</span>
                       </Link>
@@ -127,14 +127,14 @@ export function AppSidebar() {
             <SidebarMenu>
               {user && (
                 <SidebarMenuItem>
-                  <div className="flex items-center space-x-2 px-2 py-1 text-sm text-gray-600">
+                  <div className="flex items-center space-x-2 px-2 py-1 text-sm text-blue-600">
                     <User size={14} />
                     <span className="truncate">{user.email}</span>
                   </div>
                 </SidebarMenuItem>
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleSignOut}>
+                <SidebarMenuButton onClick={handleSignOut} className="text-blue-600 hover:text-blue-800 hover:bg-blue-50">
                   <LogOut size={16} />
                   <span>Sign Out</span>
                 </SidebarMenuButton>
