@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import Navigation from '@/components/Navigation';
+import AppLayout from '@/components/AppLayout';
 import BlankSlateSection from "@/components/assessment/BlankSlateSection";
 import AssessmentModeSelection from "@/components/assessment/AssessmentModeSelection";
 import AssessmentInterface from "@/components/assessment/AssessmentInterface";
@@ -109,24 +109,19 @@ const SkillAssessment = () => {
 
   if (showResults) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navigation />
-        <main className="pt-4 pb-16">
-          <div className="max-w-6xl mx-auto px-4">
-            <AssessmentResults
-              overallScore={mockResults.overallScore}
-              industryPercentile={mockResults.industryPercentile}
-              skillResults={mockResults.skillResults}
-              assessmentType={assessmentCriteria.join(', ')}
-              onRetakeAssessment={() => {
-                setShowResults(false);
-                setHasAssessmentData(false);
-                setHasCompletedSetup(false);
-              }}
-            />
-          </div>
-        </main>
-      </div>
+      <AppLayout>
+        <AssessmentResults
+          overallScore={mockResults.overallScore}
+          industryPercentile={mockResults.industryPercentile}
+          skillResults={mockResults.skillResults}
+          assessmentType={assessmentCriteria.join(', ')}
+          onRetakeAssessment={() => {
+            setShowResults(false);
+            setHasAssessmentData(false);
+            setHasCompletedSetup(false);
+          }}
+        />
+      </AppLayout>
     );
   }
 
