@@ -2,122 +2,158 @@
 import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 const questions = [
   {
-    id: "industry",
-    question: "Which industries are you interested in?",
-    options: [
-      "Technology", "Healthcare", "Finance", "Design", "Education", "Other",
-    ],
+    id: "experience",
+    question: "How many years of professional experience do you have?",
+    type: "radio",
+    options: ["0-2 years", "3-5 years", "6-10 years", "10+ years"],
   },
   {
-    id: "role",
-    question: "Which type of roles most appeal to you?",
-    options: [
-      "Leadership", "Individual Contributor", "Creative", "Technical", "Business Development", "Other",
-    ],
+    id: "role_type",
+    question: "Which best describes your current or desired role?",
+    type: "radio",
+    options: ["Individual Contributor", "Team Lead", "Manager", "Senior Leadership", "C-Level Executive"],
   },
   {
-    id: "skills",
-    question: "What are your top skills?",
-    options: [
-      "Graphic Design", "Software Engineering", "Marketing", "Project Management", "Data Science", "Other",
-    ],
+    id: "skills_confidence",
+    question: "Rate your confidence in your technical skills:",
+    type: "radio",
+    options: ["Beginner", "Intermediate", "Advanced", "Expert"],
   },
+  {
+    id: "leadership_experience",
+    question: "Describe your leadership or mentoring experience:",
+    type: "textarea",
+    placeholder: "Share any experience leading teams, mentoring colleagues, or driving initiatives..."
+  },
+  {
+    id: "career_goals",
+    question: "What are your primary career goals for the next 2-3 years?",
+    type: "textarea",
+    placeholder: "Describe where you see your career heading and what you hope to achieve..."
+  }
 ];
 
-const diagnosticsTemplate = (answers: any) => {
-  return (
-    <div>
-      <p className="mb-1">
-        <b>Diagnostics:</b>
-      </p>
-      <ul className="mb-2 ml-4 list-disc text-sm text-muted-foreground">
-        <li>
-          <b>Preferred Industries:</b> {answers["industry"] ? answers["industry"].join(", ") : "--"}
-        </li>
-        <li>
-          <b>Affinity:</b>{" "}
-          {answers["role"] ? (
-            answers["role"].includes("Leadership") ? "Leadership roles" : answers["role"].join(", ")
-          ) : "--"}
-        </li>
-        <li>
-          <b>Skills:</b> {answers["skills"] ? answers["skills"].join(", ") : "--"}
-        </li>
-      </ul>
-      <div className="text-green-700 font-medium">
-        Thank you! Your results help us personalize your career journey.
-      </div>
-    </div>
-  );
-};
+interface AssessmentQuestionnaireProps {
+  onComplete?: (responses: any) => void;
+}
 
-export default function AssessmentQuestionnaire() {
+export default function AssessmentQuestionnaire({ onComplete }: AssessmentQuestionnaireProps) {
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<{ [key: string]: string[] }>({});
+  const [answers, setAnswers] = useState<{ [key: string]: string }>({});
 
-  const q = questions[step];
-  const completed = step >= questions.length;
+  const currentQuestion = questions[step];
+  const isCompleted = step >= questions.length;
 
-  function handleOption(opt: string) {
-    const key = questions[step].id;
-    const prev = answers[key] || [];
-    setAnswers({ ...answers, [key]: prev.includes(opt) ? prev.filter(o => o !== opt) : [...prev, opt] });
+  function handleAnswer(value: string) {
+    setAnswers(prev => ({ ...prev, [currentQuestion.id]: value }));
   }
 
   function handleNext() {
-    setStep((s) => Math.min(s + 1, questions.length));
+    if (step < questions.length - 1) {
+      setStep(prev => prev + 1);
+    } else {
+      // Complete assessment
+      if (onComplete) {
+        onComplete({
+          mode: 'questionnaire',
+          answers,
+          totalQuestions: questions.length
+        });
+      }
+    }
   }
 
   function handleBack() {
-    setStep((s) => Math.max(s - 1, 0));
+    setStep(prev => Math.max(prev - 1, 0));
+  }
+
+  if (isCompleted) {
+    return (
+      <Card className="max-w-2xl mx-auto p-6 border border-gray-200 shadow-sm">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 className="text-xl font-medium text-gray-900 mb-2">Assessment Complete!</h3>
+          <p className="text-gray-600 font-light">
+            Thank you for completing the questionnaire. We're analyzing your responses to provide personalized insights.
+          </p>
+        </div>
+      </Card>
+    );
   }
 
   return (
-    <Card className="max-w-lg mx-auto p-4">
-      {completed ? (
-        diagnosticsTemplate(answers)
-      ) : (
-        <>
-          <div className="mb-4">
-            <span className="text-sm text-muted-foreground">Question {step + 1} of {questions.length}</span>
-            <div className="font-semibold text-lg mb-2">{q.question}</div>
-            <div className="flex flex-wrap gap-2">
-              {q.options.map((opt) => (
-                <Button
-                  key={opt}
-                  type="button"
-                  size="sm"
-                  variant={answers[q.id]?.includes(opt) ? "secondary" : "outline"}
-                  className={answers[q.id]?.includes(opt) ? "bg-openai-green/20 text-openai-green" : ""}
-                  onClick={() => handleOption(opt)}
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
+    <Card className="max-w-2xl mx-auto p-6 border border-gray-200 shadow-sm">
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-sm text-gray-600 font-light">
+            Question {step + 1} of {questions.length}
+          </span>
+          <div className="w-32 bg-gray-200 rounded-full h-2">
+            <div 
+              className="bg-black h-2 rounded-full transition-all duration-300"
+              style={{ width: `${((step + 1) / questions.length) * 100}%` }}
+            />
           </div>
-          <div className="flex justify-between mt-4">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={step === 0}
-              onClick={handleBack}
-            >
-              Back
-            </Button>
-            <Button
-              type="button"
-              onClick={handleNext}
-              disabled={!answers[q.id]?.length}
-            >
-              {step === questions.length - 1 ? "Finish" : "Next"}
-            </Button>
-          </div>
-        </>
-      )}
+        </div>
+        
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          {currentQuestion.question}
+        </h3>
+
+        {currentQuestion.type === "radio" && (
+          <RadioGroup
+            value={answers[currentQuestion.id] || ""}
+            onValueChange={handleAnswer}
+            className="space-y-3"
+          >
+            {currentQuestion.options?.map((option) => (
+              <div key={option} className="flex items-center space-x-3">
+                <RadioGroupItem value={option} id={option} />
+                <Label htmlFor={option} className="font-light cursor-pointer">
+                  {option}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        )}
+
+        {currentQuestion.type === "textarea" && (
+          <Textarea
+            value={answers[currentQuestion.id] || ""}
+            onChange={(e) => handleAnswer(e.target.value)}
+            placeholder={currentQuestion.placeholder}
+            className="min-h-24 font-light"
+          />
+        )}
+      </div>
+
+      <div className="flex justify-between">
+        <Button
+          variant="outline"
+          onClick={handleBack}
+          disabled={step === 0}
+          className="border-gray-300"
+        >
+          Back
+        </Button>
+        <Button
+          onClick={handleNext}
+          disabled={!answers[currentQuestion.id]}
+          className="bg-black text-white hover:bg-gray-800"
+        >
+          {step === questions.length - 1 ? "Complete Assessment" : "Next"}
+        </Button>
+      </div>
     </Card>
   );
 }

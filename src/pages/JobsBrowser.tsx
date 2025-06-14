@@ -4,6 +4,7 @@ import Navigation from "@/components/Navigation";
 import JobFilters from "@/components/jobs/JobFilters";
 import JobCard from "@/components/jobs/JobCard";
 import { useToast } from "@/hooks/use-toast";
+import { Search, Briefcase } from "lucide-react";
 
 const mockJobs = [
   {
@@ -120,13 +121,17 @@ export default function JobsBrowser() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white">
       <Navigation />
-      <main className="pt-16 pb-8">
+      <main className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-4">Find Your Dream Job</h1>
-            <p className="text-xl text-muted-foreground">
+          {/* Header */}
+          <div className="text-center mb-12">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Briefcase className="w-8 h-8 text-gray-400" />
+            </div>
+            <h1 className="text-3xl font-light text-gray-900 mb-4">Find Your Dream Job</h1>
+            <p className="text-lg text-gray-600 font-light leading-relaxed max-w-2xl mx-auto">
               Discover opportunities that match your skills and career goals
             </p>
           </div>
@@ -146,11 +151,11 @@ export default function JobsBrowser() {
             </div>
 
             <div className="lg:col-span-3">
-              <div className="mb-6">
-                <h2 className="text-2xl font-semibold mb-2">
+              <div className="mb-8">
+                <h2 className="text-2xl font-light text-gray-900 mb-4">
                   {filteredJobs.length} Jobs Found
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-gray-600 font-light">
                   {searchTerm && `Results for "${searchTerm}"`}
                   {selectedIndustry && ` in ${selectedIndustry}`}
                   {selectedLocation && ` located in ${selectedLocation}`}
@@ -159,9 +164,12 @@ export default function JobsBrowser() {
 
               <div className="space-y-6">
                 {filteredJobs.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-xl text-muted-foreground mb-4">No jobs found matching your criteria</p>
-                    <p className="text-muted-foreground">Try adjusting your filters or search terms</p>
+                  <div className="text-center py-16">
+                    <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-xl font-light text-gray-900 mb-2">No jobs found</h3>
+                    <p className="text-gray-600 font-light">
+                      Try adjusting your filters or search terms
+                    </p>
                   </div>
                 ) : (
                   filteredJobs.map((job) => (
