@@ -108,7 +108,7 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                      <Link to={item.url} className={`${isActive(item.url) ? 'text-blue-700 bg-blue-50' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
+                      <Link to={item.url} className={`${isActive(item.url) ? 'text-white bg-blue-600 font-medium' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
                         <Icon size={16} />
                         <span>{item.title}</span>
                       </Link>

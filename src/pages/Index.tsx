@@ -29,7 +29,6 @@ const Index = () => {
           <HeroSection onGetStarted={handleGetStarted} />
           <FeaturesGrid />
           <CTASection onGetStarted={handleGetStarted} />
-          <BackgroundPattern />
         </div>
       </AppLayout>
     );
