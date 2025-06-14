@@ -1,20 +1,27 @@
 
-import React, { useState } from "react";
-import Navigation from '@/components/Navigation';
+import React, { useState } from 'react';
+import AppLayout from '@/components/AppLayout';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
-import ResumeBuilderUpload from '@/components/resume/ResumeBuilderUpload';
-import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
+import ResumeTemplateSelector from '@/components/resume/ResumeTemplateSelector';
 import ResumeQuestionnaire from '@/components/resume/ResumeQuestionnaire';
 import ResumeEditor from '@/components/resume/ResumeEditor';
+import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const ResumeBuilder = () => {
-  const [currentStep, setCurrentStep] = useState('welcome'); // welcome, upload, templates, questionnaire, editor, preview
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [resumeData, setResumeData] = useState(null);
-  const [activeTab, setActiveTab] = useState<'resume' | 'cover-letter' | 'portfolio'>('resume');
+  const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState<'welcome' | 'template' | 'questionnaire' | 'editor'>('welcome');
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
+  const [resumeData, setResumeData] = useState<any>(null);
+
+  const handleWelcomeNext = () => {
+    setCurrentStep('template');
+  };
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplate(templateId);
+    setCurrentStep('questionnaire');
   };
 
   const handleQuestionnaireComplete = (data: any) => {
@@ -22,88 +29,42 @@ const ResumeBuilder = () => {
     setCurrentStep('editor');
   };
 
-  const handleResumeExport = (format: string) => {
-    console.log('Exporting resume as:', format);
-    // TODO: Implement export functionality
-  };
-
-  const handleResumeSave = (data: any) => {
-    console.log('Saving resume:', data);
-    // TODO: Implement save functionality
-  };
-
   const renderCurrentStep = () => {
     switch (currentStep) {
-      case 'welcome': 
-        return (
-          <ResumeBuilderWelcome
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            onUploadClick={() => setCurrentStep('upload')}
-            onTemplateClick={() => setCurrentStep('templates')}
-            onQuickBuildClick={() => {
-              setSelectedTemplate('modern-minimal');
-              setCurrentStep('questionnaire');
-            }}
-          />
-        );
-      case 'upload': 
-        return (
-          <ResumeBuilderUpload
-            onBack={() => setCurrentStep('welcome')}
-            onSkip={() => setCurrentStep('templates')}
-          />
-        );
-      case 'templates': 
-        return (
-          <ResumeBuilderTemplates
-            selectedTemplate={selectedTemplate}
-            onTemplateSelect={handleTemplateSelect}
-            onBack={() => setCurrentStep('welcome')}
-            onContinue={() => setCurrentStep('questionnaire')}
-          />
-        );
+      case 'welcome':
+        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
+      case 'template':
+        return <ResumeTemplateSelector onSelect={handleTemplateSelect} />;
       case 'questionnaire':
-        return (
-          <div className="min-h-screen bg-white py-12">
-            <div className="max-w-7xl mx-auto px-6">
-              <ResumeQuestionnaire />
-            </div>
-          </div>
-        );
+        return <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />;
       case 'editor':
-        return (
-          <ResumeEditor
-            initialData={resumeData}
-            templateId={selectedTemplate || 'modern-minimal'}
-            onSave={handleResumeSave}
-            onExport={handleResumeExport}
-          />
-        );
-      default: 
-        return (
-          <ResumeBuilderWelcome
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            onUploadClick={() => setCurrentStep('upload')}
-            onTemplateClick={() => setCurrentStep('templates')}
-            onQuickBuildClick={() => {
-              setSelectedTemplate('modern-minimal');
-              setCurrentStep('questionnaire');
-            }}
-          />
-        );
+        return <ResumeEditor template={selectedTemplate} initialData={resumeData} />;
+      default:
+        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {currentStep !== 'editor' && <Navigation />}
-      
-      <main className={currentStep !== 'editor' ? "pt-20" : ""}>
+    <AppLayout>
+      <div className="min-h-screen">
         {renderCurrentStep()}
-      </main>
-    </div>
+        
+        {/* Call to Action - Only show when not in editor mode */}
+        {currentStep !== 'editor' && (
+          <div className="text-center pt-8 border-t border-gray-200 mt-8">
+            <Button
+              size="lg"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3"
+              onClick={() => navigate('/interview')}
+            >
+              Practice Interview Skills
+              <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
+            <p className="text-sm text-gray-500 mt-2">Prepare for interviews with AI-powered practice sessions</p>
+          </div>
+        )}
+      </div>
+    </AppLayout>
   );
 };
 

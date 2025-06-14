@@ -2,88 +2,101 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Award, BookOpen, FileText, Users, Target, PlayCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { useNavigate } from 'react-router-dom';
+import { 
+  Target, 
+  Award, 
+  Video, 
+  FileText, 
+  CheckCircle2,
+  ArrowRight
+} from 'lucide-react';
 
-const GettingStartedGuide: React.FC = () => {
+const GettingStartedGuide = () => {
+  const navigate = useNavigate();
+
+  const steps = [
+    {
+      id: 1,
+      title: "Take Skills Assessment",
+      description: "Evaluate your current abilities",
+      icon: Award,
+      completed: false,
+      action: () => navigate('/skills')
+    },
+    {
+      id: 2,
+      title: "Set Career Goals",
+      description: "Define your professional objectives",
+      icon: Target,
+      completed: false,
+      action: () => navigate('/goal-selection')
+    },
+    {
+      id: 3,
+      title: "Practice Interviews",
+      description: "Perfect your interview skills",
+      icon: Video,
+      completed: false,
+      action: () => navigate('/interview')
+    },
+    {
+      id: 4,
+      title: "Build Your Resume",
+      description: "Create a winning resume",
+      icon: FileText,
+      completed: false,
+      action: () => navigate('/resume-builder')
+    }
+  ];
+
   return (
-    <Card className="p-6">
+    <Card className="border border-gray-200 shadow-sm bg-white p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-medium text-gray-900">Get Started</h3>
+        <h3 className="text-2xl font-light text-gray-900">Quickstart Guide</h3>
+        <Badge variant="outline" className="text-xs">
+          4 steps
+        </Badge>
       </div>
       
       <div className="space-y-4">
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-              <Award className="w-4 h-4 text-purple-600" />
+        {steps.map((step, index) => {
+          const Icon = step.icon;
+          return (
+            <div 
+              key={step.id} 
+              className="flex items-center justify-between p-4 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors"
+            >
+              <div className="flex items-center space-x-4">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                  step.completed 
+                    ? 'bg-green-100 text-green-600' 
+                    : 'bg-gray-100 text-gray-600'
+                }`}>
+                  {step.completed ? (
+                    <CheckCircle2 size={20} />
+                  ) : (
+                    <Icon size={20} />
+                  )}
+                </div>
+                <div>
+                  <h4 className="font-medium text-gray-900">{step.title}</h4>
+                  <p className="text-sm text-gray-500">{step.description}</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={step.action}
+                className="flex items-center space-x-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+              >
+                <span className="text-sm">Start</span>
+                <ArrowRight size={14} />
+              </Button>
             </div>
-            <div>
-              <h4 className="font-medium text-gray-900">1. Skills Assessment</h4>
-              <p className="text-sm text-gray-600">Discover your strengths</p>
-            </div>
-          </div>
-          <Link to="/skills">
-            <Button variant="outline" size="sm" className="w-full">
-              <PlayCircle className="w-4 h-4 mr-2" />
-              Start Assessment
-            </Button>
-          </Link>
-        </div>
-
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-              <BookOpen className="w-4 h-4 text-blue-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">2. Learning Path</h4>
-              <p className="text-sm text-gray-600">Build relevant skills</p>
-            </div>
-          </div>
-          <Link to="/learning-path">
-            <Button variant="outline" size="sm" className="w-full">
-              <Target className="w-4 h-4 mr-2" />
-              View Courses
-            </Button>
-          </Link>
-        </div>
-
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-              <FileText className="w-4 h-4 text-orange-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">3. Build Resume</h4>
-              <p className="text-sm text-gray-600">Create your profile</p>
-            </div>
-          </div>
-          <Link to="/resume-builder">
-            <Button variant="outline" size="sm" className="w-full">
-              <FileText className="w-4 h-4 mr-2" />
-              Start Building
-            </Button>
-          </Link>
-        </div>
-
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-              <Users className="w-4 h-4 text-green-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">4. Practice Interview</h4>
-              <p className="text-sm text-gray-600">Prepare for success</p>
-            </div>
-          </div>
-          <Link to="/interview">
-            <Button variant="outline" size="sm" className="w-full">
-              <PlayCircle className="w-4 h-4 mr-2" />
-              Start Practice
-            </Button>
-          </Link>
-        </div>
+          );
+        })}
       </div>
     </Card>
   );

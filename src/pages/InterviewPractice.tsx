@@ -1,9 +1,9 @@
-
 import Navigation from '@/components/Navigation';
 import VideoInterviewDemo from '@/components/interview/VideoInterviewDemo';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useNavigate } from 'react-router-dom';
 import { 
   Video, 
   Mic, 
@@ -14,10 +14,13 @@ import {
   Clock,
   MessageSquare,
   User,
-  Sparkles
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 
 const InterviewPractice = () => {
+  const navigate = useNavigate();
+
   const interviewTypes = [
     {
       id: 1,
@@ -271,6 +274,19 @@ const InterviewPractice = () => {
                 </div>
               </Card>
             </div>
+          </div>
+
+          {/* Call to Action */}
+          <div className="text-center pt-16 border-t border-gray-200 mt-16">
+            <Button
+              size="lg"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+              onClick={() => navigate('/jobs')}
+            >
+              Find Jobs That Match Your Skills
+              <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
+            <p className="text-sm text-gray-500 mt-2">Ready to apply what you've practiced? Browse job opportunities</p>
           </div>
         </div>
       </main>

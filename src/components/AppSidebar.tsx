@@ -30,7 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const navigationItems = [
   {
-    title: "Home",
+    title: "Dashboard",
     url: "/dashboard",
     icon: Home,
   },
