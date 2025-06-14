@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import Navigation from '@/components/Navigation';
 import { Card } from '@/components/ui/card';
@@ -19,6 +18,8 @@ import {
   Star
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
+import { Link } from "react-router-dom";
+import { briefcase, fileText } from "lucide-react";
 
 const Dashboard = () => {
   const [timeFrame, setTimeFrame] = useState('week');
@@ -233,6 +234,24 @@ const Dashboard = () => {
                     <Target size={16} className="mr-2" />
                     Take Skill Assessment
                   </Button>
+                  <Link to="/jobs">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                    >
+                      <briefcase size={16} className="mr-2" />
+                      Browse Jobs
+                    </Button>
+                  </Link>
+                  <Link to="/resume-builder">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                    >
+                      <fileText size={16} className="mr-2" />
+                      Resume Builder
+                    </Button>
+                  </Link>
                 </div>
               </Card>
 
