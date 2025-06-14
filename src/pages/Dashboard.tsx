@@ -164,6 +164,19 @@ const Dashboard = () => {
           </div>
         </Card>
       </div>
+
+      {/* Call to Action */}
+      <div className="text-center pt-8 border-t border-gray-200">
+        <Button
+          size="lg"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+          onClick={() => navigate('/skills')}
+        >
+          Start Your Assessment
+          <ArrowRight className="ml-2 w-4 h-4" />
+        </Button>
+        <p className="text-sm text-gray-500 mt-2">Begin your personalized career journey today</p>
+      </div>
     </div>
   );
 };

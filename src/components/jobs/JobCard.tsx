@@ -19,10 +19,10 @@ const JobCard: React.FC<JobCardProps> = ({ job, onApply, onSave }) => {
         <div className="flex-1">
           <div className="flex items-center space-x-2 mb-2">
             <h3 className="text-xl font-medium text-gray-900">{job.title}</h3>
-            {job.isRemote && (
+            {job.remote && (
               <Badge className="bg-blue-100 text-blue-700 border-blue-200">Remote</Badge>
             )}
-            {job.isUrgent && (
+            {job.urgent && (
               <Badge className="bg-red-100 text-red-700 border-red-200">Urgent</Badge>
             )}
           </div>
@@ -54,14 +54,14 @@ const JobCard: React.FC<JobCardProps> = ({ job, onApply, onSave }) => {
       <p className="text-gray-700 mb-4 line-clamp-3">{job.description}</p>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        {job.requiredSkills.slice(0, 4).map((skill, index) => (
+        {job.skills && job.skills.slice(0, 4).map((skill, index) => (
           <Badge key={index} variant="secondary" className="text-xs">
             {skill}
           </Badge>
         ))}
-        {job.requiredSkills.length > 4 && (
+        {job.skills && job.skills.length > 4 && (
           <Badge variant="secondary" className="text-xs">
-            +{job.requiredSkills.length - 4} more
+            +{job.skills.length - 4} more
           </Badge>
         )}
       </div>
@@ -77,7 +77,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, onApply, onSave }) => {
           </Button>
           <Button 
             onClick={() => onApply(job.id)}
-            className="bg-purple-100 hover:bg-purple-200 text-purple-700 border-purple-200"
+            className="bg-pink-100 hover:bg-pink-200 text-pink-700 border-pink-200"
             size="sm"
           >
             Apply Now
