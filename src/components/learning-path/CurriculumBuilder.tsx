@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Sparkles, CheckCircle } from "lucide-react";
 import AvatarSelector from "./AvatarSelector";
 
 const sampleDays = [
@@ -37,45 +38,90 @@ const sampleDays = [
 export default function CurriculumBuilder() {
   const [avatar, setAvatar] = useState("Aria");
   const [showLessons, setShowLessons] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateCurriculum = async () => {
+    setIsGenerating(true);
+    // Simulate AI generation time
+    setTimeout(() => {
+      setIsGenerating(false);
+      setShowLessons(true);
+    }, 2000);
+  };
 
   return (
-    <Card className="max-w-2xl mx-auto p-6 space-y-6 mt-4">
-      <div>
-        <div className="text-lg font-bold mb-2">AI Agent-Guided Curriculum Suggestion</div>
-        <p className="mb-4 text-muted-foreground">
-          Based on your inputs, the AI agent will generate a custom learning path. Ready to begin?
+    <Card className="max-w-3xl mx-auto p-8 border border-gray-200 shadow-sm">
+      <div className="text-center mb-8">
+        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Sparkles className="w-6 h-6 text-gray-600" />
+        </div>
+        <h2 className="text-2xl font-light text-gray-900 mb-3">AI-Powered Curriculum</h2>
+        <p className="text-gray-600 font-light leading-relaxed">
+          Our advanced AI agents will analyze your assessment results and create a personalized learning path with daily lessons, projects, and milestones.
         </p>
-        <Button className="mb-4 bg-openai-green" onClick={() => setShowLessons(true)}>
-          Generate My Curriculum
+      </div>
+
+      <AvatarSelector selected={avatar} onSelect={setAvatar} />
+
+      <div className="text-center mt-8">
+        <Button 
+          className="bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
+          onClick={generateCurriculum}
+          disabled={isGenerating}
+        >
+          {isGenerating ? "Generating Your Path..." : "Generate My Curriculum"}
         </Button>
       </div>
-      <AvatarSelector selected={avatar} onSelect={setAvatar} />
+
       {showLessons && (
-        <div className="mt-8">
-          <div className="mb-4 flex items-center gap-2">
-            <img
-              src={`https://cdn.anam.ai/avatar-${avatar.toLowerCase()}.png`}
-              alt={avatar}
-              className="w-8 h-8 rounded-full"
-              style={{ background: "#eee" }}
-            />
-            <span>
-              <b>{avatar}</b> will guide you through your daily learning plan!
-            </span>
+        <div className="mt-12 space-y-8">
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <img
+                src={`https://cdn.anam.ai/avatar-${avatar.toLowerCase()}.png`}
+                alt={avatar}
+                className="w-10 h-10 rounded-full"
+                style={{ background: "#eee" }}
+              />
+              <div className="text-left">
+                <p className="font-medium text-gray-900">{avatar} is your AI learning guide</p>
+                <p className="text-sm text-gray-600 font-light">Personalized daily learning plan ready!</p>
+              </div>
+            </div>
           </div>
+
           <div className="space-y-6">
             {sampleDays.map((day) => (
-              <div key={day.day} className="border border-white/10 rounded-lg p-4 bg-white/5">
-                <div className="font-semibold mb-1">
-                  Day {day.day}: {day.title}
+              <Card key={day.day} className="p-6 border border-gray-200 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <div className="w-8 h-8 bg-black text-white rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0 mt-1">
+                    {day.day}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-medium text-gray-900 mb-3">
+                      Day {day.day}: {day.title}
+                    </h3>
+                    <ul className="space-y-2">
+                      {day.content.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                          <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                          <span className="font-light">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <ul className="list-disc ml-6 text-sm text-muted-foreground">
-                  {day.content.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+              </Card>
             ))}
+          </div>
+
+          <div className="text-center pt-6">
+            <Button 
+              className="bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
+              onClick={() => window.location.href = '/dashboard'}
+            >
+              Start My Learning Journey
+            </Button>
           </div>
         </div>
       )}

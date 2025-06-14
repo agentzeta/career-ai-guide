@@ -16,16 +16,16 @@ interface AvatarSelectorProps {
 
 export default function AvatarSelector({ selected, onSelect }: AvatarSelectorProps) {
   return (
-    <div>
-      <h3 className="text-lg font-semibold mb-4">Choose Your Preferred Avatar</h3>
-      <div className="flex gap-4 flex-wrap">
+    <div className="text-center">
+      <h3 className="text-lg font-medium text-gray-900 mb-6">Choose Your AI Learning Guide</h3>
+      <div className="flex justify-center gap-4 flex-wrap">
         {avatars.map((avatar) => (
           <button
             key={avatar.name}
-            className={`flex flex-col items-center p-3 border rounded-lg transition-all focus:outline-none ${
+            className={`flex flex-col items-center p-4 border-2 rounded-xl transition-all focus:outline-none ${
               selected === avatar.name
-                ? "border-openai-green bg-openai-green/10"
-                : "border-white/10 hover:bg-white/5"
+                ? "border-black bg-gray-50"
+                : "border-gray-200 hover:border-gray-300"
             }`}
             type="button"
             onClick={() => onSelect(avatar.name)}
@@ -33,15 +33,15 @@ export default function AvatarSelector({ selected, onSelect }: AvatarSelectorPro
             <img
               src={avatar.image}
               alt={avatar.name}
-              className="w-14 h-14 rounded-full mb-2 object-cover"
+              className="w-16 h-16 rounded-full mb-3 object-cover"
               style={{ background: "#eee" }}
             />
-            <span className="font-medium">{avatar.name}</span>
+            <span className="font-medium text-gray-900">{avatar.name}</span>
           </button>
         ))}
       </div>
-      <div className="text-xs text-muted-foreground mt-3">
-        Avatar powered by <a href="https://anam.ai/" target="_blank" rel="noopener noreferrer" className="underline">anam.ai</a>
+      <div className="text-xs text-gray-500 mt-4 font-light">
+        Powered by <a href="https://anam.ai/" target="_blank" rel="noopener noreferrer" className="underline">anam.ai</a>
       </div>
     </div>
   );
