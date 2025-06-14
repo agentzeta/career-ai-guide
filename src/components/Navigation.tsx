@@ -1,116 +1,162 @@
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { 
-  Home, 
-  User, 
-  BookOpen, 
-  Target, 
-  Video, 
-  GraduationCap,
-  Menu,
+  Brain, 
+  Menu, 
   X,
+  Home,
+  Target,
+  BookOpen,
+  Video,
+  Award,
   Briefcase,
-  FileText
+  FileText,
+  User,
+  LogOut
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 const Navigation = () => {
+  const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const { toast } = useToast();
 
-  const navigationItems = [
-    { path: '/dashboard', icon: Home, label: 'Dashboard' },
-    { path: '/skills', icon: Target, label: 'Skills' },
-    { path: '/learning-path', icon: BookOpen, label: 'Learning Path' },
-    { path: '/learning-resources', icon: GraduationCap, label: 'Learning Resources' }, // Renamed
-    { path: '/interview', icon: Video, label: 'Interview Practice' },
-    { path: '/jobs', icon: Briefcase, label: 'Jobs' },
-    { path: '/resume-builder', icon: FileText, label: 'Resume Builder' },
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Signed out",
+        description: "You've been signed out successfully."
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to sign out. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const navigation = [
+    { name: 'Dashboard', href: '/dashboard', icon: Home },
+    { name: 'Learning Path', href: '/learning-path', icon: Target },
+    { name: 'Skills', href: '/skills', icon: Award },
+    { name: 'Interview', href: '/interview', icon: Video },
+    { name: 'Resources', href: '/learning-resources', icon: BookOpen },
+    { name: 'Jobs', href: '/jobs', icon: Briefcase },
+    { name: 'Resume', href: '/resume-builder', icon: FileText },
   ];
 
-  const isActivePath = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/80 border-b border-white/10">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/dashboard" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-openai-green to-openai-purple rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">C</span>
-            </div>
-            <span className="text-xl font-bold gradient-text">CareerAI Pro</span>
+            <Brain className="text-openai-green" size={28} />
+            <span className="text-xl font-bold">CareerAI Pro</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1">
-            {navigationItems.map((item) => (
-              <Link key={item.path} to={item.path}>
-                <Button 
-                  variant={isActivePath(item.path) ? "secondary" : "ghost"}
-                  className={`flex items-center space-x-2 ${
-                    isActivePath(item.path) 
-                      ? 'bg-openai-green/20 text-openai-green' 
-                      : 'hover:bg-white/5'
+          <div className="hidden lg:flex items-center space-x-1">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    isActive(item.href)
+                      ? 'bg-openai-green/10 text-openai-green'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   }`}
                 >
-                  <item.icon size={16} />
-                  <span>{item.label}</span>
-                  {item.path === '/skills' && (
-                    <Badge className="bg-openai-purple text-xs">New</Badge>
-                  )}
-                </Button>
-              </Link>
-            ))}
+                  <Icon size={16} />
+                  <span>{item.name}</span>
+                </Link>
+              );
+            })}
           </div>
 
-          {/* User Profile */}
-          <div className="hidden md:flex items-center space-x-4">
-            <Button variant="ghost" size="sm">
-              <User size={16} className="mr-2" />
-              Profile
+          {/* User Menu */}
+          <div className="hidden lg:flex items-center space-x-4">
+            {user && (
+              <div className="flex items-center space-x-2">
+                <User size={16} className="text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">
+                  {user.email}
+                </span>
+              </div>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogOut size={16} className="mr-2" />
+              Sign Out
             </Button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="md:hidden"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </Button>
+          {/* Mobile menu button */}
+          <div className="lg:hidden">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-white/10">
-            <div className="flex flex-col space-y-2">
-              {navigationItems.map((item) => (
-                <Link 
-                  key={item.path} 
-                  to={item.path}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Button 
-                    variant={isActivePath(item.path) ? "secondary" : "ghost"}
-                    className={`w-full justify-start ${
-                      isActivePath(item.path) 
-                        ? 'bg-openai-green/20 text-openai-green' 
-                        : 'hover:bg-white/5'
+        {isOpen && (
+          <div className="lg:hidden">
+            <div className="px-2 pt-2 pb-3 space-y-1 border-t border-border">
+              {navigation.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                      isActive(item.href)
+                        ? 'bg-openai-green/10 text-openai-green'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
+                    onClick={() => setIsOpen(false)}
                   >
-                    <item.icon size={16} className="mr-3" />
-                    {item.label}
-                    {item.path === '/skills' && (
-                      <Badge className="ml-auto bg-openai-purple text-xs">New</Badge>
-                    )}
-                  </Button>
-                </Link>
-              ))}
+                    <Icon size={18} />
+                    <span>{item.name}</span>
+                  </Link>
+                );
+              })}
+              <div className="border-t border-border pt-2 mt-2">
+                {user && (
+                  <div className="px-3 py-2 text-sm text-muted-foreground">
+                    {user.email}
+                  </div>
+                )}
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    handleSignOut();
+                    setIsOpen(false);
+                  }}
+                >
+                  <LogOut size={16} className="mr-2" />
+                  Sign Out
+                </Button>
+              </div>
             </div>
           </div>
         )}

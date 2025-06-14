@@ -1,200 +1,180 @@
 
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { 
-  ArrowRight, 
-  Target, 
-  BookOpen, 
-  Video, 
-  TrendingUp,
-  Zap,
-  Shield,
-  Globe
-} from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Target, TrendingUp, Users, BookOpen, Video, Award, Brain, Briefcase, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Index = () => {
-  const features = [
-    {
-      icon: Target,
-      title: 'AI-Powered Skill Assessment',
-      description: 'Get personalized skill evaluations with real-time market demand analysis',
-      color: 'text-openai-green'
-    },
-    {
-      icon: BookOpen,
-      title: 'Smart Learning Paths',
-      description: 'Curated learning journeys tailored to your career goals and timeline',
-      color: 'text-openai-purple'
-    },
-    {
-      icon: Video,
-      title: 'Interview Practice',
-      description: 'AI-powered video analysis with instant feedback on your performance',
-      color: 'text-blue-400'
-    },
-    {
-      icon: TrendingUp,
-      title: 'Market Intelligence',
-      description: 'Real-time job market trends and salary projections for your field',
-      color: 'text-emerald-400'
-    }
-  ];
-
-  const stats = [
-    { value: '50K+', label: 'Professionals Trained' },
-    { value: '95%', label: 'Success Rate' },
-    { value: '500+', label: 'Partner Companies' },
-    { value: '24/7', label: 'AI Support' }
-  ];
+  const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background/50">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 pb-32">
-        <div className="absolute inset-0 bg-grid-white/5 bg-grid-16 [mask-image:radial-gradient(white,transparent_70%)]" />
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-8">
-            <div className="space-y-4">
-              <Badge className="bg-openai-green/20 text-openai-green border-openai-green/30">
-                <Zap size={12} className="mr-1" />
-                Powered by Advanced AI
-              </Badge>
-              
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold">
-                <span className="gradient-text">Transform Your Career</span>
-                <br />
-                <span className="text-foreground">with AI Intelligence</span>
-              </h1>
-              
-              <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                The most advanced AI-powered career development platform. Get personalized learning paths, 
-                real-time skill assessments, and expert interview coaching.
-              </p>
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Header */}
+      <header className="relative z-10 px-4 py-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Brain className="text-openai-green" size={32} />
+            <span className="text-xl font-bold text-white">CareerAI Pro</span>
+          </div>
+          <div className="flex items-center space-x-4">
+            {user ? (
+              <Link to="/dashboard">
+                <Button className="bg-openai-green hover:bg-openai-green/90 text-white">
+                  Go to Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link to="/auth">
+                  <Button variant="ghost" className="text-white hover:bg-white/10">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/auth">
+                  <Button className="bg-openai-green hover:bg-openai-green/90 text-white">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link to="/onboarding">
-                <Button 
-                  size="lg" 
-                  className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-6 text-lg font-semibold animate-glow"
-                >
-                  Start Your Journey
+      {/* Hero Section */}
+      <section className="relative z-10 px-4 py-20">
+        <div className="max-w-4xl mx-auto text-center">
+          <Badge className="mb-6 bg-openai-green/20 text-openai-green border-openai-green/30">
+            AI-Powered Career Development
+          </Badge>
+          <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+            Accelerate Your Career with{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-openai-green to-blue-400">
+              AI Intelligence
+            </span>
+          </h1>
+          <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+            Get personalized learning paths, practice interviews with AI, and discover opportunities 
+            tailored to your career goals. Your AI-powered career coach is ready to guide you.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            {user ? (
+              <Link to="/dashboard">
+                <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
+                  Continue Your Journey
                   <ArrowRight className="ml-2" size={20} />
                 </Button>
               </Link>
-              
-              <Link to="/dashboard">
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="px-8 py-6 text-lg border-white/20 hover:bg-white/5"
-                >
-                  View Dashboard
-                </Button>
-              </Link>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-16">
-              {stats.map((stat, index) => (
-                <div key={index} className="text-center space-y-2 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-                  <div className="text-3xl md:text-4xl font-bold gradient-text">
-                    {stat.value}
-                  </div>
-                  <div className="text-muted-foreground">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+            ) : (
+              <>
+                <Link to="/auth">
+                  <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
+                    Start Free Today
+                    <ArrowRight className="ml-2" size={20} />
+                  </Button>
+                </Link>
+                <Link to="/auth">
+                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-slate-900 px-8 py-3">
+                    Watch Demo
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold">
-              Everything You Need to <span className="gradient-text">Accelerate Your Career</span>
+      {/* Features Grid */}
+      <section className="relative z-10 px-4 py-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              Everything You Need to Succeed
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Our comprehensive platform combines cutting-edge AI with real-world career expertise
+            <p className="text-gray-300 text-lg max-w-2xl mx-auto">
+              Comprehensive AI-powered tools designed to accelerate your career growth
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {features.map((feature, index) => (
-              <Card 
-                key={index} 
-                className="glass-card p-8 hover-lift animate-fade-in"
-                style={{ animationDelay: `${index * 0.2}s` }}
-              >
-                <div className="flex items-start space-x-4">
-                  <div className={`p-3 rounded-xl bg-white/5 ${feature.color}`}>
-                    <feature.icon size={24} />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-semibold">{feature.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Trust Section */}
-      <section className="py-24 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-12">
-            <div className="space-y-4">
-              <h2 className="text-3xl md:text-4xl font-bold">
-                Trusted by <span className="gradient-text">Leading Companies</span>
-              </h2>
-              <p className="text-xl text-muted-foreground">
-                Join thousands of professionals who've accelerated their careers with CareerAI Pro
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <Target className="text-openai-green mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">Personalized Learning Paths</h3>
+              <p className="text-gray-300">
+                AI creates custom curricula based on your goals, current skills, and industry trends.
               </p>
-            </div>
+            </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <Card className="glass-card p-6 text-center">
-                <Shield className="mx-auto mb-4 text-openai-green" size={32} />
-                <h3 className="text-lg font-semibold mb-2">Enterprise Security</h3>
-                <p className="text-muted-foreground">Bank-level encryption and data protection</p>
-              </Card>
-              
-              <Card className="glass-card p-6 text-center">
-                <Globe className="mx-auto mb-4 text-openai-purple" size={32} />
-                <h3 className="text-lg font-semibold mb-2">Global Reach</h3>
-                <p className="text-muted-foreground">Supporting careers across 50+ countries</p>
-              </Card>
-              
-              <Card className="glass-card p-6 text-center">
-                <Zap className="mx-auto mb-4 text-blue-400" size={32} />
-                <h3 className="text-lg font-semibold mb-2">AI-Powered</h3>
-                <p className="text-muted-foreground">Latest GPT and Claude models for accuracy</p>
-              </Card>
-            </div>
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <Video className="text-openai-purple mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">AI Interview Practice</h3>
+              <p className="text-gray-300">
+                Practice with AI interviewers that adapt to your industry and provide real-time feedback.
+              </p>
+            </Card>
 
-            <div className="pt-8">
-              <Link to="/onboarding">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-openai-green to-openai-purple hover:opacity-90 text-white px-12 py-6 text-lg font-semibold"
-                >
-                  Get Started Today
-                  <ArrowRight className="ml-2" size={20} />
-                </Button>
-              </Link>
-            </div>
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <TrendingUp className="text-blue-400 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">Skill Assessment</h3>
+              <p className="text-gray-300">
+                Comprehensive evaluations to identify strengths and areas for improvement.
+              </p>
+            </Card>
+
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <Briefcase className="text-yellow-400 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">Smart Job Matching</h3>
+              <p className="text-gray-300">
+                AI-powered job recommendations based on your skills, goals, and market demand.
+              </p>
+            </Card>
+
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <BookOpen className="text-emerald-400 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">Curated Resources</h3>
+              <p className="text-gray-300">
+                Access courses, papers, and guides from top platforms, all personalized for you.
+              </p>
+            </Card>
+
+            <Card className="glass-card p-8 hover-lift border-white/10">
+              <FileText className="text-orange-400 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-white mb-3">Resume Builder</h3>
+              <p className="text-gray-300">
+                AI-enhanced resume optimization tailored to specific roles and industries.
+              </p>
+            </Card>
           </div>
         </div>
       </section>
+
+      {/* CTA Section */}
+      <section className="relative z-10 px-4 py-20">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+            Ready to Transform Your Career?
+          </h2>
+          <p className="text-xl text-gray-300 mb-8">
+            Join thousands of professionals who are already accelerating their careers with AI
+          </p>
+          {!user && (
+            <Link to="/auth">
+              <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
+                Get Started Now - It's Free
+                <ArrowRight className="ml-2" size={20} />
+              </Button>
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* Background Effects */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-32 w-80 h-80 bg-openai-green/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-openai-purple/20 rounded-full blur-3xl"></div>
+      </div>
     </div>
   );
 };
