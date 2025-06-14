@@ -1,5 +1,6 @@
 
 import Navigation from '@/components/Navigation';
+import VideoInterviewDemo from '@/components/interview/VideoInterviewDemo';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -117,6 +118,9 @@ const InterviewPractice = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Practice Area */}
             <div className="lg:col-span-2 space-y-8">
+              {/* AI Video Interview Demo */}
+              <VideoInterviewDemo />
+
               {/* Practice Session Card */}
               <Card className="border-0 shadow-sm bg-white p-8">
                 <h3 className="text-2xl font-light text-gray-900 mb-8">Choose Your Practice Session</h3>

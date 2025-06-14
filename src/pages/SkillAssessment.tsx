@@ -104,29 +104,30 @@ const SkillAssessment = () => {
               Take our comprehensive AI-powered assessment to evaluate your current skills and identify areas for growth.
             </p>
           </div>
+
+          {/* Skill Categories Preview */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div className="text-center p-6 border border-gray-200 rounded-lg bg-blue-50">
+              <Code className="w-8 h-8 text-blue-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Technical Skills</h3>
+              <p className="text-sm text-gray-600 font-light">Programming, frameworks, tools, system design</p>
+            </div>
+            <div className="text-center p-6 border border-gray-200 rounded-lg bg-green-50">
+              <Users className="w-8 h-8 text-green-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Leadership</h3>
+              <p className="text-sm text-gray-600 font-light">Team management, mentoring, strategic thinking</p>
+            </div>
+            <div className="text-center p-6 border border-gray-200 rounded-lg bg-purple-50">
+              <MessageSquare className="w-8 h-8 text-purple-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Communication</h3>
+              <p className="text-sm text-gray-600 font-light">Presentation, writing, stakeholder management</p>
+            </div>
+          </div>
           
           <AssessmentSetup onSetupComplete={(criteria) => {
             setAssessmentCriteria(criteria);
             setHasCompletedSetup(true);
           }} />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <Code className="w-8 h-8 text-gray-600 mx-auto mb-3" />
-              <h3 className="font-medium text-gray-900 mb-2">Technical Skills</h3>
-              <p className="text-sm text-gray-600 font-light">Programming, frameworks, tools</p>
-            </div>
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <Users className="w-8 h-8 text-gray-600 mx-auto mb-3" />
-              <h3 className="font-medium text-gray-900 mb-2">Leadership</h3>
-              <p className="text-sm text-gray-600 font-light">Team management, mentoring</p>
-            </div>
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <MessageSquare className="w-8 h-8 text-gray-600 mx-auto mb-3" />
-              <h3 className="font-medium text-gray-900 mb-2">Communication</h3>
-              <p className="text-sm text-gray-600 font-light">Presentation, writing</p>
-            </div>
-          </div>
         </div>
       </main>
     </div>
@@ -237,15 +238,32 @@ const SkillAssessment = () => {
       
       <main className="pt-20 pb-16">
         <div className="max-w-4xl mx-auto px-4">
-          {/* Header */}
-          <div className="text-center mb-12">
+          {/* Header with Assessment Categories */}
+          <div className="text-center mb-8">
             <h1 className="text-3xl font-light text-gray-900 mb-4">Taking Your Assessment</h1>
-            <p className="text-lg text-gray-600 font-light">
+            <p className="text-lg text-gray-600 font-light mb-6">
               Answer thoughtfully - your responses help us provide personalized insights
             </p>
-            <div className="flex justify-center mt-6">
+            
+            {/* Assessment Categories Visual Guide */}
+            <div className="flex justify-center gap-4 mb-8">
+              <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 rounded-lg border border-blue-200">
+                <Code className="w-5 h-5 text-blue-600" />
+                <span className="text-sm font-medium text-blue-900">Technical Skills</span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-lg border border-green-200">
+                <Users className="w-5 h-5 text-green-600" />
+                <span className="text-sm font-medium text-green-900">Leadership</span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-lg border border-purple-200">
+                <MessageSquare className="w-5 h-5 text-purple-600" />
+                <span className="text-sm font-medium text-purple-900">Communication</span>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
               <Badge variant="outline" className="border-gray-300 text-gray-900">
-                Assessing: {assessmentCriteria.join(', ')}
+                Assessing: {assessmentCriteria.slice(0, 3).join(', ')}{assessmentCriteria.length > 3 ? '...' : ''}
               </Badge>
             </div>
           </div>
