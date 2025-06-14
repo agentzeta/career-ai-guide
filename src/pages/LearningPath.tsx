@@ -1,8 +1,8 @@
+
 import React, { useState } from 'react';
 import Navigation from '@/components/Navigation';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { 
   BookOpen, 
@@ -14,6 +14,7 @@ import {
   Lock
 } from 'lucide-react';
 import CurriculumBuilder from "@/components/learning-path/CurriculumBuilder";
+import ProgressTracker from "@/components/learning-path/ProgressTracker";
 
 const LearningPath = () => {
   const pathData = {
@@ -81,6 +82,11 @@ const LearningPath = () => {
 
   const [showCurriculumPrompt, setShowCurriculumPrompt] = useState(true);
 
+  const totalLessons = pathData.modules.reduce((sum, module) => sum + module.lessons, 0);
+  const completedLessons = pathData.modules
+    .filter(module => module.status === 'completed')
+    .reduce((sum, module) => sum + module.lessons, 0);
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -102,9 +108,16 @@ const LearningPath = () => {
                 <span className="text-sm">{pathData.estimatedTime} estimated</span>
               </div>
             </div>
-
-            <Progress value={pathData.progress} className="h-3 mb-6" />
           </div>
+
+          {/* Progress Tracker */}
+          <ProgressTracker
+            totalLessons={totalLessons}
+            completedLessons={completedLessons}
+            currentStreak={7}
+            weeklyGoal={5}
+            weeklyProgress={3}
+          />
 
           {showCurriculumPrompt ? (
             <Card className="max-w-2xl mx-auto mb-10 p-6 text-center flex flex-col items-center space-y-4">
@@ -132,7 +145,6 @@ const LearningPath = () => {
 
           {showCurriculumPrompt && (
             <div>
-              {/* fallback to standard modules UI */}
               {/* Learning Modules */}
               <div className="space-y-6">
                 {pathData.modules.map((module, index) => (
