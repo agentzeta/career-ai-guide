@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Plus, X, ArrowLeft, ArrowRight, Sparkles, Trash2 } from 'lucide-react';
 import TellUsMoreField from '@/components/ui/tell-us-more-field';
+import AIResumeAnalyzer from './AIResumeAnalyzer';
 
 const ResumeQuestionnaire = () => {
   const [currentSection, setCurrentSection] = useState(0);
@@ -104,6 +104,15 @@ const ResumeQuestionnaire = () => {
     }));
   };
 
+  const handleAISuggestionApply = (field: string, suggestion: string) => {
+    // Apply AI suggestions to form data
+    if (field === 'summary') {
+      // Show suggestion in a subtle way, let user decide
+      console.log('AI Suggestion for summary:', suggestion);
+      // In a real implementation, you might show a modal or toast with the suggestion
+    }
+  };
+
   const renderPersonalInfo = () => (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -180,7 +189,7 @@ const ResumeQuestionnaire = () => {
         return renderPersonalInfo();
       case 1:
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div>
               <Label htmlFor="summary">Professional Summary</Label>
               <Textarea
@@ -195,6 +204,12 @@ const ResumeQuestionnaire = () => {
                 Tip: Focus on your key achievements, years of experience, and what you're looking for next.
               </p>
             </div>
+            
+            {/* AI Resume Analyzer Integration */}
+            <AIResumeAnalyzer 
+              resumeData={formData}
+              onSuggestionApply={handleAISuggestionApply}
+            />
           </div>
         );
       case 2:
