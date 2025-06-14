@@ -5,6 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 interface AIResponse {
   data?: any;
   error?: string;
+  analysis?: string;  // Add analysis property
+  resources?: string; // Add resources property
+  curriculum?: string; // Add curriculum property
   metadata?: {
     generated_at: string;
     agents_used?: string[];
