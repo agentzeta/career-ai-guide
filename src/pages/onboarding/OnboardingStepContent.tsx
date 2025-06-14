@@ -4,8 +4,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, Plus } from 'lucide-react';
 import { skillOptions, careerGoalOptions } from './constants';
+import { useState } from 'react';
 
 interface FormData {
   fullName: string;
@@ -31,6 +33,9 @@ interface OnboardingStepContentProps {
 }
 
 export const OnboardingStepContent = ({ currentStep, formData, setFormData }: OnboardingStepContentProps) => {
+  const [customGoal, setCustomGoal] = useState("");
+  const [customSkill, setCustomSkill] = useState("");
+
   const handleSkillToggle = (skill: string) => {
     setFormData(prev => ({
       ...prev,
@@ -47,6 +52,26 @@ export const OnboardingStepContent = ({ currentStep, formData, setFormData }: On
         ? prev.specificGoals.filter(g => g !== goal)
         : [...prev.specificGoals, goal]
     }));
+  };
+
+  const handleAddCustomGoal = () => {
+    if (customGoal.trim() && !formData.specificGoals.includes(customGoal.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        specificGoals: [...prev.specificGoals, customGoal.trim()]
+      }));
+      setCustomGoal("");
+    }
+  };
+
+  const handleAddCustomSkill = () => {
+    if (customSkill.trim() && !formData.currentSkills.includes(customSkill.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        currentSkills: [...prev.currentSkills, customSkill.trim()]
+      }));
+      setCustomSkill("");
+    }
   };
 
   if (currentStep === 0) {
@@ -173,7 +198,7 @@ export const OnboardingStepContent = ({ currentStep, formData, setFormData }: On
         
         <div className="space-y-4">
           <Label>Specific Goals (Select all that apply)</Label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
             {careerGoalOptions.map((goal) => (
               <div
                 key={goal}
@@ -189,6 +214,24 @@ export const OnboardingStepContent = ({ currentStep, formData, setFormData }: On
                 {goal}
               </div>
             ))}
+          </div>
+          <div className="flex gap-2">
+            <Input
+              placeholder="Something else? Type your custom goal..."
+              value={customGoal}
+              onChange={(e) => setCustomGoal(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAddCustomGoal()}
+              className="flex-1"
+            />
+            <Button
+              onClick={handleAddCustomGoal}
+              disabled={!customGoal.trim()}
+              variant="outline"
+              size="sm"
+              className="px-3"
+            >
+              <Plus size={16} />
+            </Button>
           </div>
         </div>
       </div>
@@ -206,7 +249,7 @@ export const OnboardingStepContent = ({ currentStep, formData, setFormData }: On
         <div className="space-y-6">
           <div className="space-y-4">
             <Label>Current Skills (Select all that apply)</Label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
               {skillOptions.map((skill) => (
                 <Badge
                   key={skill}
@@ -223,6 +266,24 @@ export const OnboardingStepContent = ({ currentStep, formData, setFormData }: On
                   {skill}
                 </Badge>
               ))}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                placeholder="Something else? Type your custom skill..."
+                value={customSkill}
+                onChange={(e) => setCustomSkill(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+                className="flex-1"
+              />
+              <Button
+                onClick={handleAddCustomSkill}
+                disabled={!customSkill.trim()}
+                variant="outline"
+                size="sm"
+                className="px-3"
+              >
+                <Plus size={16} />
+              </Button>
             </div>
           </div>
           
