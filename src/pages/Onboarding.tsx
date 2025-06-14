@@ -39,9 +39,9 @@ const Onboarding = () => {
     if (currentStep < onboardingSteps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      // Complete onboarding
+      // Complete onboarding and redirect to skills assessment
       completeOnboarding();
-      navigate('/dashboard');
+      navigate('/skills');
     }
   };
 

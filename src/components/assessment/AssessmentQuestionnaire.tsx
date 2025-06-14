@@ -1,5 +1,5 @@
-
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -44,6 +44,7 @@ interface AssessmentQuestionnaireProps {
 }
 
 export default function AssessmentQuestionnaire({ onComplete }: AssessmentQuestionnaireProps) {
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<{ [key: string]: string }>({});
 
@@ -58,7 +59,7 @@ export default function AssessmentQuestionnaire({ onComplete }: AssessmentQuesti
     if (step < questions.length - 1) {
       setStep(prev => prev + 1);
     } else {
-      // Complete assessment
+      // Complete assessment and navigate to goal selection
       if (onComplete) {
         onComplete({
           mode: 'questionnaire',
@@ -66,6 +67,8 @@ export default function AssessmentQuestionnaire({ onComplete }: AssessmentQuesti
           totalQuestions: questions.length
         });
       }
+      // Navigate to goal selection instead of staying on completed state
+      navigate('/goal-selection');
     }
   }
 
@@ -83,9 +86,15 @@ export default function AssessmentQuestionnaire({ onComplete }: AssessmentQuesti
             </svg>
           </div>
           <h3 className="text-xl font-medium text-gray-900 mb-2">Assessment Complete!</h3>
-          <p className="text-gray-600 font-light">
+          <p className="text-gray-600 font-light mb-4">
             Thank you for completing the questionnaire. We're analyzing your responses to provide personalized insights.
           </p>
+          <Button 
+            onClick={() => navigate('/goal-selection')}
+            className="bg-black text-white hover:bg-gray-800"
+          >
+            Continue to Goal Selection
+          </Button>
         </div>
       </Card>
     );

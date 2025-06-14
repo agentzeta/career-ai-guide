@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Onboarding from "./pages/Onboarding";
+import GoalSelection from "./pages/GoalSelection";
 import LearningPath from "./pages/LearningPath";
 import SkillAssessment from "./pages/SkillAssessment";
 import InterviewPractice from "./pages/InterviewPractice";
@@ -38,6 +39,11 @@ const App = () => (
             <Route path="/onboarding" element={
               <ProtectedRoute>
                 <Onboarding />
+              </ProtectedRoute>
+            } />
+            <Route path="/goal-selection" element={
+              <ProtectedRoute>
+                <GoalSelection />
               </ProtectedRoute>
             } />
             <Route path="/learning-path" element={
