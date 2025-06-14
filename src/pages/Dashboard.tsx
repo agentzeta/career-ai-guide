@@ -2,6 +2,7 @@
 import Navigation from '@/components/Navigation';
 import UserDashboard from '@/components/dashboard/UserDashboard';
 import AICareerInsights from '@/components/dashboard/AICareerInsights';
+import MicrolearningModule from '@/components/dashboard/MicrolearningModule';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -99,14 +100,21 @@ const Dashboard = () => {
             </p>
           </div>
 
-          {/* AI Career Insights - New Feature */}
-          <div className="mb-12">
+          {/* AI Features Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            {/* AI Career Insights */}
             <AICareerInsights 
               userProfile={{
                 skills: ['React', 'TypeScript', 'Node.js'],
                 experience: 'mid-level',
                 goals: ['Senior Developer', 'Team Lead']
               }}
+            />
+
+            {/* Microlearning Module */}
+            <MicrolearningModule 
+              userSkills={['React', 'TypeScript', 'JavaScript']}
+              userLevel="intermediate"
             />
           </div>
 

@@ -19,7 +19,7 @@ const JobsBrowser = () => {
   // Mock job data - updated to match Job interface
   const jobs = [
     {
-      id: 1,
+      id: '1',
       title: 'Senior Frontend Developer',
       company: 'TechCorp',
       location: 'San Francisco, CA',
@@ -31,7 +31,7 @@ const JobsBrowser = () => {
       postedAt: '2 days ago'
     },
     {
-      id: 2,
+      id: '2',
       title: 'Product Manager',
       company: 'InnovateCorp',
       location: 'New York, NY',
@@ -43,7 +43,7 @@ const JobsBrowser = () => {
       postedAt: '1 day ago'
     },
     {
-      id: 3,
+      id: '3',
       title: 'UX Designer',
       company: 'DesignStudio',
       location: 'Remote',
@@ -56,12 +56,12 @@ const JobsBrowser = () => {
     }
   ];
 
-  const handleJobApply = (jobId: number) => {
+  const handleJobApply = (jobId: string) => {
     console.log('Applying to job:', jobId);
     // TODO: Implement job application logic
   };
 
-  const handleJobSave = (jobId: number) => {
+  const handleJobSave = (jobId: string) => {
     console.log('Saving job:', jobId);
     // TODO: Implement job save logic
   };

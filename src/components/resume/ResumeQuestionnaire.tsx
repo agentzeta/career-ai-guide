@@ -1,43 +1,37 @@
 import React, { useState } from 'react';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Plus, X, ArrowLeft, ArrowRight, Sparkles, Trash2 } from 'lucide-react';
-import TellUsMoreField from '@/components/ui/tell-us-more-field';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import AIResumeAnalyzer from './AIResumeAnalyzer';
+import CareerCoachChat from './CareerCoachChat';
 
 const ResumeQuestionnaire = () => {
-  const [currentSection, setCurrentSection] = useState(0);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [resumeData, setResumeData] = useState({});
+  const [showAIFeatures, setShowAIFeatures] = useState(false);
+  const totalSteps = 6;
+
   const [formData, setFormData] = useState({
-    // Personal Information
-    fullName: '',
-    email: '',
-    phone: '',
-    location: '',
-    linkedIn: '',
-    portfolio: '',
-    
-    // Professional Summary
+    personalInfo: {
+      fullName: '',
+      email: '',
+      phone: '',
+      location: '',
+      website: '',
+      linkedin: ''
+    },
     summary: '',
-    
-    // Work Experience
-    experiences: [
+    experience: [
       {
         company: '',
         position: '',
         startDate: '',
         endDate: '',
-        current: false,
         description: '',
-        achievements: ['']
+        achievements: []
       }
     ],
-    
-    // Education
     education: [
       {
         institution: '',
@@ -47,572 +41,400 @@ const ResumeQuestionnaire = () => {
         gpa: ''
       }
     ],
-    
-    // Skills
-    technicalSkills: [''],
-    softSkills: [''],
-    
-    // Projects
-    projects: [
-      {
-        name: '',
-        description: '',
-        technologies: [''],
-        link: ''
-      }
-    ],
-    
-    // Certifications
-    certifications: [''],
-    
-    // Additional context
-    additionalContext: ''
+    skills: [],
+    certifications: [],
+    projects: [],
+    languages: [],
+    references: []
   });
 
-  const sections = [
-    'Personal Information',
-    'Professional Summary', 
-    'Work Experience',
-    'Education',
-    'Skills',
-    'Projects',
-    'Final Review'
-  ];
-
-  const updateFormData = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const handleInputChange = (section, field, value, index = null) => {
+    setFormData(prev => {
+      if (index !== null) {
+        const sectionArray = [...prev[section]];
+        sectionArray[index] = { ...sectionArray[index], [field]: value };
+        return { ...prev, [section]: sectionArray };
+      } else if (section === 'personalInfo') {
+        return { ...prev, personalInfo: { ...prev.personalInfo, [field]: value } };
+      } else {
+        return { ...prev, [section]: value };
+      }
+    });
   };
 
-  const addArrayItem = (field: string, item: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: [...prev[field], item]
-    }));
+  const addListItem = (section) => {
+    setFormData(prev => {
+      const emptyItem = section === 'experience' 
+        ? { company: '', position: '', startDate: '', endDate: '', description: '', achievements: [] }
+        : section === 'education'
+          ? { institution: '', degree: '', field: '', graduationDate: '', gpa: '' }
+          : section === 'projects'
+            ? { name: '', description: '', technologies: [], url: '' }
+            : '';
+      
+      return { ...prev, [section]: [...prev[section], emptyItem] };
+    });
   };
 
-  const removeArrayItem = (field: string, index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: prev[field].filter((_, i) => i !== index)
-    }));
+  const removeListItem = (section, index) => {
+    setFormData(prev => {
+      const sectionArray = [...prev[section]];
+      sectionArray.splice(index, 1);
+      return { ...prev, [section]: sectionArray };
+    });
   };
 
-  const updateArrayItem = (field: string, index: number, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: prev[field].map((item, i) => i === index ? value : item)
-    }));
-  };
-
-  const handleAISuggestionApply = (field: string, suggestion: string) => {
-    // Apply AI suggestions to form data
-    if (field === 'summary') {
-      // Show suggestion in a subtle way, let user decide
-      console.log('AI Suggestion for summary:', suggestion);
-      // In a real implementation, you might show a modal or toast with the suggestion
+  const handleNext = () => {
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      setShowAIFeatures(true);
     }
   };
 
-  const renderPersonalInfo = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="fullName">Full Name *</Label>
-          <Input
-            id="fullName"
-            value={formData.fullName}
-            onChange={(e) => updateFormData('fullName', e.target.value)}
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
+  const handlePrevious = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const progress = (currentStep / totalSteps) * 100;
+
+  if (showAIFeatures) {
+    return (
+      <div className="max-w-6xl mx-auto px-6 py-12">
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-4">
+            <Sparkles className="w-8 h-8 text-purple-600 mr-3" />
+            <h1 className="text-3xl font-light text-gray-900">AI-Powered Resume Enhancement</h1>
+          </div>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Your resume data has been collected. Now let our AI help you optimize and perfect it.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          {/* AI Resume Analyzer */}
+          <AIResumeAnalyzer 
+            resumeData={resumeData}
+            onSuggestionApply={(field, value) => {
+              console.log('Applying suggestion:', field, value);
+              // Handle suggestion application
+            }}
+          />
+
+          {/* Career Coach Chat */}
+          <CareerCoachChat 
+            userProfile={{
+              skills: ['React', 'TypeScript', 'JavaScript'],
+              experience: 'mid-level',
+              goals: ['Senior Developer', 'Team Lead']
+            }}
           />
         </div>
-        <div>
-          <Label htmlFor="email">Email *</Label>
-          <Input
-            id="email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => updateFormData('email', e.target.value)}
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
-          />
-        </div>
-        <div>
-          <Label htmlFor="phone">Phone</Label>
-          <Input
-            id="phone"
-            value={formData.phone}
-            onChange={(e) => updateFormData('phone', e.target.value)}
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
-          />
-        </div>
-        <div>
-          <Label htmlFor="location">Location</Label>
-          <Input
-            id="location"
-            value={formData.location}
-            onChange={(e) => updateFormData('location', e.target.value)}
-            placeholder="City, State"
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
-          />
-        </div>
-        <div>
-          <Label htmlFor="linkedIn">LinkedIn URL</Label>
-          <Input
-            id="linkedIn"
-            value={formData.linkedIn}
-            onChange={(e) => updateFormData('linkedIn', e.target.value)}
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
-          />
-        </div>
-        <div>
-          <Label htmlFor="portfolio">Portfolio/Website</Label>
-          <Input
-            id="portfolio"
-            value={formData.portfolio}
-            onChange={(e) => updateFormData('portfolio', e.target.value)}
-            className="border-rose-200 focus:border-rose-400 focus:ring-rose-200 bg-rose-50/30"
-          />
+
+        <div className="text-center">
+          <Button 
+            size="lg"
+            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8"
+          >
+            Continue to Resume Editor
+            <ChevronRight className="w-5 h-5 ml-2" />
+          </Button>
         </div>
       </div>
+    );
+  }
 
-      <TellUsMoreField
-        label="Tell us more about your professional background"
-        placeholder="Share any additional context about your career journey, unique circumstances, or goals for this resume..."
-        value={formData.additionalContext}
-        onChange={(value) => updateFormData('additionalContext', value)}
-      />
-    </div>
-  );
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-12">
+      {/* Progress Header */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-light text-gray-900">Tell us about yourself</h1>
+          <span className="text-sm text-gray-600">Step {currentStep} of {totalSteps}</span>
+        </div>
+        <Progress value={progress} className="h-2" />
+      </div>
 
-  const renderCurrentSection = () => {
-    switch (currentSection) {
-      case 0:
-        return renderPersonalInfo();
-      case 1:
-        return (
-          <div className="space-y-6">
-            <div>
-              <Label htmlFor="summary">Professional Summary</Label>
-              <Textarea
-                id="summary"
-                value={formData.summary}
-                onChange={(e) => updateFormData('summary', e.target.value)}
-                placeholder="Write a compelling 2-3 sentence summary of your professional background and career objectives..."
-                className="min-h-[120px] border-orange-200 focus:border-orange-400 focus:ring-orange-200 bg-orange-50/30"
-                rows={5}
+      {/* Question Content */}
+      <Card className="p-8 mb-8">
+        {currentStep === 1 && (
+          <div>
+            <h2 className="text-xl font-medium mb-4">Personal Information</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Full Name"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.fullName}
+                onChange={(e) => handleInputChange('personalInfo', 'fullName', e.target.value)}
               />
-              <p className="text-sm text-gray-500 mt-2">
-                Tip: Focus on your key achievements, years of experience, and what you're looking for next.
-              </p>
+              <input
+                type="email"
+                placeholder="Email Address"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.email}
+                onChange={(e) => handleInputChange('personalInfo', 'email', e.target.value)}
+              />
+              <input
+                type="tel"
+                placeholder="Phone Number"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.phone}
+                onChange={(e) => handleInputChange('personalInfo', 'phone', e.target.value)}
+              />
+              <input
+                type="text"
+                placeholder="Location"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.location}
+                onChange={(e) => handleInputChange('personalInfo', 'location', e.target.value)}
+              />
+              <input
+                type="url"
+                placeholder="Website (optional)"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.website}
+                onChange={(e) => handleInputChange('personalInfo', 'website', e.target.value)}
+              />
+              <input
+                type="url"
+                placeholder="LinkedIn (optional)"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.personalInfo.linkedin}
+                onChange={(e) => handleInputChange('personalInfo', 'linkedin', e.target.value)}
+              />
             </div>
-            
-            {/* AI Resume Analyzer Integration */}
-            <AIResumeAnalyzer 
-              resumeData={formData}
-              onSuggestionApply={handleAISuggestionApply}
-            />
           </div>
-        );
-      case 2:
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-light text-gray-900">Work Experience</h3>
-              <Button onClick={() => addArrayItem('experiences', {
-                company: '',
-                position: '',
-                startDate: '',
-                endDate: '',
-                current: false,
-                description: '',
-                achievements: ['']
-              })} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
+        )}
+
+        {currentStep === 2 && (
+          <div>
+            <h2 className="text-xl font-medium mb-4">Professional Summary</h2>
+            <textarea
+              placeholder="Describe your professional background and key strengths..."
+              rows={6}
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={formData.summary}
+              onChange={(e) => handleInputChange('summary', null, e.target.value)}
+            />
+            <p className="text-sm text-gray-500 mt-2">
+              Write 3-5 sentences that highlight your career achievements and expertise.
+            </p>
+          </div>
+        )}
+
+        {currentStep === 3 && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-medium">Work Experience</h2>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => addListItem('experience')}
+              >
                 Add Experience
               </Button>
             </div>
             
-            {formData.experiences.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
-                <p className="text-gray-500 mb-4">No work experience added yet</p>
-                <Button onClick={() => addArrayItem('experiences', {
-                  company: '',
-                  position: '',
-                  startDate: '',
-                  endDate: '',
-                  current: false,
-                  description: '',
-                  achievements: ['']
-                })} className="bg-blue-600 text-white">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Your First Job
-                </Button>
+            {formData.experience.map((exp, index) => (
+              <div key={index} className="mb-6 pb-6 border-b border-gray-200 last:border-0">
+                <div className="flex justify-between items-start mb-4">
+                  <h3 className="font-medium">Experience {index + 1}</h3>
+                  {index > 0 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => removeListItem('experience', index)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <input
+                    type="text"
+                    placeholder="Company"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={exp.company}
+                    onChange={(e) => handleInputChange('experience', 'company', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Position"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={exp.position}
+                    onChange={(e) => handleInputChange('experience', 'position', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Start Date"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={exp.startDate}
+                    onChange={(e) => handleInputChange('experience', 'startDate', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="End Date (or 'Present')"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={exp.endDate}
+                    onChange={(e) => handleInputChange('experience', 'endDate', e.target.value, index)}
+                  />
+                </div>
+                
+                <textarea
+                  placeholder="Describe your responsibilities and achievements..."
+                  rows={4}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2"
+                  value={exp.description}
+                  onChange={(e) => handleInputChange('experience', 'description', e.target.value, index)}
+                />
               </div>
-            ) : (
-              <div className="space-y-6">
-                {formData.experiences.map((exp, index) => (
-                  <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <Label className="text-gray-700">Company *</Label>
-                        <Input placeholder="Google" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Position *</Label>
-                        <Input placeholder="Software Engineer" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Start Date *</Label>
-                        <Input type="date" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">End Date</Label>
-                        <Input type="date" className="mt-2" />
-                      </div>
-                    </div>
-                    <div className="mb-4">
-                      <Label className="text-gray-700">Description</Label>
-                      <textarea 
-                        className="w-full mt-2 p-3 border border-gray-300 rounded-lg resize-none h-24"
-                        placeholder="Describe your key responsibilities and achievements..."
-                      />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <Button variant="outline" className="text-blue-600 border-blue-200">
-                        <Sparkles className="w-4 h-4 mr-2" />
-                        AI Suggestions
-                      </Button>
-                      <Button variant="outline" className="text-red-600 border-red-200">
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Remove
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
-        );
-      case 3:
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-light text-gray-900">Education</h3>
-              <Button onClick={() => addArrayItem('education', {
-                institution: '',
-                degree: '',
-                field: '',
-                graduationDate: '',
-                gpa: ''
-              })} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
+        )}
+
+        {currentStep === 4 && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-medium">Education</h2>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => addListItem('education')}
+              >
                 Add Education
               </Button>
             </div>
             
-            {formData.education.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
-                <p className="text-gray-500 mb-4">No education added yet</p>
-                <Button onClick={() => addArrayItem('education', {
-                  institution: '',
-                  degree: '',
-                  field: '',
-                  graduationDate: '',
-                  gpa: ''
-                })} className="bg-blue-600 text-white">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Your First Education
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {formData.education.map((edu, index) => (
-                  <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <Label className="text-gray-700">Institution *</Label>
-                        <Input placeholder="Stanford University" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Degree *</Label>
-                        <Input placeholder="Bachelor of Science" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Field *</Label>
-                        <Input placeholder="Computer Science" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Graduation Date *</Label>
-                        <Input type="date" className="mt-2" />
-                      </div>
-                    </div>
-                    <div className="mb-4">
-                      <Label className="text-gray-700">GPA</Label>
-                      <Input type="number" className="mt-2" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <Button variant="outline" className="text-blue-600 border-blue-200">
-                        <Sparkles className="w-4 h-4 mr-2" />
-                        AI Suggestions
-                      </Button>
-                      <Button variant="outline" className="text-red-600 border-red-200">
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Remove
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      case 4:
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-light text-gray-900">Skills</h3>
-              <Button onClick={() => addArrayItem('technicalSkills', '')} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Technical Skill
-              </Button>
-              <Button onClick={() => addArrayItem('softSkills', '')} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Soft Skill
-              </Button>
-            </div>
-            
-            <div className="space-y-6">
-              {formData.technicalSkills.map((skill, index) => (
-                <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <Label className="text-gray-700">Skill *</Label>
-                      <Input placeholder="JavaScript" className="mt-2" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Button variant="outline" className="text-blue-600 border-blue-200">
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      AI Suggestions
-                    </Button>
-                    <Button variant="outline" className="text-red-600 border-red-200">
-                      <Trash2 className="w-4 h-4 mr-2" />
+            {formData.education.map((edu, index) => (
+              <div key={index} className="mb-6 pb-6 border-b border-gray-200 last:border-0">
+                <div className="flex justify-between items-start mb-4">
+                  <h3 className="font-medium">Education {index + 1}</h3>
+                  {index > 0 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => removeListItem('education', index)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
                       Remove
                     </Button>
-                  </div>
+                  )}
                 </div>
-              ))}
-              {formData.softSkills.map((skill, index) => (
-                <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <Label className="text-gray-700">Skill *</Label>
-                      <Input placeholder="Communication" className="mt-2" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Button variant="outline" className="text-blue-600 border-blue-200">
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      AI Suggestions
-                    </Button>
-                    <Button variant="outline" className="text-red-600 border-red-200">
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Remove
-                    </Button>
-                  </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Institution"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={edu.institution}
+                    onChange={(e) => handleInputChange('education', 'institution', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Degree"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={edu.degree}
+                    onChange={(e) => handleInputChange('education', 'degree', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Field of Study"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={edu.field}
+                    onChange={(e) => handleInputChange('education', 'field', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Graduation Date"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={edu.graduationDate}
+                    onChange={(e) => handleInputChange('education', 'graduationDate', e.target.value, index)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="GPA (optional)"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    value={edu.gpa}
+                    onChange={(e) => handleInputChange('education', 'gpa', e.target.value, index)}
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
-        );
-      case 5:
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-light text-gray-900">Projects</h3>
-              <Button onClick={() => addArrayItem('projects', {
-                name: '',
-                description: '',
-                technologies: [],
-                link: ''
-              })} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Project
-              </Button>
-            </div>
-            
-            {formData.projects.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
-                <p className="text-gray-500 mb-4">No projects added yet</p>
-                <Button onClick={() => addArrayItem('projects', {
-                  name: '',
-                  description: '',
-                  technologies: [],
-                  link: ''
-                })} className="bg-blue-600 text-white">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Your First Project
-                </Button>
               </div>
-            ) : (
-              <div className="space-y-6">
-                {formData.projects.map((proj, index) => (
-                  <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <Label className="text-gray-700">Name *</Label>
-                        <Input placeholder="Project Name" className="mt-2" />
-                      </div>
-                      <div>
-                        <Label className="text-gray-700">Description</Label>
-                        <Input placeholder="Project Description" className="mt-2" />
-                      </div>
-                    </div>
-                    <div className="mb-4">
-                      <Label className="text-gray-700">Technologies</Label>
-                      <Input placeholder="e.g. React, Node.js" className="mt-2" />
-                    </div>
-                    <div className="mb-4">
-                      <Label className="text-gray-700">Link</Label>
-                      <Input placeholder="https://example.com" className="mt-2" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <Button variant="outline" className="text-blue-600 border-blue-200">
-                        <Sparkles className="w-4 h-4 mr-2" />
-                        AI Suggestions
-                      </Button>
-                      <Button variant="outline" className="text-red-600 border-red-200">
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Remove
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      case 6:
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-light text-gray-900">Certifications</h3>
-              <Button onClick={() => addArrayItem('certifications', '')} variant="outline" className="border-blue-200 text-blue-600">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Certification
-              </Button>
-            </div>
-            
-            <div className="space-y-6">
-              {formData.certifications.map((cert, index) => (
-                <div key={index} className="p-6 border border-gray-200 rounded-lg">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <Label className="text-gray-700">Certification *</Label>
-                      <Input placeholder="Certification Name" className="mt-2" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Button variant="outline" className="text-blue-600 border-blue-200">
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      AI Suggestions
-                    </Button>
-                    <Button variant="outline" className="text-red-600 border-red-200">
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      default:
-        return <div>Section not implemented yet</div>;
-    }
-  };
-
-  const progress = ((currentSection + 1) / sections.length) * 100;
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 py-12">
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-light text-gray-900 mb-4">Resume Builder Questionnaire</h1>
-          <p className="text-lg text-gray-600 font-light">
-            Tell us about yourself and we'll help you create a professional resume
-          </p>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-gray-700">
-              Step {currentSection + 1} of {sections.length}
-            </span>
-            <span className="text-sm text-gray-500">{Math.round(progress)}% Complete</span>
-          </div>
-          <Progress value={progress} className="h-2 bg-gray-200" />
-        </div>
-
-        {/* Section Indicators */}
-        <div className="flex justify-center mb-8">
-          <div className="flex space-x-2 overflow-x-auto">
-            {sections.map((section, index) => (
-              <Badge
-                key={section}
-                variant={index <= currentSection ? "default" : "outline"}
-                className={`whitespace-nowrap ${
-                  index === currentSection 
-                    ? 'bg-purple-600 text-white' 
-                    : index < currentSection 
-                    ? 'bg-green-100 text-green-800 border-green-300'
-                    : 'bg-gray-100 text-gray-600 border-gray-300'
-                }`}
-              >
-                {section}
-              </Badge>
             ))}
           </div>
-        </div>
+        )}
 
-        {/* Content Card */}
-        <Card className="p-8 bg-white/80 backdrop-blur-sm border-0 shadow-lg">
-          <div className="mb-6">
-            <h2 className="text-xl font-medium text-gray-900 mb-2">
-              {sections[currentSection]}
-            </h2>
-          </div>
-
-          {renderCurrentSection()}
-
-          {/* Navigation */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentSection(Math.max(0, currentSection - 1))}
-              disabled={currentSection === 0}
-              className="border-gray-300 hover:bg-gray-50"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Previous
-            </Button>
-
-            <Button
-              onClick={() => {
-                if (currentSection < sections.length - 1) {
-                  setCurrentSection(currentSection + 1);
-                } else {
-                  // Handle completion
-                  console.log('Questionnaire completed:', formData);
-                }
+        {currentStep === 5 && (
+          <div>
+            <h2 className="text-xl font-medium mb-4">Skills</h2>
+            <p className="text-gray-600 mb-4">
+              Enter your skills separated by commas (e.g., JavaScript, React, Project Management)
+            </p>
+            <textarea
+              placeholder="Your skills..."
+              rows={4}
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={formData.skills.join(', ')}
+              onChange={(e) => {
+                const skillsArray = e.target.value.split(',').map(skill => skill.trim()).filter(Boolean);
+                setFormData(prev => ({ ...prev, skills: skillsArray }));
               }}
-              className="bg-purple-600 hover:bg-purple-700 text-white"
-            >
-              {currentSection === sections.length - 1 ? 'Generate Resume' : 'Next'}
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
+            />
           </div>
-        </Card>
+        )}
+
+        {currentStep === 6 && (
+          <div>
+            <h2 className="text-xl font-medium mb-4">Additional Information</h2>
+            <p className="text-gray-600 mb-4">
+              Add any certifications, languages, or other relevant information
+            </p>
+            
+            <h3 className="font-medium text-gray-800 mb-2">Certifications</h3>
+            <textarea
+              placeholder="Your certifications..."
+              rows={3}
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4"
+              value={formData.certifications.join('\n')}
+              onChange={(e) => {
+                const certsArray = e.target.value.split('\n').map(cert => cert.trim()).filter(Boolean);
+                setFormData(prev => ({ ...prev, certifications: certsArray }));
+              }}
+            />
+            
+            <h3 className="font-medium text-gray-800 mb-2">Languages</h3>
+            <textarea
+              placeholder="Languages you speak..."
+              rows={2}
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={formData.languages.join(', ')}
+              onChange={(e) => {
+                const langsArray = e.target.value.split(',').map(lang => lang.trim()).filter(Boolean);
+                setFormData(prev => ({ ...prev, languages: langsArray }));
+              }}
+            />
+          </div>
+        )}
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex justify-between">
+        <Button
+          variant="outline"
+          onClick={handlePrevious}
+          disabled={currentStep === 1}
+        >
+          <ChevronLeft className="w-4 h-4 mr-2" />
+          Previous
+        </Button>
+        <Button onClick={handleNext}>
+          {currentStep === totalSteps ? 'Generate Resume' : 'Next'}
+          <ChevronRight className="w-4 h-4 ml-2" />
+        </Button>
       </div>
     </div>
   );
