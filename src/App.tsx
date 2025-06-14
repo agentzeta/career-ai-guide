@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AppLayout from "@/components/AppLayout";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -33,7 +34,9 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={
               <ProtectedRoute>
-                <Dashboard />
+                <AppLayout>
+                  <Dashboard />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/onboarding" element={
@@ -48,32 +51,44 @@ const App = () => (
             } />
             <Route path="/learning-path" element={
               <ProtectedRoute>
-                <LearningPath />
+                <AppLayout>
+                  <LearningPath />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/skills" element={
               <ProtectedRoute>
-                <SkillAssessment />
+                <AppLayout>
+                  <SkillAssessment />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/interview" element={
               <ProtectedRoute>
-                <InterviewPractice />
+                <AppLayout>
+                  <InterviewPractice />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/learning-resources" element={
               <ProtectedRoute>
-                <LearningResources />
+                <AppLayout>
+                  <LearningResources />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/jobs" element={
               <ProtectedRoute>
-                <JobsBrowser />
+                <AppLayout>
+                  <JobsBrowser />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="/resume-builder" element={
               <ProtectedRoute>
-                <ResumeBuilder />
+                <AppLayout>
+                  <ResumeBuilder />
+                </AppLayout>
               </ProtectedRoute>
             } />
             <Route path="*" element={<NotFound />} />
