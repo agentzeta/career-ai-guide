@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,9 @@ import {
   Mail,
   Eye,
   ArrowRight,
-  Plus
+  Plus,
+  PlayCircle,
+  FileText
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -52,91 +53,10 @@ interface Task {
 }
 
 const UserDashboard: React.FC = () => {
-  const [jobApplications] = useState<JobApplication[]>([
-    {
-      id: '1',
-      company: 'TechNova',
-      position: 'Frontend Developer',
-      status: 'interview',
-      appliedDate: '2024-01-15',
-      lastUpdate: '2024-01-20',
-      nextStep: 'Technical interview on Jan 25'
-    },
-    {
-      id: '2',
-      company: 'CloudTech',
-      position: 'Product Manager',
-      status: 'screening',
-      appliedDate: '2024-01-18',
-      lastUpdate: '2024-01-22'
-    },
-    {
-      id: '3',
-      company: 'DataFlow',
-      position: 'Data Analyst',
-      status: 'applied',
-      appliedDate: '2024-01-20',
-      lastUpdate: '2024-01-20'
-    }
-  ]);
-
-  const [learningProgress] = useState<LearningProgress[]>([
-    {
-      id: '1',
-      title: 'Full Stack Development',
-      category: 'Programming',
-      progress: 75,
-      totalModules: 12,
-      completedModules: 9,
-      deadline: '2024-02-15',
-      priority: 'high'
-    },
-    {
-      id: '2',
-      title: 'Product Management Fundamentals',
-      category: 'Business',
-      progress: 45,
-      totalModules: 8,
-      completedModules: 4,
-      deadline: '2024-03-01',
-      priority: 'medium'
-    }
-  ]);
-
-  const [tasks] = useState<Task[]>([
-    {
-      id: '1',
-      title: 'Prepare for TechNova technical interview',
-      type: 'interview',
-      dueDate: '2024-01-25',
-      priority: 'high',
-      completed: false
-    },
-    {
-      id: '2',
-      title: 'Complete React module assessment',
-      type: 'learning',
-      dueDate: '2024-01-27',
-      priority: 'medium',
-      completed: false
-    },
-    {
-      id: '3',
-      title: 'Follow up with CloudTech recruiter',
-      type: 'application',
-      dueDate: '2024-01-28',
-      priority: 'medium',
-      completed: false
-    },
-    {
-      id: '4',
-      title: 'Attend tech networking event',
-      type: 'networking',
-      dueDate: '2024-01-30',
-      priority: 'low',
-      completed: false
-    }
-  ]);
+  // For now, we'll show empty states - in a real app this would come from the database
+  const [jobApplications] = useState<JobApplication[]>([]);
+  const [learningProgress] = useState<LearningProgress[]>([]);
+  const [tasks] = useState<Task[]>([]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -166,6 +86,34 @@ const UserDashboard: React.FC = () => {
       default: return Target;
     }
   };
+
+  const EmptyStateCard = ({ 
+    icon: Icon, 
+    title, 
+    description, 
+    actionText, 
+    actionHref,
+    color = "text-gray-400"
+  }: {
+    icon: any;
+    title: string;
+    description: string;
+    actionText: string;
+    actionHref: string;
+    color?: string;
+  }) => (
+    <div className="text-center py-12">
+      <Icon className={`w-16 h-16 ${color} mx-auto mb-4`} />
+      <h3 className="text-lg font-medium text-gray-900 mb-2">{title}</h3>
+      <p className="text-gray-600 mb-6 max-w-sm mx-auto">{description}</p>
+      <Link to={actionHref}>
+        <Button className="bg-blue-600 hover:bg-blue-700">
+          {actionText}
+          <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </Link>
+    </div>
+  );
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -221,73 +169,126 @@ const UserDashboard: React.FC = () => {
         <Card className="lg:col-span-2 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-medium text-gray-900">Job Applications</h3>
-            <Link to="/jobs">
-              <Button variant="outline" size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Apply to Jobs
-              </Button>
-            </Link>
+          </div>
+          
+          {jobApplications.length === 0 ? (
+            <EmptyStateCard
+              icon={Briefcase}
+              title="No Applications Yet"
+              description="Start your job search by taking a skills assessment and building your profile"
+              actionText="Take Skills Assessment"
+              actionHref="/skills"
+              color="text-blue-500"
+            />
+          ) : (
+            <div className="space-y-4">
+              {jobApplications.map((application) => (
+                <div key={application.id} className="border border-gray-200 rounded-lg p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h4 className="font-medium text-gray-900">{application.position}</h4>
+                      <p className="text-gray-600">{application.company}</p>
+                    </div>
+                    <Badge className={getStatusColor(application.status)}>
+                      {application.status}
+                    </Badge>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-3">
+                    <div>Applied: {new Date(application.appliedDate).toLocaleDateString()}</div>
+                    <div>Last Update: {new Date(application.lastUpdate).toLocaleDateString()}</div>
+                  </div>
+                  
+                  {application.nextStep && (
+                    <div className="flex items-center text-sm text-blue-600">
+                      <AlertCircle className="w-4 h-4 mr-2" />
+                      {application.nextStep}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Getting Started Guide */}
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-medium text-gray-900">Get Started</h3>
           </div>
           
           <div className="space-y-4">
-            {jobApplications.map((application) => (
-              <div key={application.id} className="border border-gray-200 rounded-lg p-4">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h4 className="font-medium text-gray-900">{application.position}</h4>
-                    <p className="text-gray-600">{application.company}</p>
-                  </div>
-                  <Badge className={getStatusColor(application.status)}>
-                    {application.status}
-                  </Badge>
+            <div className="border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                  <Award className="w-4 h-4 text-purple-600" />
                 </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-3">
-                  <div>Applied: {new Date(application.appliedDate).toLocaleDateString()}</div>
-                  <div>Last Update: {new Date(application.lastUpdate).toLocaleDateString()}</div>
+                <div>
+                  <h4 className="font-medium text-gray-900">1. Skills Assessment</h4>
+                  <p className="text-sm text-gray-600">Discover your strengths</p>
                 </div>
-                
-                {application.nextStep && (
-                  <div className="flex items-center text-sm text-blue-600">
-                    <AlertCircle className="w-4 h-4 mr-2" />
-                    {application.nextStep}
-                  </div>
-                )}
               </div>
-            ))}
-          </div>
-        </Card>
+              <Link to="/skills">
+                <Button variant="outline" size="sm" className="w-full">
+                  <PlayCircle className="w-4 h-4 mr-2" />
+                  Start Assessment
+                </Button>
+              </Link>
+            </div>
 
-        {/* Upcoming Tasks */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-medium text-gray-900">Upcoming Tasks</h3>
-            <Button variant="outline" size="sm">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Task
-            </Button>
-          </div>
-          
-          <div className="space-y-3">
-            {tasks.filter(task => !task.completed).slice(0, 5).map((task) => {
-              const TaskIcon = getTaskIcon(task.type);
-              return (
-                <div key={task.id} className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg">
-                  <TaskIcon className="w-4 h-4 text-gray-400 mt-1 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="text-sm font-medium text-gray-900 truncate">{task.title}</h4>
-                      <Badge className={getPriorityColor(task.priority)}>
-                        {task.priority}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-gray-600">
-                      Due: {new Date(task.dueDate).toLocaleDateString()}
-                    </p>
-                  </div>
+            <div className="border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <BookOpen className="w-4 h-4 text-blue-600" />
                 </div>
-              );
-            })}
+                <div>
+                  <h4 className="font-medium text-gray-900">2. Learning Path</h4>
+                  <p className="text-sm text-gray-600">Build relevant skills</p>
+                </div>
+              </div>
+              <Link to="/learning-path">
+                <Button variant="outline" size="sm" className="w-full">
+                  <Target className="w-4 h-4 mr-2" />
+                  View Courses
+                </Button>
+              </Link>
+            </div>
+
+            <div className="border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                  <FileText className="w-4 h-4 text-orange-600" />
+                </div>
+                <div>
+                  <h4 className="font-medium text-gray-900">3. Build Resume</h4>
+                  <p className="text-sm text-gray-600">Create your profile</p>
+                </div>
+              </div>
+              <Link to="/resume-builder">
+                <Button variant="outline" size="sm" className="w-full">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Start Building
+                </Button>
+              </Link>
+            </div>
+
+            <div className="border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                  <Users className="w-4 h-4 text-green-600" />
+                </div>
+                <div>
+                  <h4 className="font-medium text-gray-900">4. Practice Interview</h4>
+                  <p className="text-sm text-gray-600">Prepare for success</p>
+                </div>
+              </div>
+              <Link to="/interview">
+                <Button variant="outline" size="sm" className="w-full">
+                  <PlayCircle className="w-4 h-4 mr-2" />
+                  Start Practice
+                </Button>
+              </Link>
+            </div>
           </div>
         </Card>
       </div>
@@ -296,88 +297,85 @@ const UserDashboard: React.FC = () => {
       <Card className="p-6">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-medium text-gray-900">Learning Progress</h3>
-          <Link to="/learning-path">
-            <Button variant="outline" size="sm">
-              <Eye className="w-4 h-4 mr-2" />
-              View All Courses
-            </Button>
-          </Link>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {learningProgress.map((course) => (
-            <div key={course.id} className="border border-gray-200 rounded-lg p-4">
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h4 className="font-medium text-gray-900">{course.title}</h4>
-                  <p className="text-sm text-gray-600">{course.category}</p>
+        {learningProgress.length === 0 ? (
+          <EmptyStateCard
+            icon={BookOpen}
+            title="Start Your Learning Journey"
+            description="Take the skills assessment to get personalized learning recommendations"
+            actionText="Take Assessment"
+            actionHref="/skills"
+            color="text-purple-500"
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {learningProgress.map((course) => (
+              <div key={course.id} className="border border-gray-200 rounded-lg p-4">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h4 className="font-medium text-gray-900">{course.title}</h4>
+                    <p className="text-sm text-gray-600">{course.category}</p>
+                  </div>
+                  <Badge className={getPriorityColor(course.priority)}>
+                    {course.priority}
+                  </Badge>
                 </div>
-                <Badge className={getPriorityColor(course.priority)}>
-                  {course.priority}
-                </Badge>
+                
+                <div className="mb-3">
+                  <div className="flex items-center justify-between text-sm text-gray-600 mb-1">
+                    <span>{course.completedModules} of {course.totalModules} modules</span>
+                    <span>{course.progress}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${course.progress}%` }}
+                    />
+                  </div>
+                </div>
+                
+                {course.deadline && (
+                  <div className="flex items-center text-sm text-gray-600">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Deadline: {new Date(course.deadline).toLocaleDateString()}
+                  </div>
+                )}
+                
+                <Button variant="outline" size="sm" className="w-full mt-3">
+                  Continue Learning
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
               </div>
-              
-              <div className="mb-3">
-                <div className="flex items-center justify-between text-sm text-gray-600 mb-1">
-                  <span>{course.completedModules} of {course.totalModules} modules</span>
-                  <span>{course.progress}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${course.progress}%` }}
-                  />
-                </div>
-              </div>
-              
-              {course.deadline && (
-                <div className="flex items-center text-sm text-gray-600">
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Deadline: {new Date(course.deadline).toLocaleDateString()}
-                </div>
-              )}
-              
-              <Button variant="outline" size="sm" className="w-full mt-3">
-                Continue Learning
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </Card>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Link to="/skills">
-          <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer">
-            <Award className="w-8 h-8 text-purple-600 mb-3" />
-            <h4 className="font-medium text-gray-900 mb-2">Take Assessment</h4>
-            <p className="text-sm text-gray-600">Evaluate your current skills</p>
-          </Card>
-        </Link>
-        
-        <Link to="/interview">
-          <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer">
-            <Users className="w-8 h-8 text-blue-600 mb-3" />
-            <h4 className="font-medium text-gray-900 mb-2">Practice Interview</h4>
-            <p className="text-sm text-gray-600">Prepare with AI interviewer</p>
-          </Card>
-        </Link>
-        
-        <Link to="/resume-builder">
-          <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer">
-            <Mail className="w-8 h-8 text-green-600 mb-3" />
-            <h4 className="font-medium text-gray-900 mb-2">Resume Builder</h4>
-            <p className="text-sm text-gray-600">Create professional resumes</p>
-          </Card>
-        </Link>
-        
-        <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer">
-          <TrendingUp className="w-8 h-8 text-orange-600 mb-3" />
-          <h4 className="font-medium text-gray-900 mb-2">Analytics</h4>
-          <p className="text-sm text-gray-600">View your progress metrics</p>
-        </Card>
-      </div>
+      {/* Next Steps */}
+      <Card className="p-6 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <div className="text-center">
+          <Target className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+          <h3 className="text-xl font-medium text-gray-900 mb-2">Ready to Take the Next Step?</h3>
+          <p className="text-gray-600 mb-6">
+            Complete your skills assessment to unlock personalized recommendations and start your career transformation.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/skills">
+              <Button className="bg-blue-600 hover:bg-blue-700">
+                <Award className="w-4 h-4 mr-2" />
+                Take Skills Assessment
+              </Button>
+            </Link>
+            <Link to="/learning-path">
+              <Button variant="outline">
+                <BookOpen className="w-4 h-4 mr-2" />
+                Browse Learning Paths
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 };
