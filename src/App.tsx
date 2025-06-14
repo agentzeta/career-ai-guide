@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,6 +11,7 @@ import SkillAssessment from "./pages/SkillAssessment";
 import InterviewPractice from "./pages/InterviewPractice";
 import Courses from "./pages/Courses";
 import NotFound from "./pages/NotFound";
+import JobsBrowser from "./pages/JobsBrowser";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +29,7 @@ const App = () => (
           <Route path="/skills" element={<SkillAssessment />} />
           <Route path="/interview" element={<InterviewPractice />} />
           <Route path="/courses" element={<Courses />} />
+          <Route path="/jobs" element={<JobsBrowser />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
