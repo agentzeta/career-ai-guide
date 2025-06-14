@@ -20,6 +20,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
           <div className="w-8 h-8 border-2 border-gray-300 border-t-black rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Setting up your experience...</p>
         </div>
+      </div>
     );
   }
 
@@ -30,9 +31,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   // Prevent infinite redirects by checking current path
   const isOnOnboardingPage = location.pathname === '/onboarding';
   const isOnSkillsPage = location.pathname === '/skills';
+  const isOnGoalSelectionPage = location.pathname === '/goal-selection';
 
-  // Redirect to onboarding if needed (except if already on onboarding or skills page)
-  if (needsOnboarding && !isOnOnboardingPage && !isOnSkillsPage) {
+  // Redirect to onboarding if needed (except if already on onboarding, skills, or goal selection page)
+  if (needsOnboarding && !isOnOnboardingPage && !isOnSkillsPage && !isOnGoalSelectionPage) {
     return <Navigate to="/onboarding" replace />;
   }
 
