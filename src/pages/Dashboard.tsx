@@ -6,7 +6,9 @@ import MicrolearningModule from '@/components/dashboard/MicrolearningModule';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { 
   Award, 
   BookOpen, 
@@ -14,11 +16,14 @@ import {
   FileText, 
   Briefcase,
   TrendingUp,
-  Target
+  Target,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
+  const [isLearningPathOpen, setIsLearningPathOpen] = useState(false);
 
   if (loading) {
     return (
@@ -90,35 +95,20 @@ const Dashboard = () => {
       
       <main className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Welcome Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-light text-gray-900 mb-4">
+          {/* Welcome Header with Tagline */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-light text-gray-900 mb-2">
               Welcome back{user?.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ''}
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-2xl text-purple-600 font-medium mb-4">
+              Ace your career one step at a time
+            </p>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Track your applications, monitor learning progress, and stay on top of your career goals
             </p>
           </div>
 
-          {/* AI Features Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-            {/* AI Career Insights */}
-            <AICareerInsights 
-              userProfile={{
-                skills: ['React', 'TypeScript', 'Node.js'],
-                experience: 'mid-level',
-                goals: ['Senior Developer', 'Team Lead']
-              }}
-            />
-
-            {/* Microlearning Module */}
-            <MicrolearningModule 
-              userSkills={['React', 'TypeScript', 'JavaScript']}
-              userLevel="intermediate"
-            />
-          </div>
-
-          {/* Quick Actions Bar */}
+          {/* Quick Actions - Now at the top */}
           <div className="mb-12">
             <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Actions</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -139,6 +129,40 @@ const Dashboard = () => {
                 );
               })}
             </div>
+          </div>
+
+          {/* Collapsible Learning Path Section */}
+          <div className="mb-12">
+            <Collapsible open={isLearningPathOpen} onOpenChange={setIsLearningPathOpen}>
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" className="w-full justify-between text-xl font-light text-gray-900 p-0 h-auto hover:bg-transparent">
+                  <span>Your Learning Journey</span>
+                  {isLearningPathOpen ? (
+                    <ChevronDown className="h-5 w-5" />
+                  ) : (
+                    <ChevronRight className="h-5 w-5" />
+                  )}
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {/* AI Career Insights */}
+                  <AICareerInsights 
+                    userProfile={{
+                      skills: ['React', 'TypeScript', 'Node.js'],
+                      experience: 'mid-level',
+                      goals: ['Senior Developer', 'Team Lead']
+                    }}
+                  />
+
+                  {/* Microlearning Module */}
+                  <MicrolearningModule 
+                    userSkills={['React', 'TypeScript', 'JavaScript']}
+                    userLevel="intermediate"
+                  />
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           </div>
 
           {/* Dashboard Content - Now Always Visible */}

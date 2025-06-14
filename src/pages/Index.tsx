@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -63,12 +64,15 @@ const Index = () => {
           <Badge className="mb-6 bg-openai-green/20 text-openai-green border-openai-green/30">
             AI-Powered Career Development
           </Badge>
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 leading-tight">
             Accelerate Your Career with{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-openai-green to-blue-400">
               AI Intelligence
             </span>
           </h1>
+          <div className="text-2xl text-purple-300 font-medium mb-6">
+            Ace your career one step at a time
+          </div>
           <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
             Get personalized learning paths, practice interviews with AI, and discover opportunities 
             tailored to your career goals. Your AI-powered career coach is ready to guide you.
