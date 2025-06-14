@@ -4,24 +4,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Building } from "lucide-react";
-
-interface Job {
-  id: number;
-  title: string;
-  company: string;
-  location: string;
-  industry: string;
-  description: string;
-  tags: string[];
-  salary: string;
-  postedAt: string;
-  type: string;
-}
+import { Job } from "@/types/job";
 
 interface JobCardProps {
   job: Job;
-  onApply: (jobId: number) => void;
-  onSave: (jobId: number) => void;
+  onApply: (jobId: string) => void;
+  onSave: (jobId: string) => void;
 }
 
 export default function JobCard({ job, onApply, onSave }: JobCardProps) {
