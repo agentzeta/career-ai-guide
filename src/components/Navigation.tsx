@@ -24,7 +24,7 @@ const Navigation = () => {
     { path: '/dashboard', icon: Home, label: 'Dashboard' },
     { path: '/skills', icon: Target, label: 'Skills' },
     { path: '/learning-path', icon: BookOpen, label: 'Learning Path' },
-    { path: '/courses', icon: GraduationCap, label: 'Courses' },
+    { path: '/learning-resources', icon: GraduationCap, label: 'Learning Resources' }, // Renamed
     { path: '/interview', icon: Video, label: 'Interview Practice' },
     { path: '/jobs', icon: Briefcase, label: 'Jobs' },
     { path: '/resume-builder', icon: FileText, label: 'Resume Builder' },

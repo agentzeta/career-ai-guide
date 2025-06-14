@@ -9,7 +9,7 @@ import Onboarding from "./pages/Onboarding";
 import LearningPath from "./pages/LearningPath";
 import SkillAssessment from "./pages/SkillAssessment";
 import InterviewPractice from "./pages/InterviewPractice";
-import Courses from "./pages/Courses";
+import LearningResources from "./pages/LearningResources";
 import NotFound from "./pages/NotFound";
 import JobsBrowser from "./pages/JobsBrowser";
 import ResumeBuilder from "./pages/ResumeBuilder";
@@ -29,7 +29,7 @@ const App = () => (
           <Route path="/learning-path" element={<LearningPath />} />
           <Route path="/skills" element={<SkillAssessment />} />
           <Route path="/interview" element={<InterviewPractice />} />
-          <Route path="/courses" element={<Courses />} />
+          <Route path="/learning-resources" element={<LearningResources />} />
           <Route path="/jobs" element={<JobsBrowser />} />
           <Route path="/resume-builder" element={<ResumeBuilder />} />
           <Route path="*" element={<NotFound />} />
