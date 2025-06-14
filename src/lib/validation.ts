@@ -1,54 +1,47 @@
 
 import { z } from 'zod';
+import { secureEmailSchema, securePasswordSchema, secureNameSchema, sanitizeInput } from './security';
 
-// Auth validation schemas
-export const signUpSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters long'),
-  fullName: z.string().min(1, 'Full name is required').max(100, 'Full name is too long'),
+// Enhanced form validation schemas
+export const secureAuthSchema = z.object({
+  email: secureEmailSchema,
+  password: securePasswordSchema
 });
 
-export const signInSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+export const secureProfileSchema = z.object({
+  full_name: secureNameSchema.optional(),
+  email: secureEmailSchema.optional()
 });
 
-// Onboarding validation schemas
-export const personalInfoSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required').max(100, 'Name is too long'),
-  currentRole: z.string().min(1, 'Current role is required').max(100, 'Role is too long'),
-  experienceLevel: z.string().min(1, 'Experience level is required'),
-  location: z.string().max(100, 'Location is too long'),
-  education: z.string().max(200, 'Education description is too long'),
-});
-
-export const careerGoalsSchema = z.object({
-  targetRole: z.string().min(1, 'Target role is required').max(100, 'Target role is too long'),
-  targetCompany: z.string().max(100, 'Company name is too long'),
-  timeline: z.string().min(1, 'Timeline is required'),
-  specificGoals: z.array(z.string().max(200, 'Goal description is too long')),
-});
-
-// Content sanitization function
-export const sanitizeContent = (content: string): string => {
-  return content
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove script tags
-    .replace(/javascript:/gi, '') // Remove javascript: protocols
-    .replace(/on\w+\s*=/gi, '') // Remove event handlers
-    .trim();
+// Form validation with sanitization
+export const validateAndSanitizeAuthForm = (data: { email: string; password: string }) => {
+  const sanitized = {
+    email: sanitizeInput(data.email.toLowerCase()),
+    password: data.password // Don't sanitize passwords as it might break valid passwords
+  };
+  
+  return secureAuthSchema.parse(sanitized);
 };
 
-// XSS protection for display content
-export const escapeHtml = (unsafe: string): string => {
-  return unsafe
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+export const validateAndSanitizeProfileForm = (data: { full_name?: string; email?: string }) => {
+  const sanitized = {
+    ...(data.full_name && { full_name: sanitizeInput(data.full_name) }),
+    ...(data.email && { email: sanitizeInput(data.email.toLowerCase()) })
+  };
+  
+  return secureProfileSchema.parse(sanitized);
 };
 
-export type SignUpInput = z.infer<typeof signUpSchema>;
-export type SignInInput = z.infer<typeof signInSchema>;
-export type PersonalInfoInput = z.infer<typeof personalInfoSchema>;
-export type CareerGoalsInput = z.infer<typeof careerGoalsSchema>;
+// Input length validation utilities
+export const validateInputLength = (input: string, maxLength: number, fieldName: string) => {
+  if (input.length > maxLength) {
+    throw new Error(`${fieldName} must be less than ${maxLength} characters`);
+  }
+  return true;
+};
+
+export const sanitizeAndValidateTextInput = (input: string, maxLength: number = 1000) => {
+  const sanitized = sanitizeInput(input);
+  validateInputLength(sanitized, maxLength, 'Input');
+  return sanitized;
+};
