@@ -83,9 +83,47 @@ const ResumeBuilderWelcome: React.FC<ResumeBuilderWelcomeProps> = ({
         {/* Content based on active tab */}
         {activeTab === 'resume' && (
           <>
+            {/* Why Choose Section - Now at the top */}
+            <div className="bg-gradient-to-br from-purple-50 via-blue-50 to-rose-50 rounded-3xl p-12 border border-purple-100 max-w-5xl mx-auto mb-16">
+              <h3 className="text-3xl font-light text-gray-900 mb-4">Why Choose Our AI Resume Builder?</h3>
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                Experience the future of resume building with our advanced AI technology that understands your career journey
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-left">
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-3">AI-Powered Content</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">Smart suggestions for compelling content and industry-specific keywords that recruiters love</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <Eye className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-3">ATS-Optimized</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">Ensures your resume passes through applicant tracking systems with 95% success rate</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <Download className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-3">Multiple Formats</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">Export in PDF, Word, or share directly with employers through our platform</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <Zap className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-3">Real-time Preview</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">See changes instantly with our live preview editor and get immediate feedback</p>
+                </div>
+              </div>
+            </div>
+
             {/* Main Actions */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
-              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105" 
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200" 
                     onClick={onUploadClick}>
                 <Upload className="w-16 h-16 text-blue-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
                 <h3 className="text-2xl font-light text-gray-900 mb-4">Upload & Enhance</h3>
@@ -93,11 +131,11 @@ const ResumeBuilderWelcome: React.FC<ResumeBuilderWelcomeProps> = ({
                   Have an existing resume? Upload it and let our AI enhance and optimize it for better results.
                 </p>
                 <div className="mt-4">
-                  <Badge variant="secondary" className="bg-blue-50 text-blue-700">Instant Analysis</Badge>
+                  <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-300">Instant Analysis</Badge>
                 </div>
               </Card>
 
-              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200"
                     onClick={onTemplateClick}>
                 <Palette className="w-16 h-16 text-purple-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
                 <h3 className="text-2xl font-light text-gray-900 mb-4">Choose Template</h3>
@@ -105,11 +143,11 @@ const ResumeBuilderWelcome: React.FC<ResumeBuilderWelcomeProps> = ({
                   Start with professionally designed templates. Pick a style that matches your industry and personality.
                 </p>
                 <div className="mt-4">
-                  <Badge variant="secondary" className="bg-purple-50 text-purple-700">20+ Templates</Badge>
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-300">20+ Templates</Badge>
                 </div>
               </Card>
 
-              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105 bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200"
                     onClick={onQuickBuildClick}>
                 <Zap className="w-16 h-16 text-emerald-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
                 <h3 className="text-2xl font-light text-gray-900 mb-4">AI Quick Build</h3>
@@ -117,44 +155,9 @@ const ResumeBuilderWelcome: React.FC<ResumeBuilderWelcomeProps> = ({
                   Answer a few questions and let our AI create a complete, tailored resume in minutes.
                 </p>
                 <div className="mt-4">
-                  <Badge variant="secondary" className="bg-emerald-50 text-emerald-700">5 min setup</Badge>
+                  <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 border-emerald-300">5 min setup</Badge>
                 </div>
               </Card>
-            </div>
-
-            {/* Features Section for Resume tab */}
-            <div className="bg-gray-50 rounded-3xl p-12 border max-w-5xl mx-auto mt-16">
-              <h3 className="text-2xl font-light text-gray-900 mb-8">Why Choose Our AI Resume Builder?</h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-left">
-                <div className="text-center">
-                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <h4 className="font-medium text-gray-900 mb-2">AI-Powered Content</h4>
-                  <p className="text-gray-600 text-sm">Smart suggestions for compelling content and industry-specific keywords</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <Eye className="w-6 h-6 text-emerald-600" />
-                  </div>
-                  <h4 className="font-medium text-gray-900 mb-2">ATS-Optimized</h4>
-                  <p className="text-gray-600 text-sm">Ensures your resume passes through applicant tracking systems</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <Download className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <h4 className="font-medium text-gray-900 mb-2">Multiple Formats</h4>
-                  <p className="text-gray-600 text-sm">Export in PDF, Word, or share directly with employers</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <Zap className="w-6 h-6 text-yellow-600" />
-                  </div>
-                  <h4 className="font-medium text-gray-900 mb-2">Real-time Preview</h4>
-                  <p className="text-gray-600 text-sm">See changes instantly with our live preview editor</p>
-                </div>
-              </div>
             </div>
           </>
         )}

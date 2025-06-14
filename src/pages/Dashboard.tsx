@@ -1,6 +1,7 @@
 
 import Navigation from '@/components/Navigation';
 import UserDashboard from '@/components/dashboard/UserDashboard';
+import AICareerInsights from '@/components/dashboard/AICareerInsights';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -96,6 +97,17 @@ const Dashboard = () => {
             <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Track your applications, monitor learning progress, and stay on top of your career goals
             </p>
+          </div>
+
+          {/* AI Career Insights - New Feature */}
+          <div className="mb-12">
+            <AICareerInsights 
+              userProfile={{
+                skills: ['React', 'TypeScript', 'Node.js'],
+                experience: 'mid-level',
+                goals: ['Senior Developer', 'Team Lead']
+              }}
+            />
           </div>
 
           {/* Quick Actions Bar */}
