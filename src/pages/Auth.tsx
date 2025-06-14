@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { signUpSchema, signInSchema, sanitizeContent } from '@/lib/validation';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -16,18 +17,47 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   
   const { signIn, signUp } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  const validateForm = () => {
+    const formData = isLogin 
+      ? { email: email.trim(), password }
+      : { email: email.trim(), password, fullName: sanitizeContent(fullName.trim()) };
+    
+    const schema = isLogin ? signInSchema : signUpSchema;
+    const result = schema.safeParse(formData);
+    
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.errors.forEach((error) => {
+        if (error.path[0]) {
+          fieldErrors[error.path[0] as string] = error.message;
+        }
+      });
+      setErrors(fieldErrors);
+      return false;
+    }
+    
+    setErrors({});
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     setLoading(true);
 
     try {
       if (isLogin) {
-        const { error } = await signIn(email, password);
+        const { error } = await signIn(email.trim(), password);
         if (error) {
           toast({
             title: "Login failed",
@@ -42,7 +72,7 @@ const Auth = () => {
           navigate('/dashboard');
         }
       } else {
-        const { error } = await signUp(email, password, fullName);
+        const { error } = await signUp(email.trim(), password, sanitizeContent(fullName.trim()));
         if (error) {
           toast({
             title: "Sign up failed",
@@ -107,6 +137,9 @@ const Auth = () => {
                   required={!isLogin}
                   className="h-12"
                 />
+                {errors.fullName && (
+                  <p className="text-sm text-red-600">{errors.fullName}</p>
+                )}
               </div>
             )}
 
@@ -121,6 +154,9 @@ const Auth = () => {
                 required
                 className="h-12"
               />
+              {errors.email && (
+                <p className="text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -145,6 +181,9 @@ const Auth = () => {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </Button>
               </div>
+              {errors.password && (
+                <p className="text-sm text-red-600">{errors.password}</p>
+              )}
             </div>
 
             <Button 
@@ -169,7 +208,10 @@ const Auth = () => {
               <Button
                 variant="link"
                 className="p-0 ml-1 text-openai-green hover:text-openai-green/80"
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setErrors({});
+                }}
               >
                 {isLogin ? 'Sign up' : 'Sign in'}
               </Button>

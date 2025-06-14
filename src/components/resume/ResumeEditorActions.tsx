@@ -7,6 +7,7 @@ import {
   Share2, 
   Palette
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface ResumeEditorActionsProps {
   onSave: () => void;
@@ -17,6 +18,40 @@ const ResumeEditorActions: React.FC<ResumeEditorActionsProps> = ({
   onSave,
   onExport
 }) => {
+  const { toast } = useToast();
+
+  const handleSave = () => {
+    try {
+      onSave();
+      toast({
+        title: "Resume saved",
+        description: "Your resume has been saved successfully."
+      });
+    } catch (error) {
+      toast({
+        title: "Save failed",
+        description: "Failed to save your resume. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleExport = (format: string) => {
+    try {
+      onExport(format);
+      toast({
+        title: "Export started",
+        description: `Your resume is being exported as ${format.toUpperCase()}.`
+      });
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: "Failed to export your resume. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <>
       <Button variant="outline" className="text-purple-600 border-purple-200">
@@ -24,7 +59,7 @@ const ResumeEditorActions: React.FC<ResumeEditorActionsProps> = ({
         Customize
       </Button>
       
-      <Button variant="outline" onClick={onSave}>
+      <Button variant="outline" onClick={handleSave}>
         <Save className="w-4 h-4 mr-2" />
         Save
       </Button>
@@ -36,7 +71,7 @@ const ResumeEditorActions: React.FC<ResumeEditorActionsProps> = ({
       
       <Button 
         className="bg-blue-600 hover:bg-blue-700 text-white"
-        onClick={() => onExport('pdf')}
+        onClick={() => handleExport('pdf')}
       >
         <Download className="w-4 h-4 mr-2" />
         Export PDF
