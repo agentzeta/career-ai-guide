@@ -1,4 +1,4 @@
-
+import React, { useState } from 'react';
 import Navigation from '@/components/Navigation';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
   Play,
   Lock
 } from 'lucide-react';
+import CurriculumBuilder from "@/components/learning-path/CurriculumBuilder";
 
 const LearningPath = () => {
   const pathData = {
@@ -78,6 +79,8 @@ const LearningPath = () => {
     }
   };
 
+  const [showCurriculumPrompt, setShowCurriculumPrompt] = useState(true);
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -103,51 +106,80 @@ const LearningPath = () => {
             <Progress value={pathData.progress} className="h-3 mb-6" />
           </div>
 
-          {/* Learning Modules */}
-          <div className="space-y-6">
-            {pathData.modules.map((module, index) => (
-              <Card key={module.id} className="glass-card p-6 hover-lift">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4">
-                    <div className="flex-shrink-0 mt-1">
-                      {getStatusIcon(module.status)}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <h3 className="text-xl font-semibold">{module.title}</h3>
-                        <Badge className={getStatusColor(module.status)}>
-                          {module.status.replace('-', ' ')}
-                        </Badge>
+          {showCurriculumPrompt ? (
+            <Card className="max-w-2xl mx-auto mb-10 p-6 text-center flex flex-col items-center space-y-4">
+              <div className="text-lg font-semibold">
+                Would you like the AI Agent to suggest a custom curriculum for you?
+              </div>
+              <div className="flex gap-4 justify-center mt-2">
+                <button
+                  className="bg-openai-green hover:bg-openai-green/80 text-white px-5 py-2 rounded"
+                  onClick={() => setShowCurriculumPrompt(false)}
+                >
+                  Yes, suggest for me!
+                </button>
+                <button
+                  className="bg-white/10 hover:bg-white/20 text-openai-green px-5 py-2 rounded"
+                  onClick={() => setShowCurriculumPrompt(false)}
+                >
+                  No, show my path
+                </button>
+              </div>
+            </Card>
+          ) : (
+            <CurriculumBuilder />
+          )}
+
+          {showCurriculumPrompt && (
+            <div>
+              {/* fallback to standard modules UI */}
+              {/* Learning Modules */}
+              <div className="space-y-6">
+                {pathData.modules.map((module, index) => (
+                  <Card key={module.id} className="glass-card p-6 hover-lift">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start space-x-4">
+                        <div className="flex-shrink-0 mt-1">
+                          {getStatusIcon(module.status)}
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 mb-2">
+                            <h3 className="text-xl font-semibold">{module.title}</h3>
+                            <Badge className={getStatusColor(module.status)}>
+                              {module.status.replace('-', ' ')}
+                            </Badge>
+                          </div>
+                          <p className="text-muted-foreground mb-4">{module.description}</p>
+                          
+                          <div className="flex items-center space-x-6 text-sm text-muted-foreground">
+                            <div className="flex items-center space-x-2">
+                              <Clock size={14} />
+                              <span>{module.duration}</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <BookOpen size={14} />
+                              <span>{module.lessons} lessons</span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-muted-foreground mb-4">{module.description}</p>
                       
-                      <div className="flex items-center space-x-6 text-sm text-muted-foreground">
-                        <div className="flex items-center space-x-2">
-                          <Clock size={14} />
-                          <span>{module.duration}</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <BookOpen size={14} />
-                          <span>{module.lessons} lessons</span>
-                        </div>
+                      <div className="flex-shrink-0">
+                        <Button 
+                          disabled={module.status === 'locked'}
+                          className={module.status === 'in-progress' ? 'bg-openai-purple hover:bg-openai-purple/90' : ''}
+                        >
+                          {module.status === 'completed' ? 'Review' : 
+                           module.status === 'in-progress' ? 'Continue' : 'Locked'}
+                          <ArrowRight size={16} className="ml-2" />
+                        </Button>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="flex-shrink-0">
-                    <Button 
-                      disabled={module.status === 'locked'}
-                      className={module.status === 'in-progress' ? 'bg-openai-purple hover:bg-openai-purple/90' : ''}
-                    >
-                      {module.status === 'completed' ? 'Review' : 
-                       module.status === 'in-progress' ? 'Continue' : 'Locked'}
-                      <ArrowRight size={16} className="ml-2" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>
