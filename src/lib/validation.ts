@@ -13,6 +13,23 @@ export const secureProfileSchema = z.object({
   email: secureEmailSchema.optional()
 });
 
+// Auth-specific schemas for the Auth component
+export const signInSchema = z.object({
+  email: secureEmailSchema,
+  password: securePasswordSchema
+});
+
+export const signUpSchema = z.object({
+  fullName: secureNameSchema,
+  email: secureEmailSchema,
+  password: securePasswordSchema
+});
+
+// Content sanitization function
+export const sanitizeContent = (content: string): string => {
+  return sanitizeInput(content);
+};
+
 // Form validation with sanitization
 export const validateAndSanitizeAuthForm = (data: { email: string; password: string }) => {
   const sanitized = {
