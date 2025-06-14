@@ -42,7 +42,6 @@ const Navigation = () => {
   };
 
   const navigation = [
-    { name: 'Home', href: '/dashboard', icon: Home },
     { name: 'Learning Path', href: '/learning-path', icon: Target },
     { name: 'Skills', href: '/skills', icon: Award },
     { name: 'Interview', href: '/interview', icon: Video },
@@ -57,11 +56,29 @@ const Navigation = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo - Always links to dashboard */}
-          <Link to="/dashboard" className="flex items-center space-x-2">
-            <Brain className="text-black" size={24} />
-            <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
-          </Link>
+          {/* Logo and Home Button */}
+          <div className="flex items-center space-x-4">
+            <Link to="/dashboard" className="flex items-center space-x-2">
+              <Brain className="text-black" size={24} />
+              <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
+            </Link>
+            
+            {/* Prominent Home Button */}
+            <Link to="/dashboard">
+              <Button 
+                variant={isActive('/dashboard') ? 'default' : 'outline'}
+                size="sm"
+                className={`${
+                  isActive('/dashboard') 
+                    ? 'bg-black text-white' 
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Home size={16} className="mr-2" />
+                Home
+              </Button>
+            </Link>
+          </div>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-1">
@@ -121,6 +138,20 @@ const Navigation = () => {
         {isOpen && (
           <div className="lg:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 border-t border-gray-200">
+              {/* Mobile Home Button */}
+              <Link
+                to="/dashboard"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                  isActive('/dashboard')
+                    ? 'bg-gray-100 text-black'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Home size={18} />
+                <span>Home</span>
+              </Link>
+              
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (

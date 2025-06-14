@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 
 const SkillAssessment = () => {
-  const [mode, setMode] = useState<"chat" | "video" | "questionnaire">("chat");
+  const [mode, setMode] = useState<"chat" | "video" | "questionnaire">("questionnaire");
   const [assessmentCriteria, setAssessmentCriteria] = useState<string[]>([]);
   const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
   const [hasAssessmentData, setHasAssessmentData] = useState(false);
@@ -259,7 +259,10 @@ const SkillAssessment = () => {
               <AssessmentVideoInterview onComplete={handleAssessmentComplete} />
             )}
             {mode === "questionnaire" && (
-              <AssessmentQuestionnaire onComplete={handleAssessmentComplete} />
+              <AssessmentQuestionnaire 
+                onComplete={handleAssessmentComplete}
+                assessmentCriteria={assessmentCriteria}
+              />
             )}
           </div>
 

@@ -1,248 +1,239 @@
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Briefcase, Building, Trophy, ChevronRight } from 'lucide-react';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useAIOrchestrator } from '@/hooks/useAIOrchestrator';
+import { Brain, Target, Users, Code, MessageSquare, TrendingUp, Loader2 } from 'lucide-react';
 
 interface AssessmentSetupProps {
   onSetupComplete: (criteria: string[]) => void;
 }
 
 const AssessmentSetup: React.FC<AssessmentSetupProps> = ({ onSetupComplete }) => {
-  const [assessmentType, setAssessmentType] = useState<string>('');
-  const [jobTitle, setJobTitle] = useState('');
-  const [company, setCompany] = useState('');
-  const [industry, setIndustry] = useState('');
-  const [position, setPosition] = useState('');
-  const [additionalContext, setAdditionalContext] = useState('');
+  const [selectedGoal, setSelectedGoal] = useState('');
+  const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
   const [generatedCriteria, setGeneratedCriteria] = useState<string[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const { analyzeSkills } = useAIOrchestrator();
 
-  const assessmentTypes = [
+  const careerGoals = [
     {
-      id: 'job',
-      label: 'Job at a Company',
-      description: 'Assess skills for a specific role',
-      icon: Briefcase
+      id: 'software_engineer',
+      title: 'Software Engineer',
+      description: 'Frontend, backend, or full-stack development roles',
+      icon: Code
     },
     {
-      id: 'career',
-      label: 'Career in Industry',
-      description: 'Evaluate for industry readiness',
-      icon: Building
+      id: 'tech_lead',
+      title: 'Technical Lead',
+      description: 'Leading technical teams and architecture decisions',
+      icon: Users
     },
     {
-      id: 'position',
-      label: 'Position of Repute',
-      description: 'Assess for prestigious roles/boards',
-      icon: Trophy
+      id: 'product_manager',
+      title: 'Product Manager',
+      description: 'Managing product strategy and development',
+      icon: Target
+    },
+    {
+      id: 'data_scientist',
+      title: 'Data Scientist',
+      description: 'Analytics, machine learning, and data insights',
+      icon: Brain
+    },
+    {
+      id: 'consultant',
+      title: 'Consultant',
+      description: 'Strategic advisory and problem-solving roles',
+      icon: MessageSquare
+    },
+    {
+      id: 'entrepreneur',
+      title: 'Entrepreneur',
+      description: 'Starting and scaling your own business',
+      icon: TrendingUp
     }
   ];
 
-  const generateSkillCriteria = async () => {
+  const skillAreas = [
+    'Technical Skills',
+    'Leadership & Management',
+    'Communication',
+    'Problem Solving',
+    'Strategic Thinking',
+    'Project Management',
+    'Industry Knowledge',
+    'Analytical Skills',
+    'Creativity & Innovation',
+    'Adaptability'
+  ];
+
+  const generateComprehensiveCriteria = async () => {
+    if (!selectedGoal) return;
+    
     setIsGenerating(true);
-    
-    // Mock AI generation - replace with actual AI call
-    let criteria: string[] = [];
-    
-    if (assessmentType === 'job') {
-      criteria = [
-        'Technical Proficiency',
-        'Problem Solving',
-        'Communication Skills',
-        'Team Collaboration',
-        'Leadership Potential'
-      ];
-    } else if (assessmentType === 'career') {
-      criteria = [
-        'Industry Knowledge',
-        'Strategic Thinking',
-        'Adaptability',
-        'Professional Network',
-        'Market Awareness'
-      ];
-    } else if (assessmentType === 'position') {
-      criteria = [
-        'Executive Presence',
-        'Public Speaking',
-        'Conflict Resolution',
-        'Stakeholder Management',
-        'Visionary Leadership'
-      ];
+    try {
+      const goalTitle = careerGoals.find(g => g.id === selectedGoal)?.title || selectedGoal;
+      const areasToAssess = selectedAreas.length > 0 ? selectedAreas : skillAreas;
+      
+      const prompt = `Generate an exhaustive list of specific, measurable assessment criteria for evaluating a candidate's suitability for a ${goalTitle} role. 
+
+For each of these skill areas: ${areasToAssess.join(', ')}
+
+Provide detailed, granular criteria that can be objectively assessed. Include:
+- Core competencies and sub-skills
+- Industry-specific knowledge areas
+- Behavioral indicators
+- Technical proficiencies where applicable
+- Soft skills and interpersonal abilities
+- Decision-making capabilities
+- Problem-solving approaches
+- Leadership qualities (if relevant)
+- Communication styles and effectiveness
+- Adaptability and learning agility
+
+Return a comprehensive list of specific assessment criteria, each focused and measurable.`;
+
+      const response = await analyzeSkills({ prompt }, `${goalTitle} Assessment Criteria`);
+      
+      if (response.analysis) {
+        // Parse the response to extract criteria
+        const criteriaText = response.analysis;
+        const criteria = criteriaText
+          .split('\n')
+          .filter(line => line.trim().length > 0 && (line.includes('-') || line.includes('•') || line.match(/^\d+\./)))
+          .map(line => line.replace(/^[-•\d.]\s*/, '').trim())
+          .filter(criterion => criterion.length > 10);
+        
+        setGeneratedCriteria(criteria);
+      }
+    } catch (error) {
+      console.error('Error generating criteria:', error);
+      // Fallback to basic criteria
+      setGeneratedCriteria([
+        'Technical proficiency and coding skills',
+        'Problem-solving and analytical thinking',
+        'Communication and presentation abilities',
+        'Leadership and team collaboration',
+        'Project management and organization',
+        'Industry knowledge and trends awareness',
+        'Adaptability and continuous learning',
+        'Strategic thinking and decision making',
+        'Creative and innovative approach',
+        'Professional experience and achievements'
+      ]);
+    } finally {
+      setIsGenerating(false);
     }
-    
-    // Simulate AI processing delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setGeneratedCriteria(criteria);
-    setIsGenerating(false);
   };
 
-  const handleSubmit = () => {
-    if (generatedCriteria.length > 0) {
-      onSetupComplete(generatedCriteria);
+  const handleAreaToggle = (area: string, checked: boolean) => {
+    if (checked) {
+      setSelectedAreas(prev => [...prev, area]);
+    } else {
+      setSelectedAreas(prev => prev.filter(a => a !== area));
     }
+  };
+
+  const handleContinue = () => {
+    const finalCriteria = generatedCriteria.length > 0 ? generatedCriteria : selectedAreas;
+    onSetupComplete(finalCriteria);
   };
 
   return (
-    <Card className="max-w-2xl mx-auto p-8 border border-gray-200 shadow-sm">
-      <div className="mb-8">
-        <h2 className="text-2xl font-light text-gray-900 mb-4">Customize Your Assessment</h2>
-        <p className="text-gray-600 font-light">
-          Tell us what you'd like to be assessed for, and we'll create personalized evaluation criteria.
-        </p>
-      </div>
-
-      {!generatedCriteria.length ? (
-        <div className="space-y-6">
-          <div>
-            <Label className="text-base font-medium text-gray-900 mb-4 block">
-              What type of assessment would you like?
-            </Label>
-            <RadioGroup value={assessmentType} onValueChange={setAssessmentType}>
-              {assessmentTypes.map((type) => {
-                const Icon = type.icon;
-                return (
-                  <div key={type.id} className="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <RadioGroupItem value={type.id} id={type.id} />
-                    <Icon className="text-gray-600" size={20} />
-                    <div className="flex-1">
-                      <Label htmlFor={type.id} className="font-medium text-gray-900 cursor-pointer">
-                        {type.label}
+    <div className="max-w-4xl mx-auto space-y-8">
+      <Card className="p-8 border border-gray-200 shadow-sm">
+        <h3 className="text-2xl font-light text-gray-900 mb-6">Choose Your Career Goal</h3>
+        <RadioGroup value={selectedGoal} onValueChange={setSelectedGoal}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {careerGoals.map((goal) => {
+              const Icon = goal.icon;
+              return (
+                <div key={goal.id} className="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                  <RadioGroupItem value={goal.id} id={goal.id} />
+                  <div className="flex items-center space-x-3 flex-1">
+                    <Icon className="w-5 h-5 text-gray-600" />
+                    <div>
+                      <Label htmlFor={goal.id} className="font-medium cursor-pointer">
+                        {goal.title}
                       </Label>
-                      <p className="text-sm text-gray-600 font-light">{type.description}</p>
+                      <p className="text-sm text-gray-600 font-light">{goal.description}</p>
                     </div>
                   </div>
-                );
-              })}
-            </RadioGroup>
+                </div>
+              );
+            })}
           </div>
+        </RadioGroup>
+      </Card>
 
-          {assessmentType === 'job' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="jobTitle" className="font-medium text-gray-900">Job Title</Label>
-                <Input
-                  id="jobTitle"
-                  value={jobTitle}
-                  onChange={(e) => setJobTitle(e.target.value)}
-                  placeholder="e.g., Senior Software Engineer"
-                  className="mt-1"
+      {selectedGoal && (
+        <Card className="p-8 border border-gray-200 shadow-sm">
+          <h3 className="text-2xl font-light text-gray-900 mb-6">Select Skill Areas to Assess</h3>
+          <p className="text-gray-600 font-light mb-6">
+            Choose specific areas you'd like to focus on, or leave empty to assess all areas comprehensively.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            {skillAreas.map((area) => (
+              <div key={area} className="flex items-center space-x-3">
+                <Checkbox
+                  id={area}
+                  checked={selectedAreas.includes(area)}
+                  onCheckedChange={(checked) => handleAreaToggle(area, checked as boolean)}
                 />
+                <Label htmlFor={area} className="font-light cursor-pointer">
+                  {area}
+                </Label>
               </div>
-              <div>
-                <Label htmlFor="company" className="font-medium text-gray-900">Company</Label>
-                <Input
-                  id="company"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="e.g., Google, Microsoft"
-                  className="mt-1"
-                />
-              </div>
-            </div>
-          )}
-
-          {assessmentType === 'career' && (
-            <div>
-              <Label htmlFor="industry" className="font-medium text-gray-900">Industry</Label>
-              <Input
-                id="industry"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                placeholder="e.g., Technology, Healthcare, Finance"
-                className="mt-1"
-              />
-            </div>
-          )}
-
-          {assessmentType === 'position' && (
-            <div>
-              <Label htmlFor="position" className="font-medium text-gray-900">Position/Role</Label>
-              <Input
-                id="position"
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                placeholder="e.g., Board Member, CEO, Open Source Contributor"
-                className="mt-1"
-              />
-            </div>
-          )}
-
-          <div>
-            <Label htmlFor="context" className="font-medium text-gray-900">Additional Context (Optional)</Label>
-            <Textarea
-              id="context"
-              value={additionalContext}
-              onChange={(e) => setAdditionalContext(e.target.value)}
-              placeholder="Any specific skills or areas you'd like to focus on..."
-              className="mt-1"
-              rows={3}
-            />
+            ))}
           </div>
-
+          
           <Button
-            onClick={generateSkillCriteria}
-            disabled={!assessmentType || isGenerating}
-            className="w-full bg-black text-white hover:bg-gray-800"
+            onClick={generateComprehensiveCriteria}
+            disabled={isGenerating}
+            className="bg-blue-600 text-white hover:bg-blue-700 mb-6"
           >
             {isGenerating ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 Generating Assessment Criteria...
               </>
             ) : (
-              <>
-                Generate Assessment Criteria
-                <ChevronRight size={16} className="ml-2" />
-              </>
+              'Generate Comprehensive Assessment Criteria'
             )}
           </Button>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Proposed Assessment Criteria</h3>
-            <p className="text-gray-600 font-light mb-4">
-              Based on your inputs, we'll assess you on the following key areas:
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {generatedCriteria.map((criterion, index) => (
-                <Badge
-                  key={index}
-                  variant="outline"
-                  className="p-3 text-sm font-medium border-gray-300 text-gray-900 justify-start"
-                >
-                  {criterion}
-                </Badge>
-              ))}
-            </div>
-          </div>
 
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              onClick={() => setGeneratedCriteria([])}
-              className="border-gray-300"
-            >
-              Modify
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              className="flex-1 bg-black text-white hover:bg-gray-800"
-            >
-              Start Assessment
-              <ChevronRight size={16} className="ml-2" />
-            </Button>
-          </div>
+          {generatedCriteria.length > 0 && (
+            <div className="bg-gray-50 p-6 rounded-lg">
+              <h4 className="font-medium text-gray-900 mb-3">Generated Assessment Criteria:</h4>
+              <div className="space-y-2 max-h-60 overflow-y-auto">
+                {generatedCriteria.map((criterion, index) => (
+                  <div key={index} className="flex items-start space-x-2">
+                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0" />
+                    <span className="text-sm text-gray-700 font-light">{criterion}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {(selectedGoal && (generatedCriteria.length > 0 || selectedAreas.length > 0)) && (
+        <div className="text-center">
+          <Button
+            onClick={handleContinue}
+            size="lg"
+            className="bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
+          >
+            Continue to Assessment
+          </Button>
         </div>
       )}
-    </Card>
+    </div>
   );
 };
 

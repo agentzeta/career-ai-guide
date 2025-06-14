@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Link } from 'react-router-dom';
 import { 
   Trophy, 
   TrendingUp, 
@@ -12,7 +13,9 @@ import {
   Star,
   Download,
   Share2,
-  RotateCcw
+  RotateCcw,
+  BookOpen,
+  Briefcase
 } from 'lucide-react';
 
 interface SkillResult {
@@ -186,18 +189,28 @@ const AssessmentResults: React.FC<AssessmentResultsProps> = ({
           Recommended Next Steps
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Button className="bg-black text-white hover:bg-gray-800 h-auto p-4 justify-start">
-            <div className="text-left">
-              <div className="font-medium">Create Learning Path</div>
-              <div className="text-sm opacity-80 font-light">Get personalized skill development plan</div>
-            </div>
-          </Button>
-          <Button variant="outline" className="border-gray-300 h-auto p-4 justify-start">
-            <div className="text-left">
-              <div className="font-medium">Browse Job Opportunities</div>
-              <div className="text-sm text-gray-600 font-light">Find roles that match your skills</div>
-            </div>
-          </Button>
+          <Link to="/learning-path">
+            <Button className="bg-black text-white hover:bg-gray-800 h-auto p-4 justify-start w-full">
+              <div className="text-left">
+                <div className="font-medium flex items-center">
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Create Learning Path
+                </div>
+                <div className="text-sm opacity-80 font-light">Get personalized skill development plan</div>
+              </div>
+            </Button>
+          </Link>
+          <Link to="/jobs">
+            <Button variant="outline" className="border-gray-300 h-auto p-4 justify-start w-full">
+              <div className="text-left">
+                <div className="font-medium flex items-center">
+                  <Briefcase className="w-4 h-4 mr-2" />
+                  Browse Job Opportunities
+                </div>
+                <div className="text-sm text-gray-600 font-light">Find roles that match your skills</div>
+              </div>
+            </Button>
+          </Link>
         </div>
       </Card>
     </div>
