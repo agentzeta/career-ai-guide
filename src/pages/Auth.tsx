@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,9 +18,16 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // Redirect authenticated users
+  useEffect(() => {
+    if (user) {
+      navigate('/dashboard');
+    }
+  }, [user, navigate]);
 
   const validateForm = () => {
     const formData = isLogin 
@@ -59,6 +65,7 @@ const Auth = () => {
       if (isLogin) {
         const { error } = await signIn(email.trim(), password);
         if (error) {
+          console.error('Login error:', error);
           toast({
             title: "Login failed",
             description: error.message,
@@ -69,11 +76,12 @@ const Auth = () => {
             title: "Welcome back!",
             description: "You've been logged in successfully."
           });
-          navigate('/dashboard');
+          // Navigation will be handled by useEffect above
         }
       } else {
         const { error } = await signUp(email.trim(), password, sanitizeContent(fullName.trim()));
         if (error) {
+          console.error('Sign up error:', error);
           toast({
             title: "Sign up failed",
             description: error.message,
@@ -88,6 +96,7 @@ const Auth = () => {
         }
       }
     } catch (error) {
+      console.error('Auth error:', error);
       toast({
         title: "Error",
         description: "An unexpected error occurred. Please try again.",
@@ -211,6 +220,9 @@ const Auth = () => {
                 onClick={() => {
                   setIsLogin(!isLogin);
                   setErrors({});
+                  setEmail('');
+                  setPassword('');
+                  setFullName('');
                 }}
               >
                 {isLogin ? 'Start your journey' : 'Sign in'}

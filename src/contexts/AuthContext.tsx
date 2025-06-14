@@ -36,11 +36,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('profiles')
         .select('onboarding_completed')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
       if (error) {
         console.error('Error checking onboarding status:', error);
-        setNeedsOnboarding(true); // Default to requiring onboarding on error
+        setNeedsOnboarding(true);
         return;
       }
 
@@ -54,14 +54,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Check onboarding status from database
+        // Use setTimeout to prevent deadlocks with Supabase calls
         if (session?.user) {
-          await checkOnboardingStatus(session.user.id);
+          setTimeout(() => {
+            checkOnboardingStatus(session.user.id);
+          }, 0);
         } else {
           setNeedsOnboarding(false);
         }
@@ -71,12 +73,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     // Get initial session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        await checkOnboardingStatus(session.user.id);
+        setTimeout(() => {
+          checkOnboardingStatus(session.user.id);
+        }, 0);
       }
       
       setLoading(false);
@@ -86,51 +90,65 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signUp = async (email: string, password: string, fullName?: string) => {
-    // Input validation
-    if (!email || !email.includes('@')) {
-      return { error: { message: 'Please provide a valid email address' } };
-    }
-    
-    if (!password || password.length < 6) {
-      return { error: { message: 'Password must be at least 6 characters long' } };
-    }
-
-    const redirectUrl = `${window.location.origin}/dashboard`;
-    
-    const { error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName?.trim()
-        }
+    try {
+      // Input validation
+      if (!email || !email.includes('@')) {
+        return { error: { message: 'Please provide a valid email address' } };
       }
-    });
-    
-    return { error };
+      
+      if (!password || password.length < 6) {
+        return { error: { message: 'Password must be at least 6 characters long' } };
+      }
+
+      const redirectUrl = `${window.location.origin}/dashboard`;
+      
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            full_name: fullName?.trim()
+          }
+        }
+      });
+      
+      return { error };
+    } catch (error) {
+      console.error('Sign up error:', error);
+      return { error: { message: 'An unexpected error occurred during sign up' } };
+    }
   };
 
   const signIn = async (email: string, password: string) => {
-    // Input validation
-    if (!email || !email.includes('@')) {
-      return { error: { message: 'Please provide a valid email address' } };
-    }
-    
-    if (!password) {
-      return { error: { message: 'Password is required' } };
-    }
+    try {
+      // Input validation
+      if (!email || !email.includes('@')) {
+        return { error: { message: 'Please provide a valid email address' } };
+      }
+      
+      if (!password) {
+        return { error: { message: 'Password is required' } };
+      }
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password
-    });
-    
-    return { error };
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password
+      });
+      
+      return { error };
+    } catch (error) {
+      console.error('Sign in error:', error);
+      return { error: { message: 'An unexpected error occurred during sign in' } };
+    }
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
   };
 
   const completeOnboarding = async () => {
