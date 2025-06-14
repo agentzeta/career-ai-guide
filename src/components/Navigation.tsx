@@ -42,7 +42,7 @@ const Navigation = () => {
   };
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: Home },
+    { name: 'Home', href: '/dashboard', icon: Home },
     { name: 'Learning Path', href: '/learning-path', icon: Target },
     { name: 'Skills', href: '/skills', icon: Award },
     { name: 'Interview', href: '/interview', icon: Video },
@@ -57,7 +57,7 @@ const Navigation = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
+          {/* Logo - Always links to dashboard */}
           <Link to="/dashboard" className="flex items-center space-x-2">
             <Brain className="text-black" size={24} />
             <span className="text-xl font-light text-gray-900">CareerAI Pro</span>

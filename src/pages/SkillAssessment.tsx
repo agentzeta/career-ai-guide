@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Navigation from '@/components/Navigation';
+import AssessmentSetup from "@/components/assessment/AssessmentSetup";
 import AssessmentModeSelector from "@/components/assessment/AssessmentModeSelector";
 import AssessmentChat from "@/components/assessment/AssessmentChat";
 import AssessmentVideoInterview from "@/components/assessment/AssessmentVideoInterview";
@@ -17,61 +18,51 @@ import {
   Users,
   MessageSquare,
   BarChart3,
-  Brain
+  Brain,
+  ArrowLeft
 } from 'lucide-react';
 
 const SkillAssessment = () => {
   const [mode, setMode] = useState<"chat" | "video" | "questionnaire">("chat");
-  const [hasAssessmentData, setHasAssessmentData] = useState(false); // This will be determined by actual user data
+  const [assessmentCriteria, setAssessmentCriteria] = useState<string[]>([]);
+  const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
+  const [hasAssessmentData, setHasAssessmentData] = useState(false);
 
   const BlankSlate = () => (
     <div className="min-h-screen bg-white">
       <Navigation />
       <main className="pt-20 pb-16">
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <div className="mb-8">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="text-center mb-12">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <Brain className="w-8 h-8 text-gray-400" />
             </div>
             <h1 className="text-3xl font-light text-gray-900 mb-4">Skill Assessment</h1>
-            <p className="text-lg text-gray-600 font-light leading-relaxed">
+            <p className="text-lg text-gray-600 font-light leading-relaxed max-w-2xl mx-auto">
               Take our comprehensive AI-powered assessment to evaluate your current skills and identify areas for growth.
             </p>
           </div>
           
-          <Card className="p-8 border border-gray-200 shadow-sm mb-8">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Choose Your Assessment Method</h3>
-            <AssessmentModeSelector mode={mode} setMode={setMode} />
-            
-            <div className="mt-8">
-              <Button 
-                size="lg"
-                className="bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
-                onClick={() => setHasAssessmentData(true)}
-              >
-                Start Assessment
-              </Button>
-              <p className="text-sm text-gray-500 mt-3">
-                15-30 minutes • Personalized analysis • Career recommendations
-              </p>
-            </div>
-          </Card>
+          <AssessmentSetup onSetupComplete={(criteria) => {
+            setAssessmentCriteria(criteria);
+            setHasCompletedSetup(true);
+          }} />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div className="p-4 border border-gray-200 rounded-lg">
-              <Code className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900 mb-1">Technical Skills</p>
-              <p className="text-gray-600 font-light">Programming, frameworks, tools</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div className="text-center p-6 border border-gray-200 rounded-lg">
+              <Code className="w-8 h-8 text-gray-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Technical Skills</h3>
+              <p className="text-sm text-gray-600 font-light">Programming, frameworks, tools</p>
             </div>
-            <div className="p-4 border border-gray-200 rounded-lg">
-              <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900 mb-1">Leadership</p>
-              <p className="text-gray-600 font-light">Team management, mentoring</p>
+            <div className="text-center p-6 border border-gray-200 rounded-lg">
+              <Users className="w-8 h-8 text-gray-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Leadership</h3>
+              <p className="text-sm text-gray-600 font-light">Team management, mentoring</p>
             </div>
-            <div className="p-4 border border-gray-200 rounded-lg">
-              <MessageSquare className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900 mb-1">Communication</p>
-              <p className="text-gray-600 font-light">Presentation, writing</p>
+            <div className="text-center p-6 border border-gray-200 rounded-lg">
+              <MessageSquare className="w-8 h-8 text-gray-600 mx-auto mb-3" />
+              <h3 className="font-medium text-gray-900 mb-2">Communication</h3>
+              <p className="text-sm text-gray-600 font-light">Presentation, writing</p>
             </div>
           </div>
         </div>
@@ -79,8 +70,68 @@ const SkillAssessment = () => {
     </div>
   );
 
-  if (!hasAssessmentData) {
+  const AssessmentModeSelection = () => (
+    <div className="min-h-screen bg-white">
+      <Navigation />
+      <main className="pt-20 pb-16">
+        <div className="max-w-2xl mx-auto px-4">
+          <div className="mb-8">
+            <Button
+              variant="ghost"
+              onClick={() => setHasCompletedSetup(false)}
+              className="mb-4 text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft size={16} className="mr-2" />
+              Back to Setup
+            </Button>
+            <h1 className="text-3xl font-light text-gray-900 mb-4">Choose Assessment Method</h1>
+            <p className="text-lg text-gray-600 font-light">
+              Select how you'd like to be assessed on the following criteria:
+            </p>
+          </div>
+
+          <Card className="p-6 border border-gray-200 shadow-sm mb-8">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Assessment Criteria</h3>
+            <div className="flex flex-wrap gap-2">
+              {assessmentCriteria.map((criterion, index) => (
+                <Badge
+                  key={index}
+                  variant="outline"
+                  className="border-gray-300 text-gray-900"
+                >
+                  {criterion}
+                </Badge>
+              ))}
+            </div>
+          </Card>
+          
+          <Card className="p-8 border border-gray-200 shadow-sm">
+            <AssessmentModeSelector mode={mode} setMode={setMode} />
+            
+            <div className="mt-8">
+              <Button 
+                size="lg"
+                className="w-full bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
+                onClick={() => setHasAssessmentData(true)}
+              >
+                Start Assessment
+              </Button>
+              <p className="text-sm text-gray-500 mt-3 text-center">
+                15-30 minutes • Personalized analysis • Career recommendations
+              </p>
+            </div>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+
+  if (!hasCompletedSetup) {
     return <BlankSlate />;
+  }
+
+  if (!hasAssessmentData) {
+    return <AssessmentModeSelection />;
   }
 
   const skillCategories = [
@@ -159,10 +210,12 @@ const SkillAssessment = () => {
             </p>
           </div>
 
-          {/* Conditional rendering */}
-          {mode === "chat" && <AssessmentChat />}
-          {mode === "video" && <AssessmentVideoInterview />}
-          {mode === "questionnaire" && <AssessmentQuestionnaire />}
+          {/* Assessment Interface */}
+          <div className="mb-8">
+            {mode === "chat" && <AssessmentChat />}
+            {mode === "video" && <AssessmentVideoInterview />}
+            {mode === "questionnaire" && <AssessmentQuestionnaire />}
+          </div>
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
