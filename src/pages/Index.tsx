@@ -25,11 +25,9 @@ const Index = () => {
   if (user) {
     return (
       <AppLayout>
-        <div className="min-h-screen bg-white">
-          <HeroSection onGetStarted={handleGetStarted} />
-          <FeaturesGrid />
-          <CTASection onGetStarted={handleGetStarted} />
-        </div>
+        <HeroSection onGetStarted={handleGetStarted} />
+        <FeaturesGrid />
+        <CTASection onGetStarted={handleGetStarted} />
       </AppLayout>
     );
   }
