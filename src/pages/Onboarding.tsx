@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -148,14 +149,14 @@ const Onboarding = () => {
                 <div key={index} className="flex flex-col items-center">
                   <div className={`
                     w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all
-                    ${isActive ? 'border-black bg-black/20 ' + step.color : 
+                    ${isActive ? 'border-black bg-black/20 text-black' : 
                       isCompleted ? 'border-black bg-black text-white' : 
                       'border-gray-200 bg-transparent text-gray-700'}
                   `}>
                     <IconComponent size={20} />
                   </div>
                   <div className="mt-2 text-center">
-                    <p className={`text-xs font-medium ${isActive ? step.color : 'text-gray-600'}`}>
+                    <p className={`text-xs font-medium ${isActive ? 'text-black' : 'text-gray-600'}`}>
                       {step.title}
                     </p>
                   </div>
