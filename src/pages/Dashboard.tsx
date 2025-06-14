@@ -20,9 +20,9 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-300 border-t-black rounded-full animate-spin mx-auto mb-4" />
+          <div className="w-8 h-8 border-2 border-purple-300 border-t-purple-600 rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Loading your dashboard...</p>
         </div>
       </div>
@@ -35,7 +35,9 @@ const Dashboard = () => {
       description: 'Evaluate your current skills and knowledge',
       icon: Award,
       href: '/skills',
-      color: 'bg-purple-500 hover:bg-purple-600',
+      color: 'bg-gradient-to-br from-purple-400 to-purple-600 hover:from-purple-500 hover:to-purple-700',
+      bgColor: 'bg-purple-50',
+      borderColor: 'border-purple-200 hover:border-purple-300',
       priority: 1
     },
     {
@@ -43,7 +45,9 @@ const Dashboard = () => {
       description: 'Access personalized learning paths',
       icon: BookOpen,
       href: '/learning-path',
-      color: 'bg-blue-500 hover:bg-blue-600',
+      color: 'bg-gradient-to-br from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700',
+      bgColor: 'bg-blue-50',
+      borderColor: 'border-blue-200 hover:border-blue-300',
       priority: 2
     },
     {
@@ -51,7 +55,9 @@ const Dashboard = () => {
       description: 'Prepare with AI-powered mock interviews',
       icon: Video,
       href: '/interview',
-      color: 'bg-green-500 hover:bg-green-600',
+      color: 'bg-gradient-to-br from-green-400 to-green-600 hover:from-green-500 hover:to-green-700',
+      bgColor: 'bg-green-50',
+      borderColor: 'border-green-200 hover:border-green-300',
       priority: 3
     },
     {
@@ -59,7 +65,9 @@ const Dashboard = () => {
       description: 'Create professional resumes and cover letters',
       icon: FileText,
       href: '/resume-builder',
-      color: 'bg-orange-500 hover:bg-orange-600',
+      color: 'bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700',
+      bgColor: 'bg-orange-50',
+      borderColor: 'border-orange-200 hover:border-orange-300',
       priority: 4
     },
     {
@@ -67,13 +75,15 @@ const Dashboard = () => {
       description: 'Find opportunities that match your skills',
       icon: Briefcase,
       href: '/jobs',
-      color: 'bg-red-500 hover:bg-red-600',
+      color: 'bg-gradient-to-br from-rose-400 to-rose-600 hover:from-rose-500 hover:to-rose-700',
+      bgColor: 'bg-rose-50',
+      borderColor: 'border-rose-200 hover:border-rose-300',
       priority: 5
     }
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       <Navigation />
       
       <main className="pt-20 pb-16">
@@ -90,14 +100,15 @@ const Dashboard = () => {
 
           {/* Quick Actions Bar */}
           <div className="mb-12">
+            <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Actions</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {quickActions.map((action) => {
                 const Icon = action.icon;
                 return (
                   <Link key={action.href} to={action.href}>
-                    <Card className="p-6 hover:shadow-lg transition-all duration-200 cursor-pointer group border-2 hover:border-gray-300">
+                    <Card className={`p-6 hover:shadow-lg transition-all duration-200 cursor-pointer group border-2 ${action.borderColor} ${action.bgColor}`}>
                       <div className="text-center">
-                        <div className={`w-12 h-12 ${action.color} rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
+                        <div className={`w-12 h-12 ${action.color} rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-lg`}>
                           <Icon className="w-6 h-6 text-white" />
                         </div>
                         <h3 className="font-semibold text-gray-900 mb-1">{action.title}</h3>
@@ -110,7 +121,10 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <UserDashboard />
+          {/* Dashboard Content - Now Always Visible */}
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-white/20 shadow-lg p-8">
+            <UserDashboard />
+          </div>
         </div>
       </main>
     </div>

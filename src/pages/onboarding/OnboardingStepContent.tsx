@@ -1,400 +1,313 @@
 
-import { Card } from '@/components/ui/card';
+import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Plus } from 'lucide-react';
-import { skillOptions, careerGoalOptions } from './constants';
-import { useState } from 'react';
-
-interface FormData {
-  fullName: string;
-  currentRole: string;
-  experienceLevel: string;
-  location: string;
-  education: string;
-  targetRole: string;
-  targetCompany: string;
-  timeline: string;
-  specificGoals: string[];
-  currentSkills: string[];
-  interestedAreas: string[];
-  learningStyle: string;
-  timeCommitment: string;
-  budget: string;
-}
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Card } from '@/components/ui/card';
+import TellUsMoreField from '@/components/ui/tell-us-more-field';
+import { onboardingSteps } from './constants';
 
 interface OnboardingStepContentProps {
   currentStep: number;
-  formData: FormData;
-  setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+  formData: any;
+  setFormData: (data: any) => void;
 }
 
-export const OnboardingStepContent = ({ currentStep, formData, setFormData }: OnboardingStepContentProps) => {
-  const [customGoal, setCustomGoal] = useState("");
-  const [customSkill, setCustomSkill] = useState("");
+export const OnboardingStepContent: React.FC<OnboardingStepContentProps> = ({
+  currentStep,
+  formData,
+  setFormData
+}) => {
+  const currentStepData = onboardingSteps[currentStep];
 
-  const handleSkillToggle = (skill: string) => {
-    setFormData(prev => ({
+  const updateFormData = (field: string, value: any) => {
+    setFormData((prev: any) => ({
       ...prev,
-      currentSkills: prev.currentSkills.includes(skill)
-        ? prev.currentSkills.filter(s => s !== skill)
-        : [...prev.currentSkills, skill]
+      [field]: value
     }));
   };
 
-  const handleGoalToggle = (goal: string) => {
-    setFormData(prev => ({
+  const toggleArrayItem = (field: string, item: string) => {
+    setFormData((prev: any) => ({
       ...prev,
-      specificGoals: prev.specificGoals.includes(goal)
-        ? prev.specificGoals.filter(g => g !== goal)
-        : [...prev.specificGoals, goal]
+      [field]: prev[field].includes(item)
+        ? prev[field].filter((i: string) => i !== item)
+        : [...prev[field], item]
     }));
   };
 
-  const handleAddCustomGoal = () => {
-    if (customGoal.trim() && !formData.specificGoals.includes(customGoal.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        specificGoals: [...prev.specificGoals, customGoal.trim()]
-      }));
-      setCustomGoal("");
-    }
-  };
-
-  const handleAddCustomSkill = () => {
-    if (customSkill.trim() && !formData.currentSkills.includes(customSkill.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        currentSkills: [...prev.currentSkills, customSkill.trim()]
-      }));
-      setCustomSkill("");
-    }
-  };
-
-  if (currentStep === 0) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-light text-gray-900 mb-2">Tell us about yourself</h2>
-          <p className="text-gray-600">This helps us understand your starting point</p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
-            <Input
-              id="fullName"
-              placeholder="Enter your full name"
-              value={formData.fullName}
-              onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="currentRole">Current Role</Label>
-            <Input
-              id="currentRole"
-              placeholder="e.g., Software Developer, Student"
-              value={formData.currentRole}
-              onChange={(e) => setFormData(prev => ({ ...prev, currentRole: e.target.value }))}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label>Experience Level</Label>
-            <Select value={formData.experienceLevel} onValueChange={(value) => setFormData(prev => ({ ...prev, experienceLevel: value }))}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select experience level" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="entry">Entry Level (0-2 years)</SelectItem>
-                <SelectItem value="junior">Junior (2-4 years)</SelectItem>
-                <SelectItem value="mid">Mid Level (4-7 years)</SelectItem>
-                <SelectItem value="senior">Senior (7+ years)</SelectItem>
-                <SelectItem value="expert">Expert (10+ years)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <Input
-              id="location"
-              placeholder="City, Country"
-              value={formData.location}
-              onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-            />
-          </div>
-          
-          <div className="space-y-2 md:col-span-2">
-            <Label>Education</Label>
-            <Select value={formData.education} onValueChange={(value) => setFormData(prev => ({ ...prev, education: value }))}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select your highest education" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="high-school">High School</SelectItem>
-                <SelectItem value="bachelor">Bachelor's Degree</SelectItem>
-                <SelectItem value="master">Master's Degree</SelectItem>
-                <SelectItem value="phd">PhD</SelectItem>
-                <SelectItem value="bootcamp">Bootcamp/Certificate</SelectItem>
-                <SelectItem value="self-taught">Self-taught</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (currentStep === 1) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-light text-gray-900 mb-2">What are your career goals?</h2>
-          <p className="text-gray-600">Define where you want to be in your career</p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="targetRole">Target Role</Label>
-            <Input
-              id="targetRole"
-              placeholder="e.g., Senior Software Engineer, Product Manager"
-              value={formData.targetRole}
-              onChange={(e) => setFormData(prev => ({ ...prev, targetRole: e.target.value }))}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="targetCompany">Dream Company (Optional)</Label>
-            <Input
-              id="targetCompany"
-              placeholder="e.g., Google, OpenAI, Microsoft"
-              value={formData.targetCompany}
-              onChange={(e) => setFormData(prev => ({ ...prev, targetCompany: e.target.value }))}
-            />
-          </div>
-          
-          <div className="space-y-2 md:col-span-2">
-            <Label>Timeline</Label>
-            <Select value={formData.timeline} onValueChange={(value) => setFormData(prev => ({ ...prev, timeline: value }))}>
-              <SelectTrigger>
-                <SelectValue placeholder="When do you want to achieve this?" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="3-months">3 months</SelectItem>
-                <SelectItem value="6-months">6 months</SelectItem>
-                <SelectItem value="1-year">1 year</SelectItem>
-                <SelectItem value="2-years">2 years</SelectItem>
-                <SelectItem value="flexible">I'm flexible</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        
-        <div className="space-y-4">
-          <Label>Specific Goals (Select all that apply)</Label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-            {careerGoalOptions.map((goal) => (
-              <div
-                key={goal}
-                onClick={() => handleGoalToggle(goal)}
-                className={`
-                  p-3 rounded-lg border cursor-pointer transition-all text-sm
-                  ${formData.specificGoals.includes(goal)
-                    ? 'border-black bg-black text-white'
-                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                  }
-                `}
-              >
-                {goal}
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 0: // Personal Information
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  value={formData.fullName}
+                  onChange={(e) => updateFormData('fullName', e.target.value)}
+                  className="border-blue-200 focus:border-blue-400 focus:ring-blue-200 bg-blue-50/30"
+                />
               </div>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <Input
-              placeholder="Something else? Type your custom goal..."
-              value={customGoal}
-              onChange={(e) => setCustomGoal(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleAddCustomGoal()}
-              className="flex-1"
-            />
-            <Button
-              onClick={handleAddCustomGoal}
-              disabled={!customGoal.trim()}
-              variant="outline"
-              size="sm"
-              className="px-3"
-            >
-              <Plus size={16} />
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (currentStep === 2) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-light text-gray-900 mb-2">Skills & Learning Preferences</h2>
-          <p className="text-gray-600">Help us personalize your learning experience</p>
-        </div>
-        
-        <div className="space-y-6">
-          <div className="space-y-4">
-            <Label>Current Skills (Select all that apply)</Label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-              {skillOptions.map((skill) => (
-                <Badge
-                  key={skill}
-                  variant={formData.currentSkills.includes(skill) ? "default" : "outline"}
-                  className={`
-                    cursor-pointer justify-center py-2 px-3 transition-all
-                    ${formData.currentSkills.includes(skill)
-                      ? 'bg-black text-white border-black'
-                      : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
-                    }
-                  `}
-                  onClick={() => handleSkillToggle(skill)}
-                >
-                  {skill}
-                </Badge>
-              ))}
+              <div>
+                <Label htmlFor="currentRole">Current Role</Label>
+                <Input
+                  id="currentRole"
+                  value={formData.currentRole}
+                  onChange={(e) => updateFormData('currentRole', e.target.value)}
+                  placeholder="e.g., Software Developer, Student, etc."
+                  className="border-blue-200 focus:border-blue-400 focus:ring-blue-200 bg-blue-50/30"
+                />
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="Something else? Type your custom skill..."
-                value={customSkill}
-                onChange={(e) => setCustomSkill(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
-                className="flex-1"
-              />
-              <Button
-                onClick={handleAddCustomSkill}
-                disabled={!customSkill.trim()}
-                variant="outline"
-                size="sm"
-                className="px-3"
+            
+            <div>
+              <Label>Experience Level</Label>
+              <RadioGroup
+                value={formData.experienceLevel}
+                onValueChange={(value) => updateFormData('experienceLevel', value)}
+                className="mt-2"
               >
-                <Plus size={16} />
-              </Button>
+                {['Entry Level (0-2 years)', 'Mid Level (3-5 years)', 'Senior Level (6+ years)', 'Executive/Leadership'].map((level) => (
+                  <div key={level} className="flex items-center space-x-2">
+                    <RadioGroupItem value={level} id={level} />
+                    <Label htmlFor={level} className="text-sm">{level}</Label>
+                  </div>
+                ))}
+              </RadioGroup>
             </div>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label>Learning Style</Label>
-              <Select value={formData.learningStyle} onValueChange={(value) => setFormData(prev => ({ ...prev, learningStyle: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="How do you learn best?" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="visual">Visual (videos, diagrams)</SelectItem>
-                  <SelectItem value="reading">Reading (articles, books)</SelectItem>
-                  <SelectItem value="hands-on">Hands-on (projects, labs)</SelectItem>
-                  <SelectItem value="mixed">Mixed approach</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Time Commitment</Label>
-              <Select value={formData.timeCommitment} onValueChange={(value) => setFormData(prev => ({ ...prev, timeCommitment: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Hours per week" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1-5">1-5 hours/week</SelectItem>
-                  <SelectItem value="5-10">5-10 hours/week</SelectItem>
-                  <SelectItem value="10-20">10-20 hours/week</SelectItem>
-                  <SelectItem value="20+">20+ hours/week</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="space-y-2 md:col-span-2">
-              <Label>Learning Budget</Label>
-              <Select value={formData.budget} onValueChange={(value) => setFormData(prev => ({ ...prev, budget: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Monthly learning budget" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="free">Free resources only</SelectItem>
-                  <SelectItem value="low">$1-50/month</SelectItem>
-                  <SelectItem value="medium">$50-200/month</SelectItem>
-                  <SelectItem value="high">$200+/month</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
-  if (currentStep === 3) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center mb-6">
-          <CheckCircle className="w-16 h-16 text-black mx-auto mb-4" />
-          <h2 className="text-2xl font-light text-gray-900 mb-2">You're all set!</h2>
-          <p className="text-gray-600">Here's a summary of your profile</p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 gap-6">
-          <Card className="p-4 border border-gray-200">
-            <h3 className="font-medium mb-2 text-gray-900">Personal Info</h3>
-            <div className="space-y-1 text-sm text-gray-600">
-              <p><strong>Name:</strong> {formData.fullName}</p>
-              <p><strong>Role:</strong> {formData.currentRole}</p>
-              <p><strong>Experience:</strong> {formData.experienceLevel}</p>
-              <p><strong>Location:</strong> {formData.location}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  value={formData.location}
+                  onChange={(e) => updateFormData('location', e.target.value)}
+                  placeholder="City, Country"
+                  className="border-blue-200 focus:border-blue-400 focus:ring-blue-200 bg-blue-50/30"
+                />
+              </div>
+              <div>
+                <Label htmlFor="education">Education Level</Label>
+                <Input
+                  id="education"
+                  value={formData.education}
+                  onChange={(e) => updateFormData('education', e.target.value)}
+                  placeholder="e.g., Bachelor's in Computer Science"
+                  className="border-blue-200 focus:border-blue-400 focus:ring-blue-200 bg-blue-50/30"
+                />
+              </div>
             </div>
-          </Card>
-          
-          <Card className="p-4 border border-gray-200">
-            <h3 className="font-medium mb-2 text-gray-900">Career Goals</h3>
-            <div className="space-y-1 text-sm text-gray-600">
-              <p><strong>Target Role:</strong> {formData.targetRole}</p>
-              <p><strong>Timeline:</strong> {formData.timeline}</p>
-              <p><strong>Goals:</strong> {formData.specificGoals.length} selected</p>
-            </div>
-          </Card>
-          
-          <Card className="p-4 border border-gray-200">
-            <h3 className="font-medium mb-2 text-gray-900">Skills</h3>
-            <div className="flex flex-wrap gap-1">
-              {formData.currentSkills.slice(0, 5).map((skill) => (
-                <Badge key={skill} variant="outline" className="text-xs border-gray-200">
-                  {skill}
-                </Badge>
-              ))}
-              {formData.currentSkills.length > 5 && (
-                <Badge variant="outline" className="text-xs border-gray-200">
-                  +{formData.currentSkills.length - 5} more
-                </Badge>
-              )}
-            </div>
-          </Card>
-          
-          <Card className="p-4 border border-gray-200">
-            <h3 className="font-medium mb-2 text-gray-900">Preferences</h3>
-            <div className="space-y-1 text-sm text-gray-600">
-              <p><strong>Learning Style:</strong> {formData.learningStyle}</p>
-              <p><strong>Time Commitment:</strong> {formData.timeCommitment}</p>
-              <p><strong>Budget:</strong> {formData.budget}</p>
-            </div>
-          </Card>
-        </div>
-      </div>
-    );
-  }
 
-  return null;
+            <TellUsMoreField
+              label="Tell us more about your background"
+              placeholder="Share any additional details about your experience, challenges, or what brings you here..."
+              value={formData.personalBackground}
+              onChange={(value) => updateFormData('personalBackground', value)}
+            />
+          </div>
+        );
+
+      case 1: // Career Goals
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="targetRole">Target Role</Label>
+                <Input
+                  id="targetRole"
+                  value={formData.targetRole}
+                  onChange={(e) => updateFormData('targetRole', e.target.value)}
+                  placeholder="e.g., Senior Frontend Developer"
+                  className="border-green-200 focus:border-green-400 focus:ring-green-200 bg-green-50/30"
+                />
+              </div>
+              <div>
+                <Label htmlFor="targetCompany">Target Company Type</Label>
+                <Input
+                  id="targetCompany"
+                  value={formData.targetCompany}
+                  onChange={(e) => updateFormData('targetCompany', e.target.value)}
+                  placeholder="e.g., Tech Startup, Fortune 500, Remote-first"
+                  className="border-green-200 focus:border-green-400 focus:ring-green-200 bg-green-50/30"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Career Timeline</Label>
+              <RadioGroup
+                value={formData.timeline}
+                onValueChange={(value) => updateFormData('timeline', value)}
+                className="mt-2"
+              >
+                {['3-6 months', '6-12 months', '1-2 years', '2+ years'].map((time) => (
+                  <div key={time} className="flex items-center space-x-2">
+                    <RadioGroupItem value={time} id={time} />
+                    <Label htmlFor={time} className="text-sm">{time}</Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div>
+              <Label className="text-base font-medium mb-4 block">Specific Career Goals</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  'Increase salary',
+                  'Get promoted',
+                  'Change career path',
+                  'Work remotely',
+                  'Join a startup',
+                  'Work at big tech',
+                  'Become a team lead',
+                  'Start freelancing'
+                ].map((goal) => (
+                  <div key={goal} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={goal}
+                      checked={formData.specificGoals.includes(goal)}
+                      onCheckedChange={() => toggleArrayItem('specificGoals', goal)}
+                    />
+                    <Label htmlFor={goal} className="text-sm">{goal}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <TellUsMoreField
+              label="Tell us more about your career aspirations"
+              placeholder="What drives your career goals? Any specific challenges or opportunities you're pursuing..."
+              value={formData.careerBackground}
+              onChange={(value) => updateFormData('careerBackground', value)}
+            />
+          </div>
+        );
+
+      case 2: // Skills & Preferences
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label className="text-base font-medium mb-4 block">Current Skills</Label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {[
+                  'JavaScript', 'Python', 'React', 'Node.js', 'SQL', 'AWS',
+                  'Project Management', 'Data Analysis', 'UI/UX Design', 'Marketing',
+                  'Sales', 'Leadership'
+                ].map((skill) => (
+                  <div key={skill} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={skill}
+                      checked={formData.currentSkills.includes(skill)}
+                      onCheckedChange={() => toggleArrayItem('currentSkills', skill)}
+                    />
+                    <Label htmlFor={skill} className="text-sm">{skill}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-base font-medium mb-4 block">Areas of Interest</Label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {[
+                  'Machine Learning', 'Cybersecurity', 'Cloud Computing', 'Mobile Development',
+                  'DevOps', 'Data Science', 'Product Management', 'Digital Marketing',
+                  'Blockchain', 'IoT', 'AR/VR', 'Game Development'
+                ].map((area) => (
+                  <div key={area} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={area}
+                      checked={formData.interestedAreas.includes(area)}
+                      onCheckedChange={() => toggleArrayItem('interestedAreas', area)}
+                    />
+                    <Label htmlFor={area} className="text-sm">{area}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Learning Style</Label>
+                <RadioGroup
+                  value={formData.learningStyle}
+                  onValueChange={(value) => updateFormData('learningStyle', value)}
+                  className="mt-2"
+                >
+                  {['Visual', 'Hands-on', 'Reading', 'Video-based'].map((style) => (
+                    <div key={style} className="flex items-center space-x-2">
+                      <RadioGroupItem value={style} id={style} />
+                      <Label htmlFor={style} className="text-sm">{style}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+
+              <div>
+                <Label>Time Commitment</Label>
+                <RadioGroup
+                  value={formData.timeCommitment}
+                  onValueChange={(value) => updateFormData('timeCommitment', value)}
+                  className="mt-2"
+                >
+                  {['1-2 hours/week', '3-5 hours/week', '6-10 hours/week', '10+ hours/week'].map((time) => (
+                    <div key={time} className="flex items-center space-x-2">
+                      <RadioGroupItem value={time} id={time} />
+                      <Label htmlFor={time} className="text-sm">{time}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+
+              <div>
+                <Label>Learning Budget</Label>
+                <RadioGroup
+                  value={formData.budget}
+                  onValueChange={(value) => updateFormData('budget', value)}
+                  className="mt-2"
+                >
+                  {['Free only', '$1-50/month', '$51-200/month', '$200+/month'].map((budget) => (
+                    <div key={budget} className="flex items-center space-x-2">
+                      <RadioGroupItem value={budget} id={budget} />
+                      <Label htmlFor={budget} className="text-sm">{budget}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+            </div>
+
+            <TellUsMoreField
+              label="Tell us more about your learning preferences"
+              placeholder="Any specific learning challenges, preferred resources, or additional context about your skills..."
+              value={formData.learningBackground}
+              onChange={(value) => updateFormData('learningBackground', value)}
+            />
+          </div>
+        );
+
+      default:
+        return <div>Step not found</div>;
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-8 text-center">
+        <h2 className="text-2xl font-light text-gray-900 mb-2">
+          {currentStepData.title}
+        </h2>
+        <p className="text-gray-600 font-light">
+          {currentStepData.description}
+        </p>
+      </div>
+
+      {renderStepContent()}
+    </div>
+  );
 };

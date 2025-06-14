@@ -44,26 +44,35 @@ const UserDashboard: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
-      {/* Overview Stats */}
-      <DashboardStats 
-        jobApplications={jobApplications}
-        learningProgress={learningProgress}
-        tasks={tasks}
-      />
+      {/* Overview Stats - Always visible */}
+      <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-6 border border-purple-100">
+        <h2 className="text-2xl font-light text-gray-900 mb-6">Your Progress Overview</h2>
+        <DashboardStats 
+          jobApplications={jobApplications}
+          learningProgress={learningProgress}
+          tasks={tasks}
+        />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Job Applications */}
-        <JobApplicationsSection jobApplications={jobApplications} />
+        {/* Job Applications - Always visible */}
+        <div className="lg:col-span-2">
+          <JobApplicationsSection jobApplications={jobApplications} />
+        </div>
 
-        {/* Getting Started Guide */}
+        {/* Getting Started Guide - Always visible */}
         <GettingStartedGuide />
       </div>
 
-      {/* Learning Progress */}
-      <LearningProgressSection learningProgress={learningProgress} />
+      {/* Learning Progress - Always visible */}
+      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-6 border border-blue-100">
+        <LearningProgressSection learningProgress={learningProgress} />
+      </div>
 
-      {/* Next Steps */}
-      <NextStepsSection />
+      {/* Next Steps - Always visible */}
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border border-green-100">
+        <NextStepsSection />
+      </div>
     </div>
   );
 };
