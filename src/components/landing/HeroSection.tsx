@@ -22,7 +22,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onGetStarted }) => {
         
         <h1 className="text-5xl md:text-6xl font-light text-gray-900 mb-6 leading-tight tracking-tight">
           Accelerate your career with{" "}
-          <span className="font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent whitespace-nowrap">
             AI intelligence
           </span>
         </h1>
