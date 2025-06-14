@@ -1,5 +1,9 @@
-
+import React, { useState } from "react";
 import Navigation from '@/components/Navigation';
+import AssessmentModeSelector from "@/components/assessment/AssessmentModeSelector";
+import AssessmentChat from "@/components/assessment/AssessmentChat";
+import AssessmentVideoInterview from "@/components/assessment/AssessmentVideoInterview";
+import AssessmentQuestionnaire from "@/components/assessment/AssessmentQuestionnaire";
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +20,8 @@ import {
 } from 'lucide-react';
 
 const SkillAssessment = () => {
+  const [mode, setMode] = useState<"chat" | "video" | "questionnaire">("chat");
+
   const skillCategories = [
     {
       id: 1,
@@ -87,8 +93,18 @@ const SkillAssessment = () => {
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Skill Assessment</h1>
-            <p className="text-muted-foreground">Evaluate your current skills and identify areas for improvement</p>
+            <p className="text-muted-foreground">
+              Evaluate your current skills and identify areas for improvement
+            </p>
           </div>
+
+          {/* New assessment mode selector */}
+          <AssessmentModeSelector mode={mode} setMode={setMode} />
+
+          {/* Conditional rendering */}
+          {mode === "chat" && <AssessmentChat />}
+          {mode === "video" && <AssessmentVideoInterview />}
+          {mode === "questionnaire" && <AssessmentQuestionnaire />}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
