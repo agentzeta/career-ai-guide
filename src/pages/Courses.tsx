@@ -1,4 +1,3 @@
-
 import Navigation from '@/components/Navigation';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -208,7 +207,7 @@ const Courses = () => {
                               <Star className="text-yellow-400" size={12} />
                               <span className="text-xs">{course.rating}</span>
                             </div>
-                            <Badge className={getLevelColor(course.level)} size="sm">
+                            <Badge className={getLevelColor(course.level)}>
                               {course.level}
                             </Badge>
                           </div>
