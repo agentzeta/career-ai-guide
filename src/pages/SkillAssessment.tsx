@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import Navigation from '@/components/Navigation';
 import BlankSlateSection from "@/components/assessment/BlankSlateSection";
@@ -110,7 +111,7 @@ const SkillAssessment = () => {
     return (
       <div className="min-h-screen bg-white">
         <Navigation />
-        <main className="pt-8 pb-16">
+        <main className="pt-4 pb-16">
           <div className="max-w-6xl mx-auto px-4">
             <AssessmentResults
               overallScore={mockResults.overallScore}

@@ -5,7 +5,7 @@ import VideoInterviewDemo from "@/components/interview/VideoInterviewDemo";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Video, MessageSquare, Target, Award, Clock, TrendingUp } from "lucide-react";
+import { Video, MessageSquare, Target, Award, Clock, TrendingUp, Briefcase } from "lucide-react";
 
 const InterviewPractice = () => {
   const [selectedMode, setSelectedMode] = useState<"ai-chat" | "video" | null>(null);
@@ -148,6 +148,36 @@ const InterviewPractice = () => {
                     onClick={() => window.location.href = '/learning-path'}
                   >
                     Create Learning Path
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Second Call to Action Section */}
+          <div className="mb-12">
+            <Card className="p-8 bg-gradient-to-r from-green-600 to-emerald-600 text-white border-0">
+              <div className="text-center">
+                <Briefcase className="w-12 h-12 mx-auto mb-4 text-white" />
+                <h3 className="text-2xl font-light mb-4">Ready to Apply to Roles?</h3>
+                <p className="text-green-100 mb-6 max-w-lg mx-auto">
+                  Build your professional resume and start applying to your dream positions with confidence.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button 
+                    size="lg"
+                    className="bg-white text-green-600 hover:bg-green-50 px-8 py-3 font-medium"
+                    onClick={() => window.location.href = '/resume-builder'}
+                  >
+                    Build Resume
+                  </Button>
+                  <Button 
+                    size="lg"
+                    variant="outline"
+                    className="border-white text-white hover:bg-white hover:text-green-600 px-8 py-3 font-medium"
+                    onClick={() => window.location.href = '/jobs'}
+                  >
+                    Browse Jobs
                   </Button>
                 </div>
               </div>
