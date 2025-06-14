@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Plus, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Plus, X, ArrowLeft, ArrowRight, Sparkles, Trash2 } from 'lucide-react';
 import TellUsMoreField from '@/components/ui/tell-us-more-field';
 
 const ResumeQuestionnaire = () => {
