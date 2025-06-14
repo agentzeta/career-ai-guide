@@ -12,7 +12,10 @@ export const mockJobs: Job[] = [
     salary: '$120,000 - $150,000',
     description: 'We are looking for a senior frontend developer to join our dynamic team and build cutting-edge web applications.',
     tags: ['React', 'TypeScript', 'JavaScript', 'CSS', 'Git'],
-    postedAt: '2 days ago'
+    skills: ['React', 'TypeScript', 'JavaScript', 'CSS', 'Git'],
+    postedAt: '2 days ago',
+    remote: false,
+    urgent: true
   },
   {
     id: '2',
@@ -24,7 +27,10 @@ export const mockJobs: Job[] = [
     salary: '$130,000 - $160,000',
     description: 'Lead product strategy and development for our innovative financial technology solutions.',
     tags: ['Product Strategy', 'Agile', 'Analytics', 'Leadership'],
-    postedAt: '1 day ago'
+    skills: ['Product Strategy', 'Agile', 'Analytics', 'Leadership'],
+    postedAt: '1 day ago',
+    remote: false,
+    urgent: false
   },
   {
     id: '3',
@@ -36,6 +42,9 @@ export const mockJobs: Job[] = [
     salary: '$80,000 - $100,000',
     description: 'Create exceptional user experiences for web and mobile applications.',
     tags: ['Figma', 'User Research', 'Prototyping', 'Design Systems'],
-    postedAt: '3 days ago'
+    skills: ['Figma', 'User Research', 'Prototyping', 'Design Systems'],
+    postedAt: '3 days ago',
+    remote: true,
+    urgent: false
   }
 ];

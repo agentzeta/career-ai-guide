@@ -10,4 +10,7 @@ export interface Job {
   description: string;
   tags: string[];
   postedAt: string;
+  remote?: boolean;
+  urgent?: boolean;
+  skills?: string[];
 }
