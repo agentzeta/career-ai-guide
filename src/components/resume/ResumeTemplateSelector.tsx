@@ -4,12 +4,12 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Crown, Star, Zap } from 'lucide-react';
+import ResumeTemplateVisual from './ResumeTemplateVisual';
 
 interface Template {
   id: string;
   name: string;
   category: string;
-  preview: string;
   isPremium: boolean;
   rating: number;
   description: string;
@@ -30,7 +30,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'modern-minimal',
       name: 'Modern Minimal',
       category: 'Professional',
-      preview: '/placeholder.svg',
       isPremium: false,
       rating: 4.8,
       description: 'Clean, modern design perfect for tech professionals',
@@ -40,7 +39,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'executive-classic',
       name: 'Executive Classic',
       category: 'Corporate',
-      preview: '/placeholder.svg',
       isPremium: true,
       rating: 4.9,
       description: 'Traditional layout for senior executive positions',
@@ -50,7 +48,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'creative-bold',
       name: 'Creative Bold',
       category: 'Creative',
-      preview: '/placeholder.svg',
       isPremium: true,
       rating: 4.7,
       description: 'Eye-catching design for creative professionals',
@@ -60,7 +57,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'startup-modern',
       name: 'Startup Modern',
       category: 'Startup',
-      preview: '/placeholder.svg',
       isPremium: false,
       rating: 4.6,
       description: 'Dynamic layout perfect for startup environments',
@@ -70,7 +66,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'academic-formal',
       name: 'Academic Formal',
       category: 'Academic',
-      preview: '/placeholder.svg',
       isPremium: false,
       rating: 4.5,
       description: 'Formal structure ideal for academic positions',
@@ -80,7 +75,6 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
       id: 'designer-portfolio',
       name: 'Designer Portfolio',
       category: 'Design',
-      preview: '/placeholder.svg',
       isPremium: true,
       rating: 4.9,
       description: 'Showcase your design work with this visual layout',
@@ -129,12 +123,11 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
             onClick={() => onTemplateSelect(template.id)}
           >
             <div className="relative">
-              {/* Template Preview */}
-              <div className="aspect-[3/4] bg-gray-50 rounded-t-lg overflow-hidden">
-                <img 
-                  src={template.preview} 
-                  alt={template.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              {/* Template Visual Preview */}
+              <div className="relative">
+                <ResumeTemplateVisual 
+                  templateId={template.id}
+                  className="group-hover:scale-105 transition-transform duration-300"
                 />
                 {template.isPremium && (
                   <div className="absolute top-3 right-3">
@@ -145,7 +138,7 @@ const ResumeTemplateSelector: React.FC<ResumeTemplateSelectorProps> = ({
                   </div>
                 )}
                 {selectedTemplate === template.id && (
-                  <div className="absolute inset-0 bg-blue-500 bg-opacity-20 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-blue-500 bg-opacity-20 flex items-center justify-center rounded-lg">
                     <div className="bg-blue-500 text-white rounded-full p-2">
                       <Zap className="w-6 h-6" />
                     </div>
