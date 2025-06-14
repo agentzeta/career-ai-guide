@@ -1,11 +1,13 @@
+
 import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useAIOrchestrator } from "@/hooks/useAIOrchestrator";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, MessageSquare } from "lucide-react";
 
 interface AssessmentSetupProps {
   onSetupComplete: (criteria: string[]) => void;
@@ -16,6 +18,9 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [customGoal, setCustomGoal] = useState("");
   const [customSkill, setCustomSkill] = useState("");
+  const [showGoalInput, setShowGoalInput] = useState(false);
+  const [showSkillInput, setShowSkillInput] = useState(false);
+  const [chatInput, setChatInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const { analyzeSkills } = useAIOrchestrator();
 
@@ -63,6 +68,7 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
     if (customGoal.trim() && !selectedGoals.includes(customGoal.trim())) {
       setSelectedGoals(prev => [...prev, customGoal.trim()]);
       setCustomGoal("");
+      setShowGoalInput(false);
     }
   };
 
@@ -70,6 +76,7 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
     if (customSkill.trim() && !selectedSkills.includes(customSkill.trim())) {
       setSelectedSkills(prev => [...prev, customSkill.trim()]);
       setCustomSkill("");
+      setShowSkillInput(false);
     }
   };
 
@@ -78,8 +85,15 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
     try {
       const goalsText = selectedGoals.join(', ');
       const skillsText = selectedSkills.join(', ');
+      const chatText = chatInput.trim();
 
-      const prompt = `Based on the following career goals: ${goalsText} and focus areas: ${skillsText}, generate a comprehensive list of 15-20 specific assessment criteria that would thoroughly evaluate someone's readiness and suitability for these goals.
+      let prompt = `Based on the following career goals: ${goalsText} and focus areas: ${skillsText}`;
+      
+      if (chatText) {
+        prompt += ` and additional context: ${chatText}`;
+      }
+
+      prompt += `, generate a comprehensive list of 15-20 specific assessment criteria that would thoroughly evaluate someone's readiness and suitability for these goals.
 
 For each criterion, consider:
 - Technical competencies required
@@ -99,9 +113,9 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
 
       const response = await analyzeSkills({ prompt }, 'Comprehensive Assessment Criteria');
       
-      if (response.data?.analysis) {
+      if (response?.analysis) {
         try {
-          const jsonMatch = response.data.analysis.match(/\[[\s\S]*\]/);
+          const jsonMatch = response.analysis.match(/\[[\s\S]*\]/);
           if (jsonMatch) {
             const criteria = JSON.parse(jsonMatch[0]);
             onSetupComplete(criteria);
@@ -134,7 +148,7 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
     "Industry knowledge and domain expertise"
   ];
 
-  const canProceed = selectedGoals.length > 0 && selectedSkills.length > 0;
+  const canProceed = selectedGoals.length > 0 || selectedSkills.length > 0 || chatInput.trim();
 
   if (isGenerating) {
     return (
@@ -180,25 +194,50 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
                   {goal}
                 </Badge>
               ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="Something else? Type your custom goal..."
-                value={customGoal}
-                onChange={(e) => setCustomGoal(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleAddCustomGoal()}
-                className="flex-1"
-              />
-              <Button
-                onClick={handleAddCustomGoal}
-                disabled={!customGoal.trim()}
+              
+              {/* Something Else Button */}
+              <Badge
                 variant="outline"
-                size="sm"
-                className="px-3"
+                className="cursor-pointer justify-center py-3 px-4 transition-all text-sm border-dashed border-gray-400 text-gray-600 hover:border-gray-500 hover:bg-gray-50"
+                onClick={() => setShowGoalInput(true)}
               >
-                <Plus size={16} />
-              </Button>
+                <Plus size={16} className="mr-2" />
+                Something else
+              </Badge>
             </div>
+            
+            {showGoalInput && (
+              <div className="flex gap-2 mb-4">
+                <Input
+                  placeholder="Type your custom goal..."
+                  value={customGoal}
+                  onChange={(e) => setCustomGoal(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddCustomGoal()}
+                  className="flex-1"
+                  autoFocus
+                />
+                <Button
+                  onClick={handleAddCustomGoal}
+                  disabled={!customGoal.trim()}
+                  variant="outline"
+                  size="sm"
+                  className="px-3"
+                >
+                  Add
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShowGoalInput(false);
+                    setCustomGoal("");
+                  }}
+                  variant="ghost"
+                  size="sm"
+                  className="px-3"
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
           </div>
 
           <div>
@@ -220,28 +259,73 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
                   {skill}
                 </Badge>
               ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="Something else? Type your custom skill area..."
-                value={customSkill}
-                onChange={(e) => setCustomSkill(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
-                className="flex-1"
-              />
-              <Button
-                onClick={handleAddCustomSkill}
-                disabled={!customSkill.trim()}
+              
+              {/* Something Else Button */}
+              <Badge
                 variant="outline"
-                size="sm"
-                className="px-3"
+                className="cursor-pointer justify-center py-3 px-4 transition-all text-sm border-dashed border-gray-400 text-gray-600 hover:border-gray-500 hover:bg-gray-50"
+                onClick={() => setShowSkillInput(true)}
               >
-                <Plus size={16} />
-              </Button>
+                <Plus size={16} className="mr-2" />
+                Something else
+              </Badge>
             </div>
+            
+            {showSkillInput && (
+              <div className="flex gap-2 mb-4">
+                <Input
+                  placeholder="Type your custom skill area..."
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+                  className="flex-1"
+                  autoFocus
+                />
+                <Button
+                  onClick={handleAddCustomSkill}
+                  disabled={!customSkill.trim()}
+                  variant="outline"
+                  size="sm"
+                  className="px-3"
+                >
+                  Add
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShowSkillInput(false);
+                    setCustomSkill("");
+                  }}
+                  variant="ghost"
+                  size="sm"
+                  className="px-3"
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
           </div>
 
-          {(selectedGoals.length > 0 || selectedSkills.length > 0) && (
+          {/* Open Chat Field */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <div className="flex items-center mb-3">
+              <MessageSquare className="w-5 h-5 text-blue-600 mr-2" />
+              <Label className="text-base font-medium text-gray-900">
+                Tell us more about your situation (Optional)
+              </Label>
+            </div>
+            <p className="text-sm text-gray-600 mb-4">
+              Describe your current role, industry, specific challenges, or anything else that would help us create a more personalized assessment.
+            </p>
+            <Textarea
+              placeholder="e.g., I'm a software engineer looking to transition into product management, or I'm an entrepreneur in the fintech space wanting to improve my leadership skills..."
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              className="min-h-[100px] resize-none"
+              rows={4}
+            />
+          </div>
+
+          {(selectedGoals.length > 0 || selectedSkills.length > 0 || chatInput.trim()) && (
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="font-medium text-gray-900 mb-3">Your Selection:</h3>
               <div className="space-y-2">
@@ -255,6 +339,12 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
                   <div>
                     <span className="text-sm text-gray-600">Skills: </span>
                     <span className="text-sm text-gray-900">{selectedSkills.join(', ')}</span>
+                  </div>
+                )}
+                {chatInput.trim() && (
+                  <div>
+                    <span className="text-sm text-gray-600">Additional context: </span>
+                    <span className="text-sm text-gray-900">{chatInput.substring(0, 100)}{chatInput.length > 100 ? '...' : ''}</span>
                   </div>
                 )}
               </div>
