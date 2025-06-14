@@ -3,7 +3,7 @@ import React, { useState, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { fileText } from "lucide-react";
+import { FileText } from "lucide-react";
 
 const ResumeBuilder = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -25,7 +25,7 @@ const ResumeBuilder = () => {
       <main className="max-w-2xl mx-auto px-4 pt-24 pb-10">
         <Card className="p-8 flex flex-col items-center gap-6">
           <div className="flex items-center gap-2 text-2xl font-bold">
-            <fileText size={32} className="text-openai-purple" />
+            <FileText size={32} className="text-openai-purple" />
             Resume Builder
           </div>
           <Badge className="bg-openai-purple/10 text-openai-purple">Upload PDF Resume</Badge>

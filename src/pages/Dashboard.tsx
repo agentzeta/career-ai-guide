@@ -15,11 +15,12 @@ import {
   Users,
   ArrowRight,
   Play,
-  Star
+  Star,
+  Briefcase,
+  FileText
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
 import { Link } from "react-router-dom";
-import { briefcase, fileText } from "lucide-react";
 
 const Dashboard = () => {
   const [timeFrame, setTimeFrame] = useState('week');
@@ -239,7 +240,7 @@ const Dashboard = () => {
                       variant="outline"
                       className="w-full justify-start"
                     >
-                      <briefcase size={16} className="mr-2" />
+                      <Briefcase size={16} className="mr-2" />
                       Browse Jobs
                     </Button>
                   </Link>
@@ -248,7 +249,7 @@ const Dashboard = () => {
                       variant="outline"
                       className="w-full justify-start"
                     >
-                      <fileText size={16} className="mr-2" />
+                      <FileText size={16} className="mr-2" />
                       Resume Builder
                     </Button>
                   </Link>

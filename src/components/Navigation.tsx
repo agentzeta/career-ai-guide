@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -10,9 +11,10 @@ import {
   Video, 
   GraduationCap,
   Menu,
-  X
+  X,
+  Briefcase,
+  FileText
 } from 'lucide-react';
-import { briefcase, fileText } from "lucide-react";
 
 const Navigation = () => {
   const location = useLocation();
@@ -24,8 +26,8 @@ const Navigation = () => {
     { path: '/learning-path', icon: BookOpen, label: 'Learning Path' },
     { path: '/courses', icon: GraduationCap, label: 'Courses' },
     { path: '/interview', icon: Video, label: 'Interview Practice' },
-    { path: '/jobs', icon: briefcase, label: 'Jobs' },
-    { path: '/resume-builder', icon: fileText, label: 'Resume Builder' },
+    { path: '/jobs', icon: Briefcase, label: 'Jobs' },
+    { path: '/resume-builder', icon: FileText, label: 'Resume Builder' },
   ];
 
   const isActivePath = (path: string) => location.pathname === path;
