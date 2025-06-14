@@ -60,7 +60,7 @@ const navigationItems = [
     icon: Briefcase,
   },
   {
-    title: "Resume",
+    title: "Apply to Roles",
     url: "/resume-builder",
     icon: FileText,
   },

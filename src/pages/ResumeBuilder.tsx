@@ -29,18 +29,35 @@ const ResumeBuilder = () => {
     setCurrentStep('editor');
   };
 
+  const handleSave = (data: any) => {
+    console.log('Saving resume data:', data);
+    // TODO: Implement save functionality
+  };
+
+  const handleExport = (format: string) => {
+    console.log('Exporting resume in format:', format);
+    // TODO: Implement export functionality
+  };
+
   const renderCurrentStep = () => {
     switch (currentStep) {
       case 'welcome':
-        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
+        return <ResumeBuilderWelcome />;
       case 'template':
-        return <ResumeTemplateSelector onSelect={handleTemplateSelect} />;
+        return <ResumeTemplateSelector onTemplateSelect={handleTemplateSelect} />;
       case 'questionnaire':
-        return <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />;
+        return <ResumeQuestionnaire />;
       case 'editor':
-        return <ResumeEditor template={selectedTemplate} initialData={resumeData} />;
+        return (
+          <ResumeEditor 
+            templateId={selectedTemplate} 
+            initialData={resumeData}
+            onSave={handleSave}
+            onExport={handleExport}
+          />
+        );
       default:
-        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
+        return <ResumeBuilderWelcome />;
     }
   };
 
@@ -63,6 +80,17 @@ const ResumeBuilder = () => {
             <p className="text-sm text-gray-500 mt-2">Prepare for interviews with AI-powered practice sessions</p>
           </div>
         )}
+
+        {/* Dashboard Call to Action */}
+        <div className="text-center pt-4">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/dashboard')}
+            className="border-gray-300 hover:bg-gray-50"
+          >
+            Back to Dashboard
+          </Button>
+        </div>
       </div>
     </AppLayout>
   );
