@@ -31,7 +31,7 @@ const GettingStartedGuide = () => {
       description: "Define your professional objectives",
       icon: Target,
       completed: false,
-      action: () => navigate('/goal-selection')
+      action: () => navigate('/learning-path')
     },
     {
       id: 3,
@@ -52,7 +52,7 @@ const GettingStartedGuide = () => {
   ];
 
   return (
-    <Card className="border border-gray-200 shadow-sm bg-white p-6">
+    <Card className="border border-gray-200 shadow-sm bg-white p-6 h-fit">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-2xl font-light text-gray-900">Quickstart Guide</h3>
         <Badge variant="outline" className="text-xs">
@@ -60,40 +60,33 @@ const GettingStartedGuide = () => {
         </Badge>
       </div>
       
-      <div className="space-y-4">
+      <div className="space-y-3">
         {steps.map((step, index) => {
           const Icon = step.icon;
           return (
             <div 
               key={step.id} 
-              className="flex items-center justify-between p-4 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors"
+              className="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors group cursor-pointer"
+              onClick={step.action}
             >
-              <div className="flex items-center space-x-4">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+              <div className="flex items-center space-x-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   step.completed 
                     ? 'bg-green-100 text-green-600' 
-                    : 'bg-gray-100 text-gray-600'
+                    : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-blue-600'
                 }`}>
                   {step.completed ? (
-                    <CheckCircle2 size={20} />
+                    <CheckCircle2 size={16} />
                   ) : (
-                    <Icon size={20} />
+                    <Icon size={16} />
                   )}
                 </div>
                 <div>
-                  <h4 className="font-medium text-gray-900">{step.title}</h4>
-                  <p className="text-sm text-gray-500">{step.description}</p>
+                  <h4 className="font-medium text-gray-900 text-sm">{step.title}</h4>
+                  <p className="text-xs text-gray-500">{step.description}</p>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={step.action}
-                className="flex items-center space-x-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-              >
-                <span className="text-sm">Start</span>
-                <ArrowRight size={14} />
-              </Button>
+              <ArrowRight size={16} className="text-gray-400 group-hover:text-blue-600 transition-colors" />
             </div>
           );
         })}

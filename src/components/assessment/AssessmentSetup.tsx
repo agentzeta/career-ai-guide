@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAIOrchestrator } from "@/hooks/useAIOrchestrator";
-import { Loader2, Plus, MessageSquare, Sparkles } from "lucide-react";
+import { Loader2, Plus, MessageSquare, Sparkles, RefreshCw } from "lucide-react";
 
 interface AssessmentSetupProps {
   onSetupComplete: (criteria: string[]) => void;
@@ -23,6 +24,7 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
   const [chatInput, setChatInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingSkills, setIsGeneratingSkills] = useState(false);
+  const [showAISkills, setShowAISkills] = useState(false);
   const { analyzeSkills } = useAIOrchestrator();
 
   const predefinedGoals = [
@@ -55,6 +57,7 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
       generateSkillSuggestions();
     } else {
       setSuggestedSkills([]);
+      setShowAISkills(false);
     }
   }, [selectedGoals]);
 
@@ -62,7 +65,7 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
     setIsGeneratingSkills(true);
     try {
       const goalsText = selectedGoals.join(', ');
-      const prompt = `Based on these career goals: ${goalsText}, suggest 5-8 specific skill areas that would be most important to assess. Return as a simple comma-separated list of skills.`;
+      const prompt = `Based on these career goals: ${goalsText}, suggest 8-10 specific skill areas that would be most important to assess for someone pursuing these goals. Focus on both technical and soft skills that are essential for success. Return as a simple comma-separated list of skills.`;
       
       const response = await analyzeSkills({ prompt }, 'Skill Suggestions');
       
@@ -71,8 +74,9 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
           .split(',')
           .map(skill => skill.trim())
           .filter(skill => skill.length > 0)
-          .slice(0, 8); // Limit to 8 suggestions
+          .slice(0, 10); // Limit to 10 suggestions
         setSuggestedSkills(skillsList);
+        setShowAISkills(true);
       }
     } catch (error) {
       console.error('Error generating skill suggestions:', error);
@@ -82,9 +86,13 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
         "Technical Expertise",
         "Communication Skills",
         "Strategic Planning",
-        "Team Management"
+        "Team Management",
+        "Problem-Solving Abilities",
+        "Industry Knowledge",
+        "Innovation & Creativity"
       ];
       setSuggestedSkills(fallbackSkills);
+      setShowAISkills(true);
     } finally {
       setIsGeneratingSkills(false);
     }
@@ -206,8 +214,6 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
     );
   }
 
-  const allSkills = [...predefinedSkills, ...suggestedSkills.filter(skill => !predefinedSkills.includes(skill))];
-
   return (
     <Card className="max-w-4xl mx-auto p-8 border border-gray-200 shadow-sm">
       <div className="space-y-8">
@@ -218,7 +224,8 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-8">
+          {/* Career Goals Section */}
           <div>
             <Label className="text-base font-medium text-gray-900 mb-4 block">
               What are your primary career goals? (Select all that apply)
@@ -283,43 +290,68 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             )}
           </div>
 
+          {/* AI-Generated Skills Section */}
+          {selectedGoals.length > 0 && (
+            <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center">
+                  <Sparkles className="w-5 h-5 text-purple-600 mr-2" />
+                  <h3 className="text-lg font-medium text-purple-900">
+                    AI-Suggested Skills for Your Goals
+                  </h3>
+                </div>
+                {!isGeneratingSkills && showAISkills && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={generateSkillSuggestions}
+                    className="border-purple-300 text-purple-700 hover:bg-purple-100"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Refresh
+                  </Button>
+                )}
+              </div>
+              
+              {isGeneratingSkills ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin text-purple-600 mr-3" />
+                  <span className="text-purple-700">Generating personalized skill suggestions...</span>
+                </div>
+              ) : showAISkills && suggestedSkills.length > 0 ? (
+                <div>
+                  <p className="text-sm text-purple-700 mb-4">
+                    Based on your career goals, here are key skills areas to consider for assessment:
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {suggestedSkills.map((skill) => (
+                      <Badge
+                        key={skill}
+                        variant={selectedSkills.includes(skill) ? "default" : "outline"}
+                        className={`cursor-pointer justify-center py-3 px-4 transition-all text-sm ${
+                          selectedSkills.includes(skill)
+                            ? 'bg-purple-600 text-white border-purple-600'
+                            : 'border-purple-300 text-purple-700 hover:border-purple-400 hover:bg-purple-50'
+                        }`}
+                        onClick={() => handleSkillToggle(skill)}
+                      >
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {/* Standard Skills Section */}
           <div>
             <div className="flex items-center mb-4">
               <Label className="text-base font-medium text-gray-900">
-                Which skills and areas would you like to be assessed on? (Select all that apply)
+                Additional skills and areas to assess (Select all that apply)
               </Label>
-              {isGeneratingSkills && (
-                <Loader2 className="w-4 h-4 animate-spin text-blue-600 ml-2" />
-              )}
             </div>
 
-            {/* AI-Generated Skills based on goals */}
-            {suggestedSkills.length > 0 && (
-              <div className="mb-4">
-                <div className="flex items-center mb-3">
-                  <Sparkles className="w-4 h-4 text-purple-600 mr-2" />
-                  <span className="text-sm font-medium text-purple-600">AI-Suggested based on your goals</span>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-                  {suggestedSkills.map((skill) => (
-                    <Badge
-                      key={skill}
-                      variant={selectedSkills.includes(skill) ? "default" : "outline"}
-                      className={`cursor-pointer justify-center py-3 px-4 transition-all text-sm ${
-                        selectedSkills.includes(skill)
-                          ? 'bg-purple-600 text-white border-purple-600'
-                          : 'border-purple-300 text-purple-700 hover:border-purple-400 hover:bg-purple-50'
-                      }`}
-                      onClick={() => handleSkillToggle(skill)}
-                    >
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Standard Skills */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
               {predefinedSkills.map((skill) => (
                 <Badge

@@ -35,34 +35,34 @@ const navigationItems = [
     icon: Home,
   },
   {
+    title: "Skills Assessment",
+    url: "/skills",
+    icon: Award,
+  },
+  {
     title: "Learning Path",
     url: "/learning-path",
     icon: Target,
   },
   {
-    title: "Skills",
-    url: "/skills",
-    icon: Award,
-  },
-  {
-    title: "Interview",
+    title: "Interview Practice",
     url: "/interview",
     icon: Video,
-  },
-  {
-    title: "Resources",
-    url: "/learning-resources",
-    icon: BookOpen,
-  },
-  {
-    title: "Jobs",
-    url: "/jobs",
-    icon: Briefcase,
   },
   {
     title: "Apply to Roles",
     url: "/resume-builder",
     icon: FileText,
+  },
+  {
+    title: "Job Browser",
+    url: "/jobs",
+    icon: Briefcase,
+  },
+  {
+    title: "Learning Resources",
+    url: "/learning-resources",
+    icon: BookOpen,
   },
 ];
 
