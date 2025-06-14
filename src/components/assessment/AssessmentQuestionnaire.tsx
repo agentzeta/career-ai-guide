@@ -7,11 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAIOrchestrator } from "@/hooks/useAIOrchestrator";
 import { Loader2 } from "lucide-react";
+import CertificationsSection from "./CertificationsSection";
 
 interface Question {
   id: string;
   question: string;
-  type: "radio" | "textarea" | "scale";
+  type: "radio" | "textarea" | "scale" | "certifications";
   category: string;
   options?: string[];
   placeholder?: string;
@@ -29,7 +30,7 @@ export default function AssessmentQuestionnaire({ onComplete, assessmentCriteria
   const navigate = useNavigate();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<{ [key: string]: string }>({});
+  const [answers, setAnswers] = useState<{ [key: string]: any }>({});
   const [isGenerating, setIsGenerating] = useState(true);
   const { analyzeSkills } = useAIOrchestrator();
 
@@ -40,6 +41,36 @@ export default function AssessmentQuestionnaire({ onComplete, assessmentCriteria
         ? assessmentCriteria.join(', ') 
         : 'Technical skills, Leadership, Communication, Problem-solving, Strategic thinking';
 
+      // Add certifications question to the generated questions
+      const generatedQuestions = await getGeneratedQuestions(criteriaText);
+      
+      // Insert certifications question at a strategic position
+      const certificationsQuestion: Question = {
+        id: "certifications",
+        question: "What professional certifications or credentials do you currently hold?",
+        type: "certifications",
+        category: "Professional Credentials"
+      };
+
+      // Insert after the first few questions
+      const questionsWithCerts = [
+        ...generatedQuestions.slice(0, 3),
+        certificationsQuestion,
+        ...generatedQuestions.slice(3)
+      ];
+
+      setQuestions(questionsWithCerts);
+    } catch (error) {
+      console.error('Error generating questions:', error);
+      setQuestions(getFallbackQuestions());
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const getGeneratedQuestions = async (criteriaText: string): Promise<Question[]> => {
+    setIsGenerating(true);
+    try {
       const prompt = `Generate a comprehensive, detailed assessment questionnaire for evaluating these skills and criteria: ${criteriaText}
 
 Create 15-20 questions that thoroughly assess each area. Include:
@@ -87,20 +118,20 @@ Make questions comprehensive, specific, and professionally relevant.`;
           const jsonMatch = response.analysis.match(/\[[\s\S]*\]/);
           if (jsonMatch) {
             const generatedQuestions = JSON.parse(jsonMatch[0]);
-            setQuestions(generatedQuestions);
+            return generatedQuestions;
           } else {
             throw new Error('No JSON found in response');
           }
         } catch (parseError) {
           console.error('Error parsing generated questions:', parseError);
-          setQuestions(getFallbackQuestions());
+          return getFallbackQuestions();
         }
       } else {
-        setQuestions(getFallbackQuestions());
+        return getFallbackQuestions();
       }
     } catch (error) {
       console.error('Error generating questions:', error);
-      setQuestions(getFallbackQuestions());
+      return getFallbackQuestions();
     } finally {
       setIsGenerating(false);
     }
@@ -190,7 +221,7 @@ Make questions comprehensive, specific, and professionally relevant.`;
   const currentQuestion = questions[step];
   const isCompleted = step >= questions.length;
 
-  function handleAnswer(value: string) {
+  function handleAnswer(value: any) {
     setAnswers(prev => ({ ...prev, [currentQuestion.id]: value }));
   }
 
@@ -262,6 +293,10 @@ Make questions comprehensive, specific, and professionally relevant.`;
     );
   }
 
+  const isAnswered = currentQuestion.type === 'certifications' 
+    ? answers[currentQuestion.id] && answers[currentQuestion.id].length > 0
+    : answers[currentQuestion.id];
+
   return (
     <Card className="max-w-2xl mx-auto p-6 border border-gray-200 shadow-sm">
       <div className="mb-6">
@@ -308,6 +343,13 @@ Make questions comprehensive, specific, and professionally relevant.`;
           />
         )}
 
+        {currentQuestion.type === "certifications" && (
+          <CertificationsSection
+            certifications={answers[currentQuestion.id] || []}
+            onCertificationsChange={handleAnswer}
+          />
+        )}
+
         {currentQuestion.type === "scale" && (
           <div className="space-y-4">
             <div className="flex justify-between text-sm text-gray-600">
@@ -346,7 +388,7 @@ Make questions comprehensive, specific, and professionally relevant.`;
         </Button>
         <Button
           onClick={handleNext}
-          disabled={!answers[currentQuestion.id]}
+          disabled={!isAnswered}
           className="bg-black text-white hover:bg-gray-800"
         >
           {step === questions.length - 1 ? "Complete Assessment" : "Next"}
