@@ -1,10 +1,11 @@
-
 import React, { useState, useMemo } from "react";
 import Navigation from "@/components/Navigation";
 import JobFilters from "@/components/jobs/JobFilters";
 import JobCard from "@/components/jobs/JobCard";
+import ReferralSystem from "@/components/jobs/ReferralSystem";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Briefcase } from "lucide-react";
+import { Search, Briefcase, Users, Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const mockJobs = [
   {
@@ -82,6 +83,7 @@ const mockJobs = [
 ];
 
 export default function JobsBrowser() {
+  const [activeTab, setActiveTab] = useState<'jobs' | 'referrals'>('jobs');
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
@@ -125,65 +127,96 @@ export default function JobsBrowser() {
       <Navigation />
       <main className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4">
-          {/* Header */}
+          {/* Header with Tab Navigation */}
           <div className="text-center mb-12">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <Briefcase className="w-8 h-8 text-gray-400" />
             </div>
-            <h1 className="text-3xl font-light text-gray-900 mb-4">Find Your Dream Job</h1>
-            <p className="text-lg text-gray-600 font-light leading-relaxed max-w-2xl mx-auto">
-              Discover opportunities that match your skills and career goals
+            <h1 className="text-3xl font-light text-gray-900 mb-4">
+              {activeTab === 'jobs' ? 'Find Your Dream Job' : 'Talent Referral Program'}
+            </h1>
+            <p className="text-lg text-gray-600 font-light leading-relaxed max-w-2xl mx-auto mb-8">
+              {activeTab === 'jobs' 
+                ? 'Discover opportunities that match your skills and career goals'
+                : 'Help us find talent and get rewarded for successful referrals'
+              }
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
-              <JobFilters
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                selectedIndustry={selectedIndustry}
-                onIndustryChange={setSelectedIndustry}
-                selectedLocation={selectedLocation}
-                onLocationChange={setSelectedLocation}
-                selectedSalaryRange={selectedSalaryRange}
-                onSalaryRangeChange={setSelectedSalaryRange}
-              />
-            </div>
-
-            <div className="lg:col-span-3">
-              <div className="mb-8">
-                <h2 className="text-2xl font-light text-gray-900 mb-4">
-                  {filteredJobs.length} Jobs Found
-                </h2>
-                <p className="text-gray-600 font-light">
-                  {searchTerm && `Results for "${searchTerm}"`}
-                  {selectedIndustry && ` in ${selectedIndustry}`}
-                  {selectedLocation && ` located in ${selectedLocation}`}
-                </p>
-              </div>
-
-              <div className="space-y-6">
-                {filteredJobs.length === 0 ? (
-                  <div className="text-center py-16">
-                    <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-xl font-light text-gray-900 mb-2">No jobs found</h3>
-                    <p className="text-gray-600 font-light">
-                      Try adjusting your filters or search terms
-                    </p>
-                  </div>
-                ) : (
-                  filteredJobs.map((job) => (
-                    <JobCard
-                      key={job.id}
-                      job={job}
-                      onApply={handleApply}
-                      onSave={handleSave}
-                    />
-                  ))
-                )}
+            
+            {/* Tab Navigation */}
+            <div className="flex justify-center">
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <Button
+                  variant={activeTab === 'jobs' ? 'default' : 'ghost'}
+                  onClick={() => setActiveTab('jobs')}
+                  className="flex items-center gap-2"
+                >
+                  <Search className="w-4 h-4" />
+                  Browse Jobs
+                </Button>
+                <Button
+                  variant={activeTab === 'referrals' ? 'default' : 'ghost'}
+                  onClick={() => setActiveTab('referrals')}
+                  className="flex items-center gap-2"
+                >
+                  <Gift className="w-4 h-4" />
+                  Referral Program
+                </Button>
               </div>
             </div>
           </div>
+
+          {activeTab === 'jobs' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+              <div className="lg:col-span-1">
+                <JobFilters
+                  searchTerm={searchTerm}
+                  onSearchChange={setSearchTerm}
+                  selectedIndustry={selectedIndustry}
+                  onIndustryChange={setSelectedIndustry}
+                  selectedLocation={selectedLocation}
+                  onLocationChange={setSelectedLocation}
+                  selectedSalaryRange={selectedSalaryRange}
+                  onSalaryRangeChange={setSelectedSalaryRange}
+                />
+              </div>
+
+              <div className="lg:col-span-3">
+                <div className="mb-8">
+                  <h2 className="text-2xl font-light text-gray-900 mb-4">
+                    {filteredJobs.length} Jobs Found
+                  </h2>
+                  <p className="text-gray-600 font-light">
+                    {searchTerm && `Results for "${searchTerm}"`}
+                    {selectedIndustry && ` in ${selectedIndustry}`}
+                    {selectedLocation && ` located in ${selectedLocation}`}
+                  </p>
+                </div>
+
+                <div className="space-y-6">
+                  {filteredJobs.length === 0 ? (
+                    <div className="text-center py-16">
+                      <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-xl font-light text-gray-900 mb-2">No jobs found</h3>
+                      <p className="text-gray-600 font-light">
+                        Try adjusting your filters or search terms
+                      </p>
+                    </div>
+                  ) : (
+                    filteredJobs.map((job) => (
+                      <JobCard
+                        key={job.id}
+                        job={job}
+                        onApply={handleApply}
+                        onSave={handleSave}
+                      />
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ReferralSystem />
+          )}
         </div>
       </main>
     </div>

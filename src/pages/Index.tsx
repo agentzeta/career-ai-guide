@@ -99,51 +99,51 @@ const Index = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <Target className="text-openai-green mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">Personalized Learning Paths</h3>
-              <p className="text-gray-300">
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-rose-50 to-pink-100 border-rose-200">
+              <Target className="text-rose-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-rose-900 mb-3">Personalized Learning Paths</h3>
+              <p className="text-rose-700">
                 AI creates custom curricula based on your goals, current skills, and industry trends.
               </p>
             </Card>
 
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <Video className="text-openai-purple mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">AI Interview Practice</h3>
-              <p className="text-gray-300">
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-purple-50 to-violet-100 border-purple-200">
+              <Video className="text-purple-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-purple-900 mb-3">AI Interview Practice</h3>
+              <p className="text-purple-700">
                 Practice with AI interviewers that adapt to your industry and provide real-time feedback.
               </p>
             </Card>
 
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <TrendingUp className="text-blue-400 mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">Skill Assessment</h3>
-              <p className="text-gray-300">
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-sky-50 to-blue-100 border-sky-200">
+              <TrendingUp className="text-sky-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-sky-900 mb-3">Skill Assessment</h3>
+              <p className="text-sky-700">
                 Comprehensive evaluations to identify strengths and areas for improvement.
               </p>
             </Card>
 
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <Briefcase className="text-yellow-400 mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">Smart Job Matching</h3>
-              <p className="text-gray-300">
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-amber-50 to-yellow-100 border-amber-200">
+              <Briefcase className="text-amber-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-amber-900 mb-3">Smart Job Matching</h3>
+              <p className="text-amber-700">
                 AI-powered job recommendations based on your skills, goals, and market demand.
               </p>
             </Card>
 
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <BookOpen className="text-emerald-400 mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">Curated Resources</h3>
-              <p className="text-gray-300">
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-emerald-50 to-green-100 border-emerald-200">
+              <BookOpen className="text-emerald-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-emerald-900 mb-3">Curated Resources</h3>
+              <p className="text-emerald-700">
                 Access courses, papers, and guides from top platforms, all personalized for you.
               </p>
             </Card>
 
-            <Card className="glass-card p-8 hover-lift border-white/10">
-              <FileText className="text-orange-400 mb-4" size={32} />
-              <h3 className="text-xl font-semibold text-white mb-3">Resume Builder</h3>
-              <p className="text-gray-300">
-                AI-enhanced resume optimization tailored to specific roles and industries.
+            <Card className="glass-card p-8 hover-lift border-white/10 bg-gradient-to-br from-orange-50 to-amber-100 border-orange-200">
+              <FileText className="text-orange-600 mb-4" size={32} />
+              <h3 className="text-xl font-semibold text-orange-900 mb-3">Resume & Cover Letters</h3>
+              <p className="text-orange-700">
+                AI-enhanced resume and cover letter optimization tailored to specific roles and industries.
               </p>
             </Card>
           </div>

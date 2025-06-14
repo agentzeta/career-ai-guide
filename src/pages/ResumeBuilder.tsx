@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from "react";
 import Navigation from '@/components/Navigation';
 import { Card } from "@/components/ui/card";
@@ -16,16 +15,22 @@ import {
   Trash2,
   Copy,
   Palette,
-  Zap
+  Zap,
+  Mail,
+  Briefcase
 } from "lucide-react";
 import ResumeTemplateSelector from '@/components/resume/ResumeTemplateSelector';
 import ResumeQuestionnaire from '@/components/resume/ResumeQuestionnaire';
 import ResumeEditor from '@/components/resume/ResumeEditor';
+import CoverLetterBuilder from '@/components/resume/CoverLetterBuilder';
+import PortfolioShowcase from '@/components/resume/PortfolioShowcase';
 
 const ResumeBuilder = () => {
-  const [currentStep, setCurrentStep] = useState('welcome'); // welcome, upload, templates, questionnaire, editor, preview
+  const [currentStep, setCurrentStep] = useState('welcome'); // welcome, upload, templates, questionnaire, editor, preview, cover-letter, portfolio
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [resumeData, setResumeData] = useState(null);
+  const [activeTab, setActiveTab] = useState<'resume' | 'cover-letter' | 'portfolio'>('resume');
+  
   const [savedResumes, setSavedResumes] = useState([
     {
       id: 1,
@@ -65,7 +70,7 @@ const ResumeBuilder = () => {
 
   const WelcomeStep = () => (
     <div className="min-h-screen bg-white flex items-center justify-center">
-      <div className="text-center max-w-4xl mx-auto px-6">
+      <div className="text-center max-w-6xl mx-auto px-6">
         <div className="flex items-center justify-center mb-8">
           <div className="relative">
             <Sparkles className="w-16 h-16 text-blue-600 mr-4" />
@@ -73,127 +78,139 @@ const ResumeBuilder = () => {
               <span className="text-xs font-bold text-gray-900">AI</span>
             </div>
           </div>
-          <h1 className="text-6xl font-light text-gray-900">Resume Builder</h1>
+          <h1 className="text-6xl font-light text-gray-900">Career Documents</h1>
         </div>
         
-        <p className="text-2xl text-gray-600 mb-16 leading-relaxed max-w-3xl mx-auto">
-          Create a professional resume that gets you noticed by top employers. 
-          Powered by AI to help you land your dream job.
+        <p className="text-2xl text-gray-600 mb-16 leading-relaxed max-w-4xl mx-auto">
+          Create professional resumes, compelling cover letters, and showcase your portfolio. 
+          All powered by AI to help you stand out in your job search.
         </p>
 
-        {/* Main Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
-          <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105" 
-                onClick={() => setCurrentStep('upload')}>
-            <Upload className="w-16 h-16 text-blue-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
-            <h3 className="text-2xl font-light text-gray-900 mb-4">Upload & Enhance</h3>
-            <p className="text-gray-600 leading-relaxed">
-              Have an existing resume? Upload it and let our AI enhance and optimize it for better results.
-            </p>
-            <div className="mt-4">
-              <Badge variant="secondary" className="bg-blue-50 text-blue-700">Instant Analysis</Badge>
-            </div>
-          </Card>
-
-          <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
-                onClick={() => setCurrentStep('templates')}>
-            <Palette className="w-16 h-16 text-purple-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
-            <h3 className="text-2xl font-light text-gray-900 mb-4">Choose Template</h3>
-            <p className="text-gray-600 leading-relaxed">
-              Start with professionally designed templates. Pick a style that matches your industry and personality.
-            </p>
-            <div className="mt-4">
-              <Badge variant="secondary" className="bg-purple-50 text-purple-700">20+ Templates</Badge>
-            </div>
-          </Card>
-
-          <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
-                onClick={() => {
-                  setSelectedTemplate('modern-minimal');
-                  setCurrentStep('questionnaire');
-                }}>
-            <Zap className="w-16 h-16 text-emerald-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
-            <h3 className="text-2xl font-light text-gray-900 mb-4">AI Quick Build</h3>
-            <p className="text-gray-600 leading-relaxed">
-              Answer a few questions and let our AI create a complete, tailored resume in minutes.
-            </p>
-            <div className="mt-4">
-              <Badge variant="secondary" className="bg-emerald-50 text-emerald-700">5 min setup</Badge>
-            </div>
-          </Card>
+        {/* Tab Navigation */}
+        <div className="flex justify-center mb-12">
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <Button
+              variant={activeTab === 'resume' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('resume')}
+              className="flex items-center gap-2"
+            >
+              <FileText className="w-4 h-4" />
+              Resume Builder
+            </Button>
+            <Button
+              variant={activeTab === 'cover-letter' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('cover-letter')}
+              className="flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" />
+              Cover Letters
+            </Button>
+            <Button
+              variant={activeTab === 'portfolio' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('portfolio')}
+              className="flex items-center gap-2"
+            >
+              <Briefcase className="w-4 h-4" />
+              Portfolio
+            </Button>
+          </div>
         </div>
 
-        {/* Saved Resumes */}
-        {savedResumes.length > 0 && (
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-light text-gray-900 mb-8">Your Recent Resumes</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {savedResumes.map((resume) => (
-                <Card key={resume.id} className="p-6 border-0 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="font-medium text-gray-900 mb-1">{resume.name}</h3>
-                      <p className="text-sm text-gray-500">Modified {resume.lastModified}</p>
-                    </div>
-                    <Badge variant={resume.status === 'published' ? 'default' : 'secondary'}>
-                      {resume.status}
-                    </Badge>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">{resume.template}</span>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button variant="outline" size="sm">
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                      <Button variant="outline" size="sm">
-                        <Edit3 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+        {/* Content based on active tab */}
+        {activeTab === 'resume' && (
+          <>
+            {/* Main Actions */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105" 
+                    onClick={() => setCurrentStep('upload')}>
+                <Upload className="w-16 h-16 text-blue-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
+                <h3 className="text-2xl font-light text-gray-900 mb-4">Upload & Enhance</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Have an existing resume? Upload it and let our AI enhance and optimize it for better results.
+                </p>
+                <div className="mt-4">
+                  <Badge variant="secondary" className="bg-blue-50 text-blue-700">Instant Analysis</Badge>
+                </div>
+              </Card>
+
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
+                    onClick={() => setCurrentStep('templates')}>
+                <Palette className="w-16 h-16 text-purple-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
+                <h3 className="text-2xl font-light text-gray-900 mb-4">Choose Template</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Start with professionally designed templates. Pick a style that matches your industry and personality.
+                </p>
+                <div className="mt-4">
+                  <Badge variant="secondary" className="bg-purple-50 text-purple-700">20+ Templates</Badge>
+                </div>
+              </Card>
+
+              <Card className="group p-8 border-0 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105"
+                    onClick={() => {
+                      setSelectedTemplate('modern-minimal');
+                      setCurrentStep('questionnaire');
+                    }}>
+                <Zap className="w-16 h-16 text-emerald-600 mx-auto mb-6 group-hover:scale-110 transition-transform" />
+                <h3 className="text-2xl font-light text-gray-900 mb-4">AI Quick Build</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Answer a few questions and let our AI create a complete, tailored resume in minutes.
+                </p>
+                <div className="mt-4">
+                  <Badge variant="secondary" className="bg-emerald-50 text-emerald-700">5 min setup</Badge>
+                </div>
+              </Card>
             </div>
+          </>
+        )}
+
+        {activeTab === 'cover-letter' && (
+          <div className="max-w-4xl mx-auto">
+            <CoverLetterBuilder />
           </div>
         )}
 
-        {/* Features */}
-        <div className="bg-gray-50 rounded-3xl p-12 border max-w-5xl mx-auto mt-16">
-          <h3 className="text-2xl font-light text-gray-900 mb-8">Why Choose Our AI Resume Builder?</h3>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-left">
-            <div className="text-center">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-6 h-6 text-blue-600" />
+        {activeTab === 'portfolio' && (
+          <div className="max-w-6xl mx-auto">
+            <PortfolioShowcase />
+          </div>
+        )}
+
+        {/* Features Section for Resume tab */}
+        {activeTab === 'resume' && (
+          <div className="bg-gray-50 rounded-3xl p-12 border max-w-5xl mx-auto mt-16">
+            <h3 className="text-2xl font-light text-gray-900 mb-8">Why Choose Our AI Resume Builder?</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-left">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Sparkles className="w-6 h-6 text-blue-600" />
+                </div>
+                <h4 className="font-medium text-gray-900 mb-2">AI-Powered Content</h4>
+                <p className="text-gray-600 text-sm">Smart suggestions for compelling content and industry-specific keywords</p>
               </div>
-              <h4 className="font-medium text-gray-900 mb-2">AI-Powered Content</h4>
-              <p className="text-gray-600 text-sm">Smart suggestions for compelling content and industry-specific keywords</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Eye className="w-6 h-6 text-emerald-600" />
+              <div className="text-center">
+                <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Eye className="w-6 h-6 text-emerald-600" />
+                </div>
+                <h4 className="font-medium text-gray-900 mb-2">ATS-Optimized</h4>
+                <p className="text-gray-600 text-sm">Ensures your resume passes through applicant tracking systems</p>
               </div>
-              <h4 className="font-medium text-gray-900 mb-2">ATS-Optimized</h4>
-              <p className="text-gray-600 text-sm">Ensures your resume passes through applicant tracking systems</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Download className="w-6 h-6 text-purple-600" />
+              <div className="text-center">
+                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Download className="w-6 h-6 text-purple-600" />
+                </div>
+                <h4 className="font-medium text-gray-900 mb-2">Multiple Formats</h4>
+                <p className="text-gray-600 text-sm">Export in PDF, Word, or share directly with employers</p>
               </div>
-              <h4 className="font-medium text-gray-900 mb-2">Multiple Formats</h4>
-              <p className="text-gray-600 text-sm">Export in PDF, Word, or share directly with employers</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Zap className="w-6 h-6 text-yellow-600" />
+              <div className="text-center">
+                <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Zap className="w-6 h-6 text-yellow-600" />
+                </div>
+                <h4 className="font-medium text-gray-900 mb-2">Real-time Preview</h4>
+                <p className="text-gray-600 text-sm">See changes instantly with our live preview editor</p>
               </div>
-              <h4 className="font-medium text-gray-900 mb-2">Real-time Preview</h4>
-              <p className="text-gray-600 text-sm">See changes instantly with our live preview editor</p>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
