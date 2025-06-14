@@ -16,7 +16,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-gray-300 border-t-black rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-gray-600">Setting up your experience...</p>
         </div>
       </div>
     );
@@ -29,6 +29,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   // Redirect to onboarding if needed (except if already on onboarding page)
   if (needsOnboarding && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />;
+  }
+
+  // If user completed onboarding but is still on onboarding page, redirect to skills
+  if (!needsOnboarding && location.pathname === '/onboarding') {
+    return <Navigate to="/skills" replace />;
   }
 
   return <>{children}</>;

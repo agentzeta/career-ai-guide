@@ -1,13 +1,23 @@
-
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Target, TrendingUp, Users, BookOpen, Video, Award, Brain, Briefcase, FileText } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
 const Index = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleGetStarted = () => {
+    if (user) {
+      // If user is logged in, take them to their next step in the journey
+      navigate('/dashboard');
+    } else {
+      // If not logged in, take them to sign up
+      navigate('/auth');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
@@ -20,23 +30,27 @@ const Index = () => {
           </div>
           <div className="flex items-center space-x-4">
             {user ? (
-              <Link to="/dashboard">
-                <Button className="bg-openai-green hover:bg-openai-green/90 text-white">
-                  Go to Dashboard
-                </Button>
-              </Link>
+              <Button 
+                onClick={() => navigate('/dashboard')}
+                className="bg-openai-green hover:bg-openai-green/90 text-white"
+              >
+                Go to Dashboard
+              </Button>
             ) : (
               <>
-                <Link to="/auth">
-                  <Button variant="ghost" className="text-white hover:bg-white/10">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to="/auth">
-                  <Button className="bg-openai-green hover:bg-openai-green/90 text-white">
-                    Get Started
-                  </Button>
-                </Link>
+                <Button 
+                  onClick={() => navigate('/auth')}
+                  variant="ghost" 
+                  className="text-white hover:bg-white/10"
+                >
+                  Sign In
+                </Button>
+                <Button 
+                  onClick={handleGetStarted}
+                  className="bg-openai-green hover:bg-openai-green/90 text-white"
+                >
+                  Start Your Journey
+                </Button>
               </>
             )}
           </div>
@@ -60,34 +74,37 @@ const Index = () => {
             tailored to your career goals. Your AI-powered career coach is ready to guide you.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            {user ? (
-              <Link to="/dashboard">
-                <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
-                  Continue Your Journey
-                  <ArrowRight className="ml-2" size={20} />
-                </Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/auth">
-                  <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
-                    Start Free Today
-                    <ArrowRight className="ml-2" size={20} />
-                  </Button>
-                </Link>
-                <Link to="/auth">
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-slate-900 px-8 py-3">
-                    Watch Demo
-                  </Button>
-                </Link>
-              </>
-            )}
+            <Button 
+              size="lg" 
+              onClick={handleGetStarted}
+              className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3"
+            >
+              {user ? 'Continue Your Journey' : 'Start Your Journey'}
+              <ArrowRight className="ml-2" size={20} />
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="border-white text-white hover:bg-white hover:text-slate-900 px-8 py-3"
+              onClick={() => {
+                // Scroll to features section for demo
+                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              See How It Works
+            </Button>
           </div>
+          
+          {!user && (
+            <p className="text-gray-400 text-sm mt-4">
+              Free to start • No credit card required • Join 10,000+ professionals
+            </p>
+          )}
         </div>
       </section>
 
       {/* Features Grid */}
-      <section className="relative z-10 px-4 py-20">
+      <section id="features" className="relative z-10 px-4 py-20">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -160,12 +177,14 @@ const Index = () => {
             Join thousands of professionals who are already accelerating their careers with AI
           </p>
           {!user && (
-            <Link to="/auth">
-              <Button size="lg" className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3">
-                Get Started Now - It's Free
-                <ArrowRight className="ml-2" size={20} />
-              </Button>
-            </Link>
+            <Button 
+              size="lg" 
+              onClick={handleGetStarted}
+              className="bg-openai-green hover:bg-openai-green/90 text-white px-8 py-3"
+            >
+              Start Your Journey Now - It's Free
+              <ArrowRight className="ml-2" size={20} />
+            </Button>
           )}
         </div>
       </section>

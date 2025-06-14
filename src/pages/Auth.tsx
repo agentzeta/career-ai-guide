@@ -11,7 +11,7 @@ import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { signUpSchema, signInSchema, sanitizeContent } from '@/lib/validation';
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(false); // Default to sign up for new users
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -82,9 +82,9 @@ const Auth = () => {
         } else {
           toast({
             title: "Account created!",
-            description: "Please check your email to verify your account."
+            description: "Welcome! Let's set up your profile."
           });
-          setIsLogin(true);
+          // User will be redirected to onboarding via ProtectedRoute
         }
       }
     } catch (error) {
@@ -112,12 +112,12 @@ const Auth = () => {
           
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              {isLogin ? 'Welcome back' : 'Create account'}
+              {isLogin ? 'Welcome back' : 'Start Your Journey'}
             </h1>
             <p className="text-gray-600">
               {isLogin 
                 ? 'Sign in to your CareerAI Pro account' 
-                : 'Start your AI-powered career journey'
+                : 'Create your account and unlock AI-powered career development'
               }
             </p>
           </div>
@@ -197,14 +197,14 @@ const Auth = () => {
                   <span>{isLogin ? 'Signing in...' : 'Creating account...'}</span>
                 </div>
               ) : (
-                isLogin ? 'Sign In' : 'Create Account'
+                isLogin ? 'Sign In' : 'Start Your Journey'
               )}
             </Button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}
+              {isLogin ? "New to CareerAI Pro?" : "Already have an account?"}
               <Button
                 variant="link"
                 className="p-0 ml-1 text-openai-green hover:text-openai-green/80"
@@ -213,7 +213,7 @@ const Auth = () => {
                   setErrors({});
                 }}
               >
-                {isLogin ? 'Sign up' : 'Sign in'}
+                {isLogin ? 'Start your journey' : 'Sign in'}
               </Button>
             </p>
           </div>
