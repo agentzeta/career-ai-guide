@@ -7,9 +7,11 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  needsOnboarding: boolean;
   signUp: (email: string, password: string, fullName?: string) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  completeOnboarding: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,6 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
 
   useEffect(() => {
     // Set up auth state listener
@@ -34,6 +37,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
+        
+        // Check if user needs onboarding
+        if (session?.user) {
+          const hasCompletedOnboarding = localStorage.getItem(`onboarding_completed_${session.user.id}`);
+          setNeedsOnboarding(!hasCompletedOnboarding);
+        } else {
+          setNeedsOnboarding(false);
+        }
+        
         setLoading(false);
       }
     );
@@ -42,6 +54,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        const hasCompletedOnboarding = localStorage.getItem(`onboarding_completed_${session.user.id}`);
+        setNeedsOnboarding(!hasCompletedOnboarding);
+      }
+      
       setLoading(false);
     });
 
@@ -78,13 +96,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await supabase.auth.signOut();
   };
 
+  const completeOnboarding = () => {
+    if (user) {
+      localStorage.setItem(`onboarding_completed_${user.id}`, 'true');
+      setNeedsOnboarding(false);
+    }
+  };
+
   const value = {
     user,
     session,
     loading,
+    needsOnboarding,
     signUp,
     signIn,
-    signOut
+    signOut,
+    completeOnboarding
   };
 
   return (

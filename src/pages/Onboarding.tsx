@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -6,13 +5,14 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, ArrowLeft, Target, User, BookOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Target, User, BookOpen, Sparkles, CheckCircle } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Onboarding = () => {
   const navigate = useNavigate();
+  const { completeOnboarding } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState({
     // Personal Info
@@ -41,25 +41,21 @@ const Onboarding = () => {
       title: 'Personal Information',
       description: 'Tell us about your current situation',
       icon: User,
-      color: 'text-openai-green'
     },
     {
       title: 'Career Goals',
       description: 'Where do you want to go?',
       icon: Target,
-      color: 'text-openai-purple'
     },
     {
       title: 'Skills & Learning',
       description: 'How do you prefer to learn?',
       icon: BookOpen,
-      color: 'text-blue-400'
     },
     {
       title: 'Final Setup',
       description: 'Complete your profile',
       icon: Sparkles,
-      color: 'text-emerald-400'
     }
   ];
 
@@ -105,6 +101,7 @@ const Onboarding = () => {
       setCurrentStep(currentStep + 1);
     } else {
       // Complete onboarding
+      completeOnboarding();
       navigate('/dashboard');
     }
   };
@@ -118,14 +115,14 @@ const Onboarding = () => {
   const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4">
+      <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">
-            Welcome to <span className="gradient-text">CareerAI Pro</span>
+          <h1 className="text-4xl font-light text-gray-900 mb-4">
+            Welcome to CareerAI Pro
           </h1>
-          <p className="text-muted-foreground text-lg">
+          <p className="text-xl text-gray-600">
             Let's personalize your career development journey
           </p>
         </div>
@@ -133,8 +130,8 @@ const Onboarding = () => {
         {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex justify-between items-center mb-4">
-            <span className="text-sm font-medium">Step {currentStep + 1} of {steps.length}</span>
-            <span className="text-sm text-muted-foreground">{Math.round(progress)}% complete</span>
+            <span className="text-sm font-medium text-gray-900">Step {currentStep + 1} of {steps.length}</span>
+            <span className="text-sm text-gray-600">{Math.round(progress)}% complete</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>
@@ -151,14 +148,14 @@ const Onboarding = () => {
                 <div key={index} className="flex flex-col items-center">
                   <div className={`
                     w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all
-                    ${isActive ? 'border-openai-green bg-openai-green/20 ' + step.color : 
-                      isCompleted ? 'border-openai-green bg-openai-green text-white' : 
-                      'border-muted bg-transparent text-muted-foreground'}
+                    ${isActive ? 'border-black bg-black/20 ' + step.color : 
+                      isCompleted ? 'border-black bg-black text-white' : 
+                      'border-gray-200 bg-transparent text-gray-700'}
                   `}>
                     <IconComponent size={20} />
                   </div>
                   <div className="mt-2 text-center">
-                    <p className={`text-xs font-medium ${isActive ? step.color : 'text-muted-foreground'}`}>
+                    <p className={`text-xs font-medium ${isActive ? step.color : 'text-gray-600'}`}>
                       {step.title}
                     </p>
                   </div>
@@ -169,12 +166,12 @@ const Onboarding = () => {
         </div>
 
         {/* Step Content */}
-        <Card className="glass-card p-8 animate-fade-in">
+        <Card className="p-8 border border-gray-200 shadow-sm">
           {currentStep === 0 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold mb-2">Tell us about yourself</h2>
-                <p className="text-muted-foreground">This helps us understand your starting point</p>
+                <h2 className="text-2xl font-light text-gray-900 mb-2">Tell us about yourself</h2>
+                <p className="text-gray-600">This helps us understand your starting point</p>
               </div>
               
               <div className="grid md:grid-cols-2 gap-6">
@@ -247,8 +244,8 @@ const Onboarding = () => {
           {currentStep === 1 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold mb-2">What are your career goals?</h2>
-                <p className="text-muted-foreground">Define where you want to be in your career</p>
+                <h2 className="text-2xl font-light text-gray-900 mb-2">What are your career goals?</h2>
+                <p className="text-gray-600">Define where you want to be in your career</p>
               </div>
               
               <div className="grid md:grid-cols-2 gap-6">
@@ -299,8 +296,8 @@ const Onboarding = () => {
                       className={`
                         p-3 rounded-lg border cursor-pointer transition-all text-sm
                         ${formData.specificGoals.includes(goal)
-                          ? 'border-openai-green bg-openai-green/20 text-openai-green'
-                          : 'border-muted hover:border-openai-green/50 hover:bg-white/5'
+                          ? 'border-black bg-black text-white'
+                          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                         }
                       `}
                     >
@@ -315,8 +312,8 @@ const Onboarding = () => {
           {currentStep === 2 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold mb-2">Skills & Learning Preferences</h2>
-                <p className="text-muted-foreground">Help us personalize your learning experience</p>
+                <h2 className="text-2xl font-light text-gray-900 mb-2">Skills & Learning Preferences</h2>
+                <p className="text-gray-600">Help us personalize your learning experience</p>
               </div>
               
               <div className="space-y-6">
@@ -330,8 +327,8 @@ const Onboarding = () => {
                         className={`
                           cursor-pointer justify-center py-2 px-3 transition-all
                           ${formData.currentSkills.includes(skill)
-                            ? 'bg-openai-green text-white'
-                            : 'hover:bg-openai-green/20 hover:text-openai-green'
+                            ? 'bg-black text-white border-black'
+                            : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
                           }
                         `}
                         onClick={() => handleSkillToggle(skill)}
@@ -395,14 +392,15 @@ const Onboarding = () => {
           {currentStep === 3 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold mb-2">🎉 You're all set!</h2>
-                <p className="text-muted-foreground">Here's a summary of your profile</p>
+                <CheckCircle className="w-16 h-16 text-black mx-auto mb-4" />
+                <h2 className="text-2xl font-light text-gray-900 mb-2">You're all set!</h2>
+                <p className="text-gray-600">Here's a summary of your profile</p>
               </div>
               
               <div className="grid md:grid-cols-2 gap-6">
-                <Card className="p-4 bg-white/5">
-                  <h3 className="font-semibold mb-2 text-openai-green">Personal Info</h3>
-                  <div className="space-y-1 text-sm text-muted-foreground">
+                <Card className="p-4 border border-gray-200">
+                  <h3 className="font-medium mb-2 text-gray-900">Personal Info</h3>
+                  <div className="space-y-1 text-sm text-gray-600">
                     <p><strong>Name:</strong> {formData.fullName}</p>
                     <p><strong>Role:</strong> {formData.currentRole}</p>
                     <p><strong>Experience:</strong> {formData.experienceLevel}</p>
@@ -410,34 +408,34 @@ const Onboarding = () => {
                   </div>
                 </Card>
                 
-                <Card className="p-4 bg-white/5">
-                  <h3 className="font-semibold mb-2 text-openai-purple">Career Goals</h3>
-                  <div className="space-y-1 text-sm text-muted-foreground">
+                <Card className="p-4 border border-gray-200">
+                  <h3 className="font-medium mb-2 text-gray-900">Career Goals</h3>
+                  <div className="space-y-1 text-sm text-gray-600">
                     <p><strong>Target Role:</strong> {formData.targetRole}</p>
                     <p><strong>Timeline:</strong> {formData.timeline}</p>
                     <p><strong>Goals:</strong> {formData.specificGoals.length} selected</p>
                   </div>
                 </Card>
                 
-                <Card className="p-4 bg-white/5">
-                  <h3 className="font-semibold mb-2 text-blue-400">Skills</h3>
+                <Card className="p-4 border border-gray-200">
+                  <h3 className="font-medium mb-2 text-gray-900">Skills</h3>
                   <div className="flex flex-wrap gap-1">
                     {formData.currentSkills.slice(0, 5).map((skill) => (
-                      <Badge key={skill} variant="outline" className="text-xs">
+                      <Badge key={skill} variant="outline" className="text-xs border-gray-200">
                         {skill}
                       </Badge>
                     ))}
                     {formData.currentSkills.length > 5 && (
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="text-xs border-gray-200">
                         +{formData.currentSkills.length - 5} more
                       </Badge>
                     )}
                   </div>
                 </Card>
                 
-                <Card className="p-4 bg-white/5">
-                  <h3 className="font-semibold mb-2 text-emerald-400">Preferences</h3>
-                  <div className="space-y-1 text-sm text-muted-foreground">
+                <Card className="p-4 border border-gray-200">
+                  <h3 className="font-medium mb-2 text-gray-900">Preferences</h3>
+                  <div className="space-y-1 text-sm text-gray-600">
                     <p><strong>Learning Style:</strong> {formData.learningStyle}</p>
                     <p><strong>Time Commitment:</strong> {formData.timeCommitment}</p>
                     <p><strong>Budget:</strong> {formData.budget}</p>
@@ -453,7 +451,7 @@ const Onboarding = () => {
               variant="outline" 
               onClick={prevStep}
               disabled={currentStep === 0}
-              className="flex items-center"
+              className="flex items-center border-gray-200"
             >
               <ArrowLeft size={16} className="mr-2" />
               Previous
@@ -461,7 +459,7 @@ const Onboarding = () => {
             
             <Button 
               onClick={nextStep}
-              className="bg-openai-green hover:bg-openai-green/90 text-white flex items-center"
+              className="bg-black text-white hover:bg-gray-800 flex items-center"
             >
               {currentStep === steps.length - 1 ? 'Complete Setup' : 'Continue'}
               <ArrowRight size={16} className="ml-2" />

@@ -54,13 +54,13 @@ const Navigation = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/dashboard" className="flex items-center space-x-2">
-            <Brain className="text-openai-green" size={28} />
-            <span className="text-xl font-bold">CareerAI Pro</span>
+            <Brain className="text-black" size={24} />
+            <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -73,8 +73,8 @@ const Navigation = () => {
                   to={item.href}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     isActive(item.href)
-                      ? 'bg-openai-green/10 text-openai-green'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                      ? 'bg-gray-100 text-black'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
                   <Icon size={16} />
@@ -88,8 +88,8 @@ const Navigation = () => {
           <div className="hidden lg:flex items-center space-x-4">
             {user && (
               <div className="flex items-center space-x-2">
-                <User size={16} className="text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">
+                <User size={16} className="text-gray-600" />
+                <span className="text-sm text-gray-600">
                   {user.email}
                 </span>
               </div>
@@ -98,7 +98,7 @@ const Navigation = () => {
               variant="ghost"
               size="sm"
               onClick={handleSignOut}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-gray-600 hover:text-gray-900"
             >
               <LogOut size={16} className="mr-2" />
               Sign Out
@@ -120,7 +120,7 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="lg:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 border-t border-border">
+            <div className="px-2 pt-2 pb-3 space-y-1 border-t border-gray-200">
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -129,8 +129,8 @@ const Navigation = () => {
                     to={item.href}
                     className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
                       isActive(item.href)
-                        ? 'bg-openai-green/10 text-openai-green'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                        ? 'bg-gray-100 text-black'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                     }`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -139,15 +139,15 @@ const Navigation = () => {
                   </Link>
                 );
               })}
-              <div className="border-t border-border pt-2 mt-2">
+              <div className="border-t border-gray-200 pt-2 mt-2">
                 {user && (
-                  <div className="px-3 py-2 text-sm text-muted-foreground">
+                  <div className="px-3 py-2 text-sm text-gray-600">
                     {user.email}
                   </div>
                 )}
                 <Button
                   variant="ghost"
-                  className="w-full justify-start text-muted-foreground hover:text-foreground"
+                  className="w-full justify-start text-gray-600 hover:text-gray-900"
                   onClick={() => {
                     handleSignOut();
                     setIsOpen(false);
