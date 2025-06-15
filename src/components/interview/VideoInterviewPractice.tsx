@@ -1,14 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Brain, Video, History } from 'lucide-react';
+
+import React, { useState } from 'react';
 import { useVideoRecording } from '@/hooks/useVideoRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
 import { useInterviewHistory } from '@/hooks/useInterviewHistory';
-import VideoRecordingDisplay from './VideoRecordingDisplay';
-import QuestionDisplay from './QuestionDisplay';
-import InterviewQAChat from './InterviewQAChat';
+import VideoInterviewStartScreen from './VideoInterviewStartScreen';
+import InterviewRecordingInterface from './InterviewRecordingInterface';
+import InterviewAnalysisDisplay from './InterviewAnalysisDisplay';
 import { useToast } from '@/hooks/use-toast';
 
 interface VideoInterviewPracticeProps {
@@ -120,7 +117,6 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   const handleRestart = () => {
     stopRecording();
     resetRecording();
-    // Don't stop the video stream, just reset the recording
   };
 
   const nextQuestion = () => {
@@ -163,231 +159,41 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
 
   if (interviewCompleted) {
     return (
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="flex items-center gap-4 mb-6">
-          <Button 
-            variant="outline" 
-            onClick={onBack}
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Practice Modes
-          </Button>
-          
-          <Badge variant="secondary" className="bg-green-100 text-green-800">
-            <CheckCircle className="w-4 h-4 mr-1" />
-            {showLatestAnalysis ? 'Previous Interview' : 'Interview Completed'}
-          </Badge>
-        </div>
+      <InterviewAnalysisDisplay
+        analysisResults={analysisResults}
+        analysisLoading={analysisLoading}
+        showLatestAnalysis={showLatestAnalysis}
+        latestAnalysis={latestAnalysis}
+        onBack={onBack}
+        onStartNewInterview={startNewInterview}
+      />
+    );
+  }
 
-        <Card className="p-8">
-          <div className="space-y-6">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Brain className="w-8 h-8 text-blue-600" />
-              </div>
-              <h2 className="text-2xl font-light text-gray-900 mb-2">Interview Analysis</h2>
-              <p className="text-gray-600">AI-powered feedback on your performance</p>
-              {showLatestAnalysis && latestAnalysis && (
-                <p className="text-sm text-gray-500 mt-1">
-                  From {new Date(latestAnalysis.timestamp).toLocaleDateString()} at {new Date(latestAnalysis.timestamp).toLocaleTimeString()}
-                </p>
-              )}
-            </div>
-
-            {analysisLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                <p className="text-gray-600">Analyzing your interview performance...</p>
-              </div>
-            ) : analysisResults ? (
-              <div className="space-y-6">
-                {/* Overall Score */}
-                <div className="bg-blue-50 rounded-lg p-6 text-center">
-                  <h3 className="text-lg font-medium text-blue-900 mb-2">Overall Confidence Score</h3>
-                  <div className="text-3xl font-bold text-blue-600">{analysisResults.confidence_score || 75}%</div>
-                </div>
-
-                {/* Speaking Quality Breakdown */}
-                {analysisResults.speaking_quality && (
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {Object.entries(analysisResults.speaking_quality).map(([key, value]) => (
-                      <div key={key} className="bg-gray-50 rounded-lg p-4">
-                        <h4 className="font-medium text-gray-900 capitalize mb-2">
-                          {key.replace('_', ' ')}
-                        </h4>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-200 rounded-full h-2">
-                            <div 
-                              className="bg-blue-600 h-2 rounded-full" 
-                              style={{ width: `${(value as number) * 10}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-medium">{value}/10</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Detailed Analysis */}
-                {analysisResults.analysis && (
-                  <div className="bg-gray-50 rounded-lg p-6">
-                    <h3 className="font-medium text-gray-900 mb-3">Detailed Analysis</h3>
-                    <p className="text-gray-700 leading-relaxed">{analysisResults.analysis}</p>
-                  </div>
-                )}
-
-                {/* Strengths and Areas for Improvement */}
-                <div className="grid md:grid-cols-2 gap-6">
-                  {analysisResults.strengths && (
-                    <div className="bg-green-50 rounded-lg p-6">
-                      <h3 className="font-medium text-green-900 mb-3">Strengths</h3>
-                      <ul className="space-y-2">
-                        {analysisResults.strengths.map((strength: string, index: number) => (
-                          <li key={index} className="text-green-800 text-sm flex items-start gap-2">
-                            <CheckCircle className="w-4 h-4 mt-0.5 text-green-600" />
-                            {strength}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {analysisResults.areas_for_improvement && (
-                    <div className="bg-orange-50 rounded-lg p-6">
-                      <h3 className="font-medium text-orange-900 mb-3">Areas for Improvement</h3>
-                      <ul className="space-y-2">
-                        {analysisResults.areas_for_improvement.map((area: string, index: number) => (
-                          <li key={index} className="text-orange-800 text-sm flex items-start gap-2">
-                            <span className="w-4 h-4 mt-0.5 text-orange-600">•</span>
-                            {area}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Recommendations */}
-                {analysisResults.recommendations && (
-                  <div className="bg-blue-50 rounded-lg p-6">
-                    <h3 className="font-medium text-blue-900 mb-3">Recommendations</h3>
-                    <ul className="space-y-2">
-                      {analysisResults.recommendations.map((rec: string, index: number) => (
-                        <li key={index} className="text-blue-800 text-sm flex items-start gap-2">
-                          <span className="w-4 h-4 mt-0.5 text-blue-600">→</span>
-                          {rec}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Interactive Q&A Section - Now below the analysis */}
-                <InterviewQAChat analysisResults={analysisResults} />
-
-                <div className="flex gap-4 justify-center">
-                  <Button onClick={startNewInterview} className="bg-blue-600 hover:bg-blue-700">
-                    Practice Again
-                  </Button>
-                  <Button onClick={onBack} variant="outline">
-                    Back to Practice Modes
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-600">No analysis results available. Please try recording again.</p>
-                <Button onClick={startNewInterview} className="mt-4">
-                  Start New Interview
-                </Button>
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
+  if (!interviewStarted) {
+    return (
+      <VideoInterviewStartScreen
+        onBack={onBack}
+        onStartInterview={handleStartInterview}
+        onViewLatestAnalysis={viewLatestAnalysis}
+        hasLatestAnalysis={latestAnalysis?.type === 'video'}
+      />
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <div className="flex items-center gap-4 mb-6">
-        <Button 
-          variant="outline" 
-          onClick={onBack}
-          className="flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Practice Modes
-        </Button>
-        
-        <Badge variant="secondary" className="bg-green-100 text-green-800">
-          Video Interview
-        </Badge>
-
-        {/* Latest Analysis Button */}
-        {latestAnalysis && latestAnalysis.type === 'video' && !interviewStarted && (
-          <Button 
-            variant="outline"
-            onClick={viewLatestAnalysis}
-            className="flex items-center gap-2 ml-auto"
-          >
-            <History className="w-4 h-4" />
-            View Latest Analysis
-          </Button>
-        )}
-      </div>
-
-      <Card className="p-8">
-        {!interviewStarted ? (
-          <div className="text-center space-y-6">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-              <Video className="w-8 h-8 text-blue-600" />
-            </div>
-            <h2 className="text-2xl font-light text-gray-900">Ready to Start Your Video Interview?</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              This interview will use your camera and microphone to record your responses. You can control the recording with start, stop, and save features.
-            </p>
-            
-            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-              <h3 className="font-medium text-blue-900 mb-2">What to expect:</h3>
-              <ul className="text-sm text-blue-800 space-y-1 text-left max-w-md mx-auto">
-                <li>• Camera and audio recording</li>
-                <li>• Professional interview questions</li>
-                <li>• Recording controls (start/stop/save)</li>
-                <li>• AI-powered performance analysis</li>
-              </ul>
-            </div>
-            
-            <Button 
-              onClick={handleStartInterview}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
-            >
-              Start Video Interview
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <VideoRecordingDisplay
-              stream={stream}
-              isRecording={isRecording}
-              recordedBlobs={recordedBlobs}
-              onStartRecording={handleStartRecording}
-              onStopRecording={handleStopRecording}
-              onSaveRecording={handleSaveRecording}
-              onRestart={handleRestart}
-            />
-
-            <QuestionDisplay
-              currentQuestion={currentQuestion}
-              questions={QUESTIONS}
-              isRecording={isRecording}
-              onNextQuestion={nextQuestion}
-            />
-          </div>
-        )}
-      </Card>
-    </div>
+    <InterviewRecordingInterface
+      onBack={onBack}
+      stream={stream}
+      isRecording={isRecording}
+      recordedBlobs={recordedBlobs}
+      currentQuestion={currentQuestion}
+      questions={QUESTIONS}
+      onStartRecording={handleStartRecording}
+      onStopRecording={handleStopRecording}
+      onSaveRecording={handleSaveRecording}
+      onRestart={handleRestart}
+      onNextQuestion={nextQuestion}
+    />
   );
 }
