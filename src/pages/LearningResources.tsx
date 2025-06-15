@@ -2,11 +2,42 @@
 import React, { useState } from 'react';
 import LearningResourcesContent from '@/components/learning-resources/LearningResourcesContent';
 import PlatformDialog from '@/components/learning-resources/PlatformDialog';
+import LearningPathDisplay from '@/components/learning-resources/LearningPathDisplay';
+import CourseCurriculumGenerator from '@/components/learning-resources/CourseCurriculumGenerator';
 import PageTagline from '@/components/common/PageTagline';
 
 const LearningResources = () => {
   const [embeddedPlatform, setEmbeddedPlatform] = useState<{name: string, url: string} | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+
+  // Mock learning path data - in real app, this would come from state/API
+  const mockLearningPath = {
+    title: 'Full Stack Development Path',
+    modules: [
+      {
+        id: 1,
+        title: 'JavaScript Fundamentals',
+        status: 'completed' as const,
+        duration: '4 weeks',
+        progress: 100
+      },
+      {
+        id: 2,
+        title: 'React Development',
+        status: 'in-progress' as const,
+        duration: '6 weeks',
+        progress: 65
+      },
+      {
+        id: 3,
+        title: 'Backend Development',
+        status: 'locked' as const,
+        duration: '8 weeks',
+        progress: 0
+      }
+    ],
+    overallProgress: 55
+  };
 
   const resourceLinks = [
     { name: 'Coursera', url: 'https://coursera.org', color: 'bg-blue-50 hover:bg-blue-100 border-blue-200', embeddable: false },
@@ -65,12 +96,38 @@ const LearningResources = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageTagline />
-      <LearningResourcesContent 
-        resourceLinks={resourceLinks}
-        onPlatformClick={handlePlatformClick}
-      />
+      
+      {/* Your Learning Path Section */}
+      <div className="space-y-6">
+        <div className="text-center">
+          <h1 className="text-3xl font-light text-gray-900 mb-2">Learning Resources</h1>
+          <p className="text-lg text-gray-600">
+            AI-curated resources perfectly matched to your learning path
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="text-2xl font-light text-gray-900">Your Learning Path</h2>
+          <LearningPathDisplay learningPath={mockLearningPath} />
+        </div>
+      </div>
+
+      {/* AI Course Curriculum Generator */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-light text-gray-900">AI Course Curriculum Generator</h2>
+        <CourseCurriculumGenerator />
+      </div>
+
+      {/* Learning Resources Section */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-light text-gray-900">Browse Learning Resources</h2>
+        <LearningResourcesContent 
+          resourceLinks={resourceLinks}
+          onPlatformClick={handlePlatformClick}
+        />
+      </div>
       
       <PlatformDialog
         embeddedPlatform={embeddedPlatform}
