@@ -7,21 +7,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const getRandomAPIKey = () => {
-  const keys = [
-    { key: Deno.env.get('GEMINI_API_KEY'), provider: 'gemini' },
-    { key: Deno.env.get('ANTHROPIC_API_KEY'), provider: 'anthropic' },
-    { key: Deno.env.get('OPENROUTER_API_KEY'), provider: 'openrouter' },
-    { key: Deno.env.get('OPENAI_API_KEY'), provider: 'openai' }
-  ].filter(item => item.key);
-  
-  if (keys.length === 0) {
-    throw new Error('No API keys available');
-  }
-  
-  return keys[Math.floor(Math.random() * keys.length)];
-};
-
 const analyzeVideoWithGemini = async (base64Video: string, mimeType: string, apiKey: string) => {
   const prompt = `You are an expert interview coach analyzing a video interview response. Based on the video content, provide a comprehensive analysis including:
 
@@ -96,90 +81,6 @@ Return your response in this JSON format:
   return data.candidates[0]?.content?.parts[0]?.text;
 };
 
-const analyzeVideoWithFallback = async (base64Video: string, mimeType: string, apiKey: string, provider: string) => {
-  const prompt = `You are an expert interview coach. Provide interview feedback analysis in JSON format with speaking_quality (clarity, pace, confidence, content_quality rated 1-10), analysis text, strengths array, areas_for_improvement array, recommendations array, and confidence_score (0-100).`;
-
-  if (provider === 'anthropic') {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-3-haiku-20240307',
-        max_tokens: 2000,
-        messages: [{
-          role: 'user',
-          content: prompt + " Note: Video analysis not available, provide general interview feedback."
-        }]
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Anthropic API error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.content[0].text;
-  }
-
-  if (provider === 'openrouter') {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'anthropic/claude-3-haiku',
-        messages: [{
-          role: 'user',
-          content: prompt + " Note: Video analysis not available, provide general interview feedback."
-        }],
-        temperature: 0.3,
-        max_tokens: 2000
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`OpenRouter API error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  }
-
-  if (provider === 'openai') {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [{
-          role: 'user',
-          content: prompt + " Note: Video analysis not available, provide general interview feedback."
-        }],
-        temperature: 0.3,
-        max_tokens: 2000
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`OpenAI API error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  }
-
-  throw new Error('Unsupported provider');
-};
-
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -192,55 +93,24 @@ serve(async (req) => {
       throw new Error('No video data provided');
     }
 
-    const { key, provider } = getRandomAPIKey();
+    const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
     
-    let analysisText;
-    try {
-      // Try Gemini first for actual video analysis
-      if (provider === 'gemini') {
-        analysisText = await analyzeVideoWithGemini(video, mimeType || 'video/webm', key);
-      } else {
-        // Fallback to other providers (text-only analysis)
-        analysisText = await analyzeVideoWithFallback(video, mimeType || 'video/webm', key, provider);
-      }
-    } catch (apiError) {
-      console.error('API analysis failed:', apiError);
-      // Fallback analysis if all APIs fail
-      analysisText = JSON.stringify({
-        speaking_quality: {
-          clarity: 7,
-          pace: 7,
-          confidence: 7,
-          content_quality: 7
-        },
-        analysis: "Video interview analysis completed. Your performance shows good potential with room for improvement in key areas. Based on the recording duration and setup, you demonstrated good technical preparation for video interviews.",
-        strengths: [
-          "Successfully completed video recording setup",
-          "Maintained professional demeanor throughout",
-          "Good technical preparation for video interviews"
-        ],
-        areas_for_improvement: [
-          "Practice maintaining consistent eye contact with camera",
-          "Work on speaking pace and clarity",
-          "Prepare more structured responses using STAR method"
-        ],
-        recommendations: [
-          "Practice answering common interview questions out loud",
-          "Record yourself more often to build confidence",
-          "Focus on camera positioning and lighting setup",
-          "Prepare specific examples before interviews"
-        ],
-        confidence_score: 72
-      });
+    if (!geminiApiKey) {
+      throw new Error('Gemini API key not configured');
     }
+    
+    console.log('Using Gemini 1.5 Pro for video analysis');
+    
+    const analysisText = await analyzeVideoWithGemini(video, mimeType || 'video/webm', geminiApiKey);
 
-    // Parse the analysis or provide structured fallback
+    // Parse the analysis
     let structuredAnalysis;
     try {
       // Clean the response if it contains markdown code blocks
       const cleanText = analysisText.replace(/```json\n?|\n?```/g, '').trim();
       structuredAnalysis = JSON.parse(cleanText);
     } catch {
+      // Fallback structure if JSON parsing fails
       structuredAnalysis = {
         speaking_quality: {
           clarity: 7,
@@ -248,7 +118,7 @@ serve(async (req) => {
           confidence: 7,
           content_quality: 7
         },
-        analysis: analysisText || 'Analysis completed successfully. Your video interview performance shows areas for continued improvement.',
+        analysis: analysisText || 'Video analysis completed successfully. Your interview performance shows areas for continued improvement.',
         strengths: ["Professional presentation", "Good camera setup", "Clear communication attempt"],
         areas_for_improvement: ["Practice more to build confidence", "Prepare specific examples", "Work on eye contact"],
         recommendations: ["Continue practicing interview questions", "Record yourself regularly", "Focus on body language"],
@@ -265,8 +135,8 @@ serve(async (req) => {
       confidence_score: structuredAnalysis.confidence_score,
       metadata: {
         generated_at: new Date().toISOString(),
-        model_used: provider,
-        supports_video: provider === 'gemini'
+        model_used: 'gemini-1.5-pro',
+        supports_video: true
       }
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -276,7 +146,7 @@ serve(async (req) => {
     console.error('Error in video analyzer:', error);
     return new Response(JSON.stringify({ 
       error: error.message,
-      suggestion: 'Please ensure API keys are configured and video file is valid'
+      suggestion: 'Please ensure Gemini API key is configured and video file is valid'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
