@@ -44,7 +44,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     logSecurityEvent({
       type: 'suspicious_activity',
       details: { issue, ...details },
-      timestamp: new Date()
+      timestamp: new Date(),
+      severity: 'medium'
     });
   };
 

@@ -35,7 +35,6 @@ const Index = () => {
       <AppLayout>
         <div className="space-y-8">
           <WelcomeHeader />
-          <PageTagline />
           <QuickActionsGrid />
           <UserStatsSection />
           <RecentActivitySection />

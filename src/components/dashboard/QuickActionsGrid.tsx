@@ -22,7 +22,7 @@ export function QuickActionsGrid() {
       buttonText: "Get Started",
       icon: Award,
       href: "/skills",
-      gradient: "bg-blue-100"
+      gradient: "bg-blue-50"
     },
     {
       title: "Create Learning Path", 
@@ -30,7 +30,7 @@ export function QuickActionsGrid() {
       buttonText: "Start Learning",
       icon: Target,
       href: "/learning-path",
-      gradient: "bg-green-100"
+      gradient: "bg-green-50"
     },
     {
       title: "Interview Practice",
@@ -38,7 +38,7 @@ export function QuickActionsGrid() {
       buttonText: "Practice Now",
       icon: Video,
       href: "/interview-practice",
-      gradient: "bg-purple-100"
+      gradient: "bg-purple-50"
     },
     {
       title: "Build Resume",
@@ -46,7 +46,7 @@ export function QuickActionsGrid() {
       buttonText: "Build Resume",
       icon: FileText,
       href: "/resume",
-      gradient: "bg-orange-100"
+      gradient: "bg-orange-50"
     },
     {
       title: "Browse Jobs & Apply",
@@ -54,7 +54,7 @@ export function QuickActionsGrid() {
       buttonText: "Browse Jobs",
       icon: Briefcase,
       href: "/jobs",
-      gradient: "bg-indigo-100"
+      gradient: "bg-indigo-50"
     }
   ];
 
