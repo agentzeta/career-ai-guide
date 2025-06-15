@@ -22,9 +22,9 @@ export const useAIOrchestrator = () => {
 
   const callAIWithFallback = async (prompt: string, action: string = 'general') => {
     // Try user's API keys first as fallback
-    const openaiKey = getAPIKey('openai');
-    const anthropicKey = getAPIKey('anthropic');
-    const geminiKey = getAPIKey('gemini');
+    const openaiKey = await getAPIKey('openai');
+    const anthropicKey = await getAPIKey('anthropic');
+    const geminiKey = await getAPIKey('gemini');
     
     // Try OpenAI first if available
     if (openaiKey) {

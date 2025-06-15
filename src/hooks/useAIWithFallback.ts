@@ -20,7 +20,7 @@ export const useAIWithFallback = () => {
 
     try {
       // Try preferred provider first
-      const preferredKey = getAPIKey(preferredProvider);
+      const preferredKey = await getAPIKey(preferredProvider);
       
       if (preferredKey) {
         const result = await callProvider(preferredProvider, preferredKey, prompt, maxTokens, temperature);
@@ -34,7 +34,7 @@ export const useAIWithFallback = () => {
       const providers = ['openai', 'anthropic', 'gemini'].filter(p => p !== preferredProvider);
       
       for (const provider of providers) {
-        const key = getAPIKey(provider);
+        const key = await getAPIKey(provider);
         if (key) {
           const result = await callProvider(provider, key, prompt, maxTokens, temperature);
           if (result) {
