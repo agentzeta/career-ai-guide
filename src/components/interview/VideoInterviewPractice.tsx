@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Brain, Video } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Brain, Video, History } from 'lucide-react';
 import { useVideoRecording } from '@/hooks/useVideoRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
+import { useInterviewHistory } from '@/hooks/useInterviewHistory';
 import VideoRecordingDisplay from './VideoRecordingDisplay';
 import QuestionDisplay from './QuestionDisplay';
 import InterviewQAChat from './InterviewQAChat';
@@ -45,6 +46,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   const [interviewStarted, setInterviewStarted] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisResults | null>(null);
+  const [showLatestAnalysis, setShowLatestAnalysis] = useState(false);
   const { toast } = useToast();
   
   const {
@@ -64,6 +66,8 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     analyzeVideo
   } = useVideoAnalysis();
 
+  const { latestAnalysis, saveAnalysis } = useInterviewHistory();
+
   const handleStartInterview = async () => {
     const videoStream = await startVideoStream();
     if (videoStream) {
@@ -72,6 +76,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
       resetRecording();
       setAnalysisResults(null);
       setInterviewCompleted(false);
+      setShowLatestAnalysis(false);
     }
   };
 
@@ -94,6 +99,9 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     try {
       const analysis = await analyzeVideo(blob);
       setAnalysisResults(analysis as AnalysisResults);
+      
+      // Save to history
+      saveAnalysis(analysis, 'video');
       
       toast({
         title: "Analysis Complete",
@@ -140,8 +148,17 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     setInterviewCompleted(false);
     setCurrentQuestion(0);
     setAnalysisResults(null);
+    setShowLatestAnalysis(false);
     resetRecording();
     stopVideoStream();
+  };
+
+  const viewLatestAnalysis = () => {
+    if (latestAnalysis && latestAnalysis.type === 'video') {
+      setAnalysisResults(latestAnalysis);
+      setInterviewCompleted(true);
+      setShowLatestAnalysis(true);
+    }
   };
 
   if (interviewCompleted) {
@@ -159,7 +176,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
           
           <Badge variant="secondary" className="bg-green-100 text-green-800">
             <CheckCircle className="w-4 h-4 mr-1" />
-            Interview Completed
+            {showLatestAnalysis ? 'Previous Interview' : 'Interview Completed'}
           </Badge>
         </div>
 
@@ -171,6 +188,11 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
               </div>
               <h2 className="text-2xl font-light text-gray-900 mb-2">Interview Analysis</h2>
               <p className="text-gray-600">AI-powered feedback on your performance</p>
+              {showLatestAnalysis && latestAnalysis && (
+                <p className="text-sm text-gray-500 mt-1">
+                  From {new Date(latestAnalysis.timestamp).toLocaleDateString()} at {new Date(latestAnalysis.timestamp).toLocaleTimeString()}
+                </p>
+              )}
             </div>
 
             {analysisLoading ? (
@@ -303,6 +325,18 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
         <Badge variant="secondary" className="bg-green-100 text-green-800">
           Video Interview
         </Badge>
+
+        {/* Latest Analysis Button */}
+        {latestAnalysis && latestAnalysis.type === 'video' && !interviewStarted && (
+          <Button 
+            variant="outline"
+            onClick={viewLatestAnalysis}
+            className="flex items-center gap-2 ml-auto"
+          >
+            <History className="w-4 h-4" />
+            View Latest Analysis
+          </Button>
+        )}
       </div>
 
       <Card className="p-8">
