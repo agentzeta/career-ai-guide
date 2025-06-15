@@ -27,33 +27,27 @@ const JobsList: React.FC<JobsListProps> = ({
   const jobTips = [
     {
       icon: Users,
-      title: 'LinkedIn Groups',
-      description: 'Join industry-specific groups and engage with posts'
+      title: 'LinkedIn Groups'
     },
     {
       icon: Globe,
-      title: 'Job Sites',
-      description: 'Check Indeed, Glassdoor, AngelList, and niche boards'
+      title: 'Job Sites'
     },
     {
       icon: MessageCircle,
-      title: 'Telegram Groups',
-      description: 'Find tech communities and job posting channels'
+      title: 'Telegram Groups'
     },
     {
       icon: Calendar,
-      title: 'Local Meetups',
-      description: 'Attend industry meetups and networking events'
+      title: 'Local Meetups'
     },
     {
       icon: Network,
-      title: 'Conferences',
-      description: 'Participate in conferences and workshops'
+      title: 'Conferences'
     },
     {
       icon: Users,
-      title: 'Network',
-      description: 'Reach out to connections and ask for referrals'
+      title: 'Network'
     }
   ];
 
@@ -139,20 +133,17 @@ const JobsList: React.FC<JobsListProps> = ({
           <p className="text-gray-600">Expand your job search beyond traditional applications</p>
         </div>
 
-        {/* Tips Grid */}
-        <div className="grid md:grid-cols-3 gap-6">
+        {/* Tips Grid - Smaller Cards */}
+        <div className="grid md:grid-cols-3 gap-4">
           {jobTips.map((tip, index) => {
             const Icon = tip.icon;
             return (
-              <Card key={index} className="p-6 hover:shadow-md transition-shadow">
-                <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-6 h-6 text-cyan-600" />
+              <Card key={index} className="p-4 hover:shadow-md transition-shadow">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-cyan-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <Icon className="w-5 h-5 text-cyan-600" />
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{tip.title}</h3>
-                    <p className="text-sm text-gray-600">{tip.description}</p>
-                  </div>
+                  <h3 className="font-semibold text-gray-900 text-sm">{tip.title}</h3>
                 </div>
               </Card>
             );
