@@ -10,6 +10,7 @@ import AISkillsSuggestions from "./AISkillsSuggestions";
 import SkillsSection from "./SkillsSection";
 import ContextSection from "./ContextSection";
 import SelectionSummary from "./SelectionSummary";
+import TechnicalSkillsSection from "./TechnicalSkillsSection";
 
 interface AssessmentSetupProps {
   onSetupComplete: (criteria: string[]) => void;
@@ -23,6 +24,15 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingSkills, setIsGeneratingSkills] = useState(false);
   const [showAISkills, setShowAISkills] = useState(false);
+  const [technicalSkills, setTechnicalSkills] = useState({
+    leetcodeScore: "",
+    githubProfile: "",
+    mediumProfile: "",
+    substackProfile: "",
+    youtubeChannel: "",
+    kaggleChallenges: [] as string[],
+    otherChallenges: ""
+  });
   const { analyzeSkills } = useAIOrchestrator();
 
   // Auto-generate skills based on selected goals
@@ -108,6 +118,20 @@ export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProp
         prompt += ` and additional context: ${chatText}`;
       }
 
+      // Include technical profiles in the assessment criteria generation
+      const technicalProfiles = [];
+      if (technicalSkills.leetcodeScore) technicalProfiles.push(`LeetCode Score: ${technicalSkills.leetcodeScore}`);
+      if (technicalSkills.githubProfile) technicalProfiles.push(`GitHub Profile: ${technicalSkills.githubProfile}`);
+      if (technicalSkills.mediumProfile) technicalProfiles.push(`Medium Profile: ${technicalSkills.mediumProfile}`);
+      if (technicalSkills.substackProfile) technicalProfiles.push(`Substack Profile: ${technicalSkills.substackProfile}`);
+      if (technicalSkills.youtubeChannel) technicalProfiles.push(`YouTube Channel: ${technicalSkills.youtubeChannel}`);
+      if (technicalSkills.kaggleChallenges.length > 0) technicalProfiles.push(`Kaggle Challenges: ${technicalSkills.kaggleChallenges.join(', ')}`);
+      if (technicalSkills.otherChallenges) technicalProfiles.push(`Other Challenges: ${technicalSkills.otherChallenges}`);
+
+      if (technicalProfiles.length > 0) {
+        prompt += ` and technical profiles/achievements: ${technicalProfiles.join('; ')}`;
+      }
+
       prompt += `, generate a comprehensive list of 15-20 specific assessment criteria that would thoroughly evaluate someone's readiness and suitability for these goals.
 
 For each criterion, consider:
@@ -121,10 +145,15 @@ For each criterion, consider:
 - Project management and execution
 - Domain expertise depth
 - Professional maturity and experience
+- Technical achievements and coding skills (if applicable)
+- Content creation and public speaking abilities (if applicable)
+- Competition performance and problem-solving skills (if applicable)
+
+Ensure the assessment includes evaluation of their technical profiles, GitHub activity analysis, LeetCode performance review, content quality assessment, and any other provided technical achievements.
 
 Return as a JSON array of strings, each being a specific, measurable assessment criterion. Make them detailed and comprehensive.
 
-Example format: ["Advanced JavaScript and React proficiency with state management", "Strategic product thinking and roadmap planning", "Executive-level communication and stakeholder management"]`;
+Example format: ["Advanced JavaScript and React proficiency with state management", "Strategic product thinking and roadmap planning", "Executive-level communication and stakeholder management", "GitHub code quality and contribution analysis", "LeetCode problem-solving efficiency and algorithmic thinking"]`;
 
       const response = await analyzeSkills({ prompt }, 'Comprehensive Assessment Criteria');
       
@@ -163,7 +192,8 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
     "Industry knowledge and domain expertise"
   ];
 
-  const canProceed = selectedGoals.length > 0 || selectedSkills.length > 0 || chatInput.trim();
+  const canProceed = selectedGoals.length > 0 || selectedSkills.length > 0 || chatInput.trim() || 
+    Object.values(technicalSkills).some(value => Array.isArray(value) ? value.length > 0 : value.trim());
 
   if (isGenerating) {
     return (
@@ -172,7 +202,7 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
           <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
           <h3 className="text-xl font-medium text-gray-900 mb-2">Generating Assessment Criteria</h3>
           <p className="text-gray-600 font-light">
-            Creating comprehensive evaluation criteria based on your goals...
+            Creating comprehensive evaluation criteria based on your goals and technical profiles...
           </p>
         </div>
       </Card>
@@ -196,6 +226,12 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             onAddCustomGoal={handleAddCustomGoal}
           />
 
+          <SkillsSection
+            selectedSkills={selectedSkills}
+            onSkillToggle={handleSkillToggle}
+            onAddCustomSkill={handleAddCustomSkill}
+          />
+
           <AISkillsSuggestions
             selectedGoals={selectedGoals}
             selectedSkills={selectedSkills}
@@ -206,10 +242,9 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             onRefreshSuggestions={generateSkillSuggestions}
           />
 
-          <SkillsSection
-            selectedSkills={selectedSkills}
-            onSkillToggle={handleSkillToggle}
-            onAddCustomSkill={handleAddCustomSkill}
+          <TechnicalSkillsSection
+            data={technicalSkills}
+            onChange={setTechnicalSkills}
           />
 
           <ContextSection
@@ -234,7 +269,7 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             Generate Personalized Assessment
           </Button>
           <p className="text-sm text-gray-500 mt-3">
-            We'll create a comprehensive assessment tailored to your goals and focus areas
+            We'll create a comprehensive assessment tailored to your goals, skills, and technical achievements
           </p>
         </div>
       </div>

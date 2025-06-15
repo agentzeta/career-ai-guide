@@ -4,6 +4,7 @@ import AssessmentModeSelection from '@/components/assessment/AssessmentModeSelec
 import AssessmentInterface from '@/components/assessment/AssessmentInterface';
 import AssessmentSetup from '@/components/assessment/AssessmentSetup';
 import Navigation from '@/components/Navigation';
+import PageTagline from '@/components/common/PageTagline';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +49,8 @@ const SkillAssessment = () => {
       <Navigation />
       <main className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4">
+          <PageTagline />
+          
           {currentStep === 'mode-selection' && (
             <AssessmentModeSelection
               assessmentCriteria={assessmentCriteria}

@@ -1,13 +1,13 @@
 
 import React from 'react';
 import UserDashboard from '@/components/dashboard/UserDashboard';
-import PreviewButton from '@/components/ui/preview-button';
+import PageTagline from '@/components/common/PageTagline';
 
 const Dashboard = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <PageTagline />
       <UserDashboard />
-      <PreviewButton />
     </div>
   );
 };
