@@ -16,6 +16,24 @@ interface VideoInterviewPracticeProps {
   onBack: () => void;
 }
 
+interface AnalysisResults {
+  analysis?: string;
+  speaking_quality?: {
+    clarity: number;
+    pace: number;
+    confidence: number;
+    content_quality: number;
+  };
+  strengths?: string[];
+  areas_for_improvement?: string[];
+  recommendations?: string[];
+  confidence_score?: number;
+  metadata?: {
+    generated_at: string;
+    model_used: string;
+  };
+}
+
 const QUESTIONS = [
   "Hello! I'm your AI interviewer. Let's start with an overview - can you tell me about your professional background and what brings you here today?",
   "That's interesting. Now, can you describe a challenging technical problem you've solved recently and walk me through your approach?",
@@ -28,7 +46,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [interviewStarted, setInterviewStarted] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
-  const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const [analysisResults, setAnalysisResults] = useState<AnalysisResults | null>(null);
   const { toast } = useToast();
   
   const {
@@ -103,7 +121,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
           // Analyze the most recent recording (latest question)
           const latestRecording = recordedBlobs[recordedBlobs.length - 1];
           const analysis = await analyzeVideo(latestRecording);
-          setAnalysisResults(analysis);
+          setAnalysisResults(analysis as AnalysisResults);
           
           toast({
             title: "Analysis Complete",

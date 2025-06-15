@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Brain } from 'lucide-react';
 import { SidebarNavigation } from './sidebar/SidebarNavigation';
-import { SidebarNewsFeed } from './sidebar/SidebarNewsFeed';
+import SidebarNewsFeed from './sidebar/SidebarNewsFeed';
 import { SidebarNewsletter } from './sidebar/SidebarNewsletter';
 import { SidebarUserSection } from './sidebar/SidebarUserSection';
 
