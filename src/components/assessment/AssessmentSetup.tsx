@@ -230,13 +230,13 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
 
         {renderStepContent()}
 
-        {/* Navigation Buttons */}
+        {/* Navigation Buttons - Updated to use light blue */}
         <div className="flex justify-between mt-8">
           <Button
             variant="outline"
             onClick={handlePrevious}
             disabled={currentStep === 0}
-            className="border-slate-300 text-slate-700 hover:bg-slate-50"
+            className="border-blue-300 text-blue-700 hover:bg-blue-50"
           >
             Previous
           </Button>
@@ -244,7 +244,7 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
           <Button
             onClick={handleNext}
             disabled={!canProceed()}
-            className="bg-blue-500 hover:bg-blue-600 text-white"
+            className="bg-blue-500 hover:bg-blue-600 text-white px-6"
           >
             {currentStep === steps.length - 1 ? 'Start Assessment' : 'Next'}
           </Button>

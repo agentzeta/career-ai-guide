@@ -120,7 +120,7 @@ const Index = () => {
 
     return (
       <AppLayout>
-        {/* Welcome Message - Moved to top */}
+        {/* Welcome Message - At the top */}
         <div className="text-center mb-8 bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-2xl border border-blue-100">
           <h1 className="text-4xl font-light text-gray-900 mb-3">
             Welcome Back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
@@ -135,29 +135,32 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Quick Actions Grid - 5 items with proper visual alignment */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
-          {quickActions.map((action, index) => {
-            const Icon = action.icon;
-            return (
-              <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-300">
-                <div className="text-center">
-                  <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className="w-8 h-8 text-white" />
+        {/* Quick Actions Grid - 5 boxes properly aligned */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {quickActions.map((action, index) => {
+              const Icon = action.icon;
+              return (
+                <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-300">
+                  <div className="text-center">
+                    <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
+                    <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
+                    <Button 
+                      onClick={() => navigate(action.href)}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full transition-colors"
+                    >
+                      {action.buttonText}
+                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                    </Button>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
-                  <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
-                  <Button 
-                    onClick={() => navigate(action.href)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full transition-colors"
-                  >
-                    {action.buttonText}
-                    <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
+                </Card>
+              );
+            })}
+          </div>
         </div>
 
         {/* Quick Stats */}
