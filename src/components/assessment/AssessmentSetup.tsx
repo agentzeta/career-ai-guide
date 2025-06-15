@@ -81,6 +81,14 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
     return "";
   };
 
+  const getSectionDescription = (step: number) => {
+    const section = steps[step].section;
+    if (section === 1) return "First, let's understand what skills you need for your career goals";
+    if (section === 2) return "Now, let's assess your current skills and experience";
+    if (section === 3) return "Finally, let's identify gaps and create your learning path";
+    return "";
+  };
+
   const renderStepContent = () => {
     switch (currentStep) {
       case 0:
@@ -171,23 +179,15 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      {/* Section Header */}
-      {showSectionHeader && (
-        <div className="text-center py-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-            {getSectionTitle(currentStep)}
-          </h2>
-          {currentSection === 1 && (
-            <p className="text-gray-600">First, let's understand what skills you need for your career goals</p>
-          )}
-          {currentSection === 2 && (
-            <p className="text-gray-600">Now, let's assess your current skills and experience</p>
-          )}
-          {currentSection === 3 && (
-            <p className="text-gray-600">Finally, let's identify gaps and create your learning path</p>
-          )}
-        </div>
-      )}
+      {/* Section Header - Always show for visual guidance */}
+      <div className="text-center py-8 bg-gradient-to-r from-slate-50 to-blue-50 rounded-xl border border-slate-200">
+        <h2 className="text-3xl font-light text-slate-900 mb-3">
+          {getSectionTitle(currentStep)}
+        </h2>
+        <p className="text-lg text-slate-600 font-light">
+          {getSectionDescription(currentStep)}
+        </p>
+      </div>
 
       {/* Progress Indicator */}
       <div className="flex items-center justify-center space-x-2 mb-8 overflow-x-auto">
@@ -199,18 +199,18 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
           
           return (
             <div key={step.id} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
                 isCompleted 
-                  ? 'bg-green-500 border-green-500 text-white' 
+                  ? 'bg-emerald-500 border-emerald-500 text-white' 
                   : isCurrent 
                     ? `bg-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-500 border-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-500 text-white`
-                    : 'border-gray-300 text-gray-400'
+                    : 'border-slate-300 text-slate-400'
               }`}>
-                <Icon className="w-4 h-4" />
+                <Icon className="w-5 h-5" />
               </div>
               {index < steps.length - 1 && (
-                <div className={`w-6 h-0.5 mx-1 ${
-                  isCompleted ? 'bg-green-500' : 'bg-gray-300'
+                <div className={`w-8 h-0.5 mx-2 ${
+                  isCompleted ? 'bg-emerald-500' : 'bg-slate-300'
                 }`} />
               )}
             </div>
@@ -219,12 +219,12 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
       </div>
 
       {/* Step Content */}
-      <Card className="p-8">
-        <div className="mb-6">
-          <h3 className="text-2xl font-semibold text-gray-900 mb-2">
+      <Card className="p-8 shadow-sm border-slate-200">
+        <div className="mb-8">
+          <h3 className="text-2xl font-light text-slate-900 mb-2">
             {steps[currentStep].title}
           </h3>
-          <p className="text-gray-600">
+          <p className="text-slate-600 font-light">
             Step {currentStep + 1} of {steps.length}
           </p>
         </div>
@@ -237,6 +237,7 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
             variant="outline"
             onClick={handlePrevious}
             disabled={currentStep === 0}
+            className="border-slate-300 text-slate-700 hover:bg-slate-50"
           >
             Previous
           </Button>
@@ -244,7 +245,7 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
           <Button
             onClick={handleNext}
             disabled={!canProceed()}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-slate-900 hover:bg-slate-800 text-white"
           >
             {currentStep === steps.length - 1 ? 'Start Assessment' : 'Next'}
           </Button>

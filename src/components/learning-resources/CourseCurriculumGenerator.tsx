@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Brain, CheckCircle, Clock, DollarSign, Monitor, BookOpen } from 'lucide-react';
+import { Loader2, Brain, CheckCircle, Clock, DollarSign, Monitor, BookOpen, Target, Sparkles } from 'lucide-react';
 import { useAIOrchestrator } from '@/hooks/useAIOrchestrator';
 
 interface CourseCurriculumGeneratorProps {
@@ -19,6 +18,7 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
   const [step, setStep] = useState<'input' | 'preview' | 'approved'>('input');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedCurriculum, setGeneratedCurriculum] = useState<any>(null);
+  const [curriculumMode, setCurriculumMode] = useState<'skill-gap' | 'custom'>('skill-gap');
   
   // Form inputs
   const [topic, setTopic] = useState('');
@@ -57,13 +57,13 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
   };
 
   const generateCurriculum = async () => {
-    if (!topic.trim()) return;
+    if (curriculumMode === 'custom' && !topic.trim()) return;
 
     setIsGenerating(true);
     
     try {
       const preferences = {
-        topic,
+        topic: curriculumMode === 'skill-gap' ? 'Based on your skill gap analysis' : topic,
         duration: duration || 'flexible',
         budget: budget || 'any',
         platforms: platforms.length > 0 ? platforms : 'any',
@@ -71,15 +71,19 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
         additionalRequirements
       };
 
+      const promptText = curriculumMode === 'skill-gap' 
+        ? 'Comprehensive course curriculum based on identified skill gaps and learning path'
+        : `Comprehensive course curriculum for: ${topic}`;
+
       const result = await curateResources(
-        `Comprehensive course curriculum for: ${topic}`,
+        promptText,
         'beginner to intermediate',
         preferences
       );
 
       if (result.resources) {
         const curriculumData = {
-          topic,
+          topic: curriculumMode === 'skill-gap' ? 'Skill Gap Based Learning Path' : topic,
           preferences,
           content: result.resources,
           generatedAt: new Date().toISOString()
@@ -111,18 +115,19 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
     setPlatforms([]);
     setFormats([]);
     setAdditionalRequirements('');
+    setCurriculumMode('skill-gap');
   };
 
   if (step === 'approved') {
     return (
-      <Card className="p-6 bg-green-50 border-green-200">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+      <Card className="p-8 bg-emerald-50 border-emerald-200 shadow-sm">
+        <div className="text-center space-y-6">
+          <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle className="w-8 h-8 text-emerald-600" />
           </div>
-          <h3 className="text-xl font-semibold text-green-900">Curriculum Approved!</h3>
-          <p className="text-green-700">Your personalized course curriculum has been generated and approved.</p>
-          <Button onClick={startOver} variant="outline" className="border-green-300 text-green-700 hover:bg-green-100">
+          <h3 className="text-2xl font-light text-emerald-900">Curriculum Approved!</h3>
+          <p className="text-emerald-700 font-light">Your personalized course curriculum has been generated and approved.</p>
+          <Button onClick={startOver} variant="outline" className="border-emerald-300 text-emerald-700 hover:bg-emerald-100">
             Generate Another Curriculum
           </Button>
         </div>
@@ -132,43 +137,45 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
 
   if (step === 'preview' && generatedCurriculum) {
     return (
-      <Card className="p-6 space-y-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Brain className="w-8 h-8 text-purple-600" />
+      <Card className="p-8 space-y-6 shadow-sm border-slate-200">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-full flex items-center justify-center">
+            <Brain className="w-6 h-6 text-white" />
+          </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Generated Course Curriculum</h3>
-            <p className="text-gray-600">Review and approve your personalized learning plan</p>
+            <h3 className="text-2xl font-light text-slate-900">Generated Course Curriculum</h3>
+            <p className="text-slate-600 font-light">Review and approve your personalized learning plan</p>
           </div>
         </div>
 
-        <div className="bg-gray-50 p-4 rounded-lg">
-          <h4 className="font-medium text-gray-900 mb-2">Course Topic: {generatedCurriculum.topic}</h4>
+        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+          <h4 className="font-medium text-slate-900 mb-3">Course Topic: {generatedCurriculum.topic}</h4>
           <div className="grid md:grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <Clock className="w-4 h-4 text-blue-500" />
-              <span>Duration: {generatedCurriculum.preferences.duration}</span>
+              <span className="text-slate-700">Duration: {generatedCurriculum.preferences.duration}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-green-500" />
-              <span>Budget: {generatedCurriculum.preferences.budget}</span>
+            <div className="flex items-center gap-3">
+              <DollarSign className="w-4 h-4 text-emerald-500" />
+              <span className="text-slate-700">Budget: {generatedCurriculum.preferences.budget}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white border rounded-lg p-4 max-h-96 overflow-y-auto">
-          <div className="prose prose-sm max-w-none">
-            <div className="whitespace-pre-line text-gray-700">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 max-h-96 overflow-y-auto">
+          <div className="prose prose-slate max-w-none">
+            <div className="whitespace-pre-line text-slate-700 leading-relaxed text-sm">
               {generatedCurriculum.content}
             </div>
           </div>
         </div>
 
         <div className="flex gap-4">
-          <Button onClick={approveCurriculum} className="bg-green-600 hover:bg-green-700 flex-1">
+          <Button onClick={approveCurriculum} className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1">
             <CheckCircle className="w-4 h-4 mr-2" />
             Approve Curriculum
           </Button>
-          <Button onClick={startOver} variant="outline" className="flex-1">
+          <Button onClick={startOver} variant="outline" className="flex-1 border-slate-300 text-slate-700 hover:bg-slate-50">
             Start Over
           </Button>
         </div>
@@ -177,32 +184,72 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
   }
 
   return (
-    <Card className="p-6 space-y-6">
-      <div className="flex items-center gap-3 mb-4">
-        <Brain className="w-8 h-8 text-purple-600" />
+    <Card className="p-8 space-y-8 shadow-sm border-slate-200">
+      <div className="flex items-center gap-4 mb-6">
+        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-full flex items-center justify-center">
+          <Brain className="w-6 h-6 text-white" />
+        </div>
         <div>
-          <h3 className="text-xl font-semibold text-gray-900">AI Course Curriculum Generator</h3>
-          <p className="text-gray-600">Generate a personalized learning curriculum with AI</p>
+          <h3 className="text-2xl font-light text-slate-900">AI Course Curriculum Generator</h3>
+          <p className="text-slate-600 font-light">Generate a personalized learning curriculum with AI</p>
         </div>
       </div>
 
+      {/* Curriculum Mode Selection */}
       <div className="space-y-4">
-        <div>
-          <Label htmlFor="topic">What would you like to learn?</Label>
-          <Input
-            id="topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="e.g., Machine Learning, Web Development, Data Science..."
-            className="mt-1"
-          />
-        </div>
-
+        <Label className="text-base font-medium text-slate-900">Choose your curriculum type</Label>
         <div className="grid md:grid-cols-2 gap-4">
+          <Card 
+            className={`p-6 cursor-pointer transition-all border-2 ${
+              curriculumMode === 'skill-gap' 
+                ? 'border-purple-300 bg-purple-50' 
+                : 'border-slate-200 hover:border-slate-300'
+            }`}
+            onClick={() => setCurriculumMode('skill-gap')}
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <Target className="w-6 h-6 text-purple-600" />
+              <h4 className="font-medium text-slate-900">Based on My Skill Gap</h4>
+            </div>
+            <p className="text-sm text-slate-600">Generate curriculum based on your assessment results and identified skill gaps</p>
+          </Card>
+          
+          <Card 
+            className={`p-6 cursor-pointer transition-all border-2 ${
+              curriculumMode === 'custom' 
+                ? 'border-indigo-300 bg-indigo-50' 
+                : 'border-slate-200 hover:border-slate-300'
+            }`}
+            onClick={() => setCurriculumMode('custom')}
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <Sparkles className="w-6 h-6 text-indigo-600" />
+              <h4 className="font-medium text-slate-900">Custom Topic</h4>
+            </div>
+            <p className="text-sm text-slate-600">Choose any topic you want to learn about</p>
+          </Card>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {curriculumMode === 'custom' && (
           <div>
-            <Label htmlFor="duration">Time Duration</Label>
+            <Label htmlFor="topic" className="text-base font-medium text-slate-900">What would you like to learn?</Label>
+            <Input
+              id="topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="e.g., Machine Learning, Web Development, Data Science..."
+              className="mt-2 border-slate-300 focus:border-slate-500"
+            />
+          </div>
+        )}
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <Label htmlFor="duration" className="text-base font-medium text-slate-900">Time Duration</Label>
             <Select value={duration} onValueChange={setDuration}>
-              <SelectTrigger className="mt-1">
+              <SelectTrigger className="mt-2 border-slate-300 focus:border-slate-500">
                 <SelectValue placeholder="Select duration" />
               </SelectTrigger>
               <SelectContent>
@@ -217,9 +264,9 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
           </div>
 
           <div>
-            <Label htmlFor="budget">Budget Constraints</Label>
+            <Label htmlFor="budget" className="text-base font-medium text-slate-900">Budget Constraints</Label>
             <Select value={budget} onValueChange={setBudget}>
-              <SelectTrigger className="mt-1">
+              <SelectTrigger className="mt-2 border-slate-300 focus:border-slate-500">
                 <SelectValue placeholder="Select budget" />
               </SelectTrigger>
               <SelectContent>
@@ -266,21 +313,21 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
         </div>
 
         <div>
-          <Label htmlFor="requirements">Additional Requirements (optional)</Label>
+          <Label htmlFor="requirements" className="text-base font-medium text-slate-900">Additional Requirements (optional)</Label>
           <Textarea
             id="requirements"
             value={additionalRequirements}
             onChange={(e) => setAdditionalRequirements(e.target.value)}
             placeholder="Any specific requirements, learning style preferences, or constraints..."
-            className="mt-1"
+            className="mt-2 border-slate-300 focus:border-slate-500"
           />
         </div>
       </div>
 
       <Button 
         onClick={generateCurriculum}
-        disabled={!topic.trim() || isGenerating || loading}
-        className="w-full bg-purple-600 hover:bg-purple-700"
+        disabled={isGenerating || loading || (curriculumMode === 'custom' && !topic.trim())}
+        className="w-full bg-slate-900 hover:bg-slate-800 text-white py-3"
       >
         {isGenerating || loading ? (
           <>

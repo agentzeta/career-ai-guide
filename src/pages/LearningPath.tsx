@@ -27,8 +27,8 @@ import {
 } from 'lucide-react';
 
 const LearningPath = () => {
-  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(true); // Changed to true to show content
-  const [showModules, setShowModules] = useState(true); // Changed to true to show modules
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(true);
+  const [showModules, setShowModules] = useState(true);
 
   const handleTakeAssessment = () => {
     console.log('Taking assessment...');
@@ -98,7 +98,7 @@ const LearningPath = () => {
       icon: Clock,
       label: 'Study Time',
       value: '42 hrs',
-      color: 'text-green-600'
+      color: 'text-emerald-600'
     },
     {
       icon: Trophy,
@@ -152,17 +152,17 @@ const LearningPath = () => {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       <PageTagline />
       
       {!hasCompletedAssessment ? (
         <LearningPathEmptyState onTakeAssessment={handleTakeAssessment} />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-12">
           {/* Header */}
-          <div className="text-center space-y-4">
-            <h1 className="text-4xl font-light text-gray-900">Your Learning Journey</h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <div className="text-center space-y-6">
+            <h1 className="text-5xl font-light text-slate-900">Your Learning Journey</h1>
+            <p className="text-xl text-slate-600 font-light max-w-3xl mx-auto leading-relaxed">
               Personalized learning path based on your assessment results and career goals
             </p>
           </div>
@@ -178,12 +178,12 @@ const LearningPath = () => {
             {learningStats.map((stat, index) => {
               const Icon = stat.icon;
               return (
-                <Card key={index} className="p-6 text-center border border-gray-200 hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Card key={index} className="p-6 text-center border border-slate-200 hover:shadow-md transition-all shadow-sm">
+                  <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Icon className={`w-6 h-6 ${stat.color}`} />
                   </div>
-                  <div className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</div>
-                  <div className="text-sm text-gray-600">{stat.label}</div>
+                  <div className="text-2xl font-light text-slate-900 mb-2">{stat.value}</div>
+                  <div className="text-sm text-slate-600 font-light">{stat.label}</div>
                 </Card>
               );
             })}
@@ -198,28 +198,28 @@ const LearningPath = () => {
           />
 
           {/* Weekly Progress Chart */}
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
+          <Card className="p-8 shadow-sm border-slate-200">
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-4">
                 <BarChart3 className="w-6 h-6 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">This Week's Progress</h2>
+                <h2 className="text-2xl font-light text-slate-900">This Week's Progress</h2>
               </div>
-              <Badge variant="secondary" className="bg-blue-50 text-blue-800">
+              <Badge variant="secondary" className="bg-blue-50 text-blue-800 font-light px-4 py-2">
                 3/10 lessons completed
               </Badge>
             </div>
             
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-3">
               {weeklyGoals.map((day, index) => (
                 <div key={index} className="text-center">
-                  <div className={`w-full h-16 mb-2 rounded-lg border-2 flex items-center justify-center font-bold ${
+                  <div className={`w-full h-16 mb-3 rounded-xl border-2 flex items-center justify-center font-light text-lg ${
                     day.completed 
-                      ? 'bg-green-100 border-green-300 text-green-800' 
-                      : 'bg-gray-50 border-gray-200 text-gray-400'
+                      ? 'bg-emerald-100 border-emerald-300 text-emerald-800' 
+                      : 'bg-slate-50 border-slate-200 text-slate-400'
                   }`}>
                     {day.lessons > 0 ? day.lessons : '-'}
                   </div>
-                  <div className="text-sm text-gray-600">{day.day}</div>
+                  <div className="text-sm text-slate-600 font-light">{day.day}</div>
                 </div>
               ))}
             </div>
@@ -227,10 +227,10 @@ const LearningPath = () => {
 
           {/* Learning Modules */}
           {showModules && (
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-light text-gray-900">Your Learning Modules</h2>
-                <Badge variant="secondary" className="bg-blue-50 text-blue-800">
+                <h2 className="text-3xl font-light text-slate-900">Your Learning Modules</h2>
+                <Badge variant="secondary" className="bg-blue-50 text-blue-800 font-light px-4 py-2">
                   {mockAssessmentResults.recommendedPath}
                 </Badge>
               </div>
@@ -242,32 +242,32 @@ const LearningPath = () => {
           )}
 
           {/* AI Recommendations */}
-          <Card className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
-            <div className="flex items-center gap-3 mb-4">
+          <Card className="p-8 bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200 shadow-sm">
+            <div className="flex items-center gap-4 mb-6">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
                 <Brain className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">AI Learning Recommendations</h3>
-                <p className="text-gray-600">Personalized suggestions based on your progress</p>
+                <h3 className="text-2xl font-light text-slate-900">AI Learning Recommendations</h3>
+                <p className="text-slate-600 font-light">Personalized suggestions based on your progress</p>
               </div>
             </div>
             
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-white/70 p-4 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="w-4 h-4 text-orange-500" />
-                  <span className="font-medium text-gray-900">Focus Area</span>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white/70 p-6 rounded-xl border border-white/20">
+                <div className="flex items-center gap-3 mb-3">
+                  <Zap className="w-5 h-5 text-orange-500" />
+                  <span className="font-medium text-slate-900">Focus Area</span>
                 </div>
-                <p className="text-sm text-gray-700">Spend more time on JavaScript array methods and async programming concepts.</p>
+                <p className="text-sm text-slate-700 font-light leading-relaxed">Spend more time on JavaScript array methods and async programming concepts.</p>
               </div>
               
-              <div className="bg-white/70 p-4 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="w-4 h-4 text-green-500" />
-                  <span className="font-medium text-gray-900">Next Steps</span>
+              <div className="bg-white/70 p-6 rounded-xl border border-white/20">
+                <div className="flex items-center gap-3 mb-3">
+                  <TrendingUp className="w-5 h-5 text-emerald-500" />
+                  <span className="font-medium text-slate-900">Next Steps</span>
                 </div>
-                <p className="text-sm text-gray-700">Consider exploring React Hooks in depth after completing the current module.</p>
+                <p className="text-sm text-slate-700 font-light leading-relaxed">Consider exploring React Hooks in depth after completing the current module.</p>
               </div>
             </div>
           </Card>
@@ -276,44 +276,44 @@ const LearningPath = () => {
           <ExploreNewSection />
 
           {/* Achievement Gallery */}
-          <Card className="p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-            <div className="space-y-6">
-              <div className="text-center space-y-2">
+          <Card className="p-10 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 shadow-sm">
+            <div className="space-y-8">
+              <div className="text-center space-y-4">
                 <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
                   <Award className="w-8 h-8 text-purple-600" />
                 </div>
-                <h3 className="text-2xl font-semibold text-gray-900">Achievement Gallery</h3>
-                <p className="text-gray-600 max-w-2xl mx-auto">
+                <h3 className="text-3xl font-light text-slate-900">Achievement Gallery</h3>
+                <p className="text-slate-600 font-light max-w-2xl mx-auto leading-relaxed">
                   Complete modules and challenges to unlock achievements and showcase your progress
                 </p>
               </div>
               
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-3 gap-6">
                 {achievements.map((achievement) => {
                   const Icon = achievement.icon;
                   return (
-                    <div key={achievement.id} className={`p-4 rounded-lg border-2 ${
+                    <div key={achievement.id} className={`p-6 rounded-xl border-2 transition-all ${
                       achievement.earned 
                         ? 'bg-white border-purple-200 shadow-sm' 
-                        : 'bg-gray-50 border-gray-200 opacity-60'
+                        : 'bg-slate-50 border-slate-200 opacity-60'
                     }`}>
-                      <div className="text-center space-y-3">
+                      <div className="text-center space-y-4">
                         <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto ${
-                          achievement.earned ? 'bg-purple-100' : 'bg-gray-200'
+                          achievement.earned ? 'bg-purple-100' : 'bg-slate-200'
                         }`}>
                           <Icon className={`w-6 h-6 ${
-                            achievement.earned ? 'text-purple-600' : 'text-gray-400'
+                            achievement.earned ? 'text-purple-600' : 'text-slate-400'
                           }`} />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{achievement.title}</h4>
-                          <p className="text-sm text-gray-600">{achievement.description}</p>
+                          <h4 className="font-medium text-slate-900 mb-2">{achievement.title}</h4>
+                          <p className="text-sm text-slate-600 font-light leading-relaxed">{achievement.description}</p>
                           {achievement.earned && achievement.date && (
-                            <p className="text-xs text-purple-600 mt-2">Earned {achievement.date}</p>
+                            <p className="text-xs text-purple-600 mt-3 font-light">Earned {achievement.date}</p>
                           )}
                         </div>
                         {achievement.earned && (
-                          <CheckCircle className="w-5 h-5 text-green-500 mx-auto" />
+                          <CheckCircle className="w-5 h-5 text-emerald-500 mx-auto" />
                         )}
                       </div>
                     </div>
