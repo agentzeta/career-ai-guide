@@ -25,11 +25,13 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useNotifications } from '@/components/common/NotificationService';
 
 type Step = 'welcome' | 'templates' | 'editor' | 'tools';
 
 const ResumeBuilder = () => {
   const navigate = useNavigate();
+  const { notifyResumeSaved } = useNotifications();
   const [currentStep, setCurrentStep] = useState<Step>('welcome');
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
@@ -64,11 +66,13 @@ const ResumeBuilder = () => {
   const handleSave = (data: any) => {
     console.log('Saving resume data:', data);
     // Save to career notebook
+    notifyResumeSaved();
   };
 
   const handleSaveToNotebook = (type: 'resume' | 'cover-letter' | 'portfolio') => {
     console.log(`Saving ${type} to career notebook`);
     // Implementation to save to career notebook
+    notifyResumeSaved();
   };
 
   const handleExport = (format: string) => {
