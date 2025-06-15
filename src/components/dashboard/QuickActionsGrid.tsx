@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -22,9 +21,9 @@ export function QuickActionsGrid() {
       buttonText: "Get Started",
       icon: Award,
       href: "/skills",
-      gradient: "bg-rose-50",
-      iconColor: "text-rose-500",
-      buttonColor: "bg-rose-500 hover:bg-rose-600"
+      gradient: "bg-purple-50",
+      iconColor: "text-purple-400",
+      buttonColor: "bg-purple-200 hover:bg-purple-300 text-purple-700"
     },
     {
       title: "Create Learning Path", 
@@ -32,9 +31,9 @@ export function QuickActionsGrid() {
       buttonText: "Start Learning",
       icon: Target,
       href: "/learning-path",
-      gradient: "bg-emerald-50",
-      iconColor: "text-emerald-500",
-      buttonColor: "bg-emerald-500 hover:bg-emerald-600"
+      gradient: "bg-pink-50",
+      iconColor: "text-pink-400",
+      buttonColor: "bg-pink-200 hover:bg-pink-300 text-pink-700"
     },
     {
       title: "Interview Practice",
@@ -42,9 +41,9 @@ export function QuickActionsGrid() {
       buttonText: "Practice Now",
       icon: Video,
       href: "/interview-practice",
-      gradient: "bg-purple-50",
-      iconColor: "text-purple-500",
-      buttonColor: "bg-purple-500 hover:bg-purple-600"
+      gradient: "bg-yellow-50",
+      iconColor: "text-yellow-500",
+      buttonColor: "bg-yellow-200 hover:bg-yellow-300 text-yellow-700"
     },
     {
       title: "Build Resume",
@@ -52,9 +51,9 @@ export function QuickActionsGrid() {
       buttonText: "Build Resume",
       icon: FileText,
       href: "/resume",
-      gradient: "bg-amber-50",
-      iconColor: "text-amber-500",
-      buttonColor: "bg-amber-500 hover:bg-amber-600"
+      gradient: "bg-cyan-50",
+      iconColor: "text-cyan-400",
+      buttonColor: "bg-cyan-200 hover:bg-cyan-300 text-cyan-700"
     },
     {
       title: "Browse Jobs & Apply",
@@ -62,9 +61,9 @@ export function QuickActionsGrid() {
       buttonText: "Browse Jobs",
       icon: Briefcase,
       href: "/jobs",
-      gradient: "bg-sky-50",
-      iconColor: "text-sky-500",
-      buttonColor: "bg-sky-500 hover:bg-sky-600"
+      gradient: "bg-teal-50",
+      iconColor: "text-teal-400",
+      buttonColor: "bg-teal-200 hover:bg-teal-300 text-teal-700"
     }
   ];
 
@@ -87,7 +86,7 @@ export function QuickActionsGrid() {
                 <div className="mt-6 pt-4 border-t border-gray-100">
                   <Button 
                     onClick={() => navigate(action.href)}
-                    className={`w-full ${action.buttonColor} text-white transition-colors text-sm h-10`}
+                    className={`w-full ${action.buttonColor} transition-colors text-sm h-10`}
                   >
                     {action.buttonText}
                     <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
