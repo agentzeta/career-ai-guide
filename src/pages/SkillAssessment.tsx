@@ -89,67 +89,75 @@ const SkillAssessment = () => {
 
   if (!hasCompletedSetup) {
     return (
-      <>
-        <BlankSlateSection 
-          onSetupComplete={(criteria) => {
-            setAssessmentCriteria(criteria);
-            setHasCompletedSetup(true);
-          }} 
-        />
-        <div className="max-w-4xl mx-auto px-4 py-8">
-          <CertificationsSection
-            certifications={certifications}
-            onCertificationsChange={setCertifications}
+      <AppLayout>
+        <div className="min-h-screen">
+          <BlankSlateSection 
+            onSetupComplete={(criteria) => {
+              setAssessmentCriteria(criteria);
+              setHasCompletedSetup(true);
+            }} 
           />
+          <div className="max-w-4xl mx-auto px-4 py-8">
+            <CertificationsSection
+              certifications={certifications}
+              onCertificationsChange={setCertifications}
+            />
+          </div>
         </div>
         <PreviewButton />
-      </>
+      </AppLayout>
     );
   }
 
   if (!hasAssessmentData) {
     return (
-      <>
-        <AssessmentModeSelection
-          assessmentCriteria={assessmentCriteria}
-          mode={mode}
-          setMode={setMode}
-          onBack={() => setHasCompletedSetup(false)}
-          onStartAssessment={() => setHasAssessmentData(true)}
-        />
+      <AppLayout>
+        <div className="min-h-screen">
+          <AssessmentModeSelection
+            assessmentCriteria={assessmentCriteria}
+            mode={mode}
+            setMode={setMode}
+            onBack={() => setHasCompletedSetup(false)}
+            onStartAssessment={() => setHasAssessmentData(true)}
+          />
+        </div>
         <PreviewButton />
-      </>
+      </AppLayout>
     );
   }
 
   if (showResults) {
     return (
       <AppLayout>
-        <AssessmentResults
-          overallScore={mockResults.overallScore}
-          industryPercentile={mockResults.industryPercentile}
-          skillResults={mockResults.skillResults}
-          assessmentType={assessmentCriteria.join(', ')}
-          onRetakeAssessment={() => {
-            setShowResults(false);
-            setHasAssessmentData(false);
-            setHasCompletedSetup(false);
-          }}
-        />
+        <div className="min-h-screen">
+          <AssessmentResults
+            overallScore={mockResults.overallScore}
+            industryPercentile={mockResults.industryPercentile}
+            skillResults={mockResults.skillResults}
+            assessmentType={assessmentCriteria.join(', ')}
+            onRetakeAssessment={() => {
+              setShowResults(false);
+              setHasAssessmentData(false);
+              setHasCompletedSetup(false);
+            }}
+          />
+        </div>
         <PreviewButton />
       </AppLayout>
     );
   }
 
   return (
-    <>
-      <AssessmentInterface
-        mode={mode}
-        assessmentCriteria={assessmentCriteria}
-        onComplete={handleAssessmentComplete}
-      />
+    <AppLayout>
+      <div className="min-h-screen">
+        <AssessmentInterface
+          mode={mode}
+          assessmentCriteria={assessmentCriteria}
+          onComplete={handleAssessmentComplete}
+        />
+      </div>
       <PreviewButton />
-    </>
+    </AppLayout>
   );
 };
 

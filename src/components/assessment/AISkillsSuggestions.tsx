@@ -23,6 +23,14 @@ export default function AISkillsSuggestions({
   onSkillToggle,
   onRefreshSuggestions
 }: AISkillsSuggestionsProps) {
+  console.log('AISkillsSuggestions render:', {
+    selectedGoals,
+    selectedSkills,
+    suggestedSkills,
+    isGeneratingSkills,
+    showAISkills
+  });
+
   if (selectedGoals.length === 0) return null;
 
   return (
@@ -34,7 +42,7 @@ export default function AISkillsSuggestions({
             AI-Suggested Skills for Your Goals
           </h3>
         </div>
-        {!isGeneratingSkills && showAISkills && (
+        {!isGeneratingSkills && showAISkills && suggestedSkills.length > 0 && (
           <Button
             variant="outline"
             size="sm"
@@ -73,6 +81,19 @@ export default function AISkillsSuggestions({
               </Badge>
             ))}
           </div>
+        </div>
+      ) : selectedGoals.length > 0 && !isGeneratingSkills ? (
+        <div className="text-center py-8">
+          <p className="text-purple-700 mb-4">
+            Click the button below to generate AI-powered skill suggestions based on your selected goals.
+          </p>
+          <Button
+            onClick={onRefreshSuggestions}
+            className="bg-purple-600 hover:bg-purple-700 text-white"
+          >
+            <Sparkles className="w-4 h-4 mr-2" />
+            Generate Skill Suggestions
+          </Button>
         </div>
       ) : null}
     </div>

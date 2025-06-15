@@ -49,11 +49,11 @@ const ResumeBuilder = () => {
   const renderCurrentStep = () => {
     switch (currentStep) {
       case 'welcome':
-        return <ResumeBuilderWelcome />;
+        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
       case 'template':
         return <ResumeTemplateSelector onTemplateSelect={handleTemplateSelect} />;
       case 'questionnaire':
-        return <ResumeQuestionnaire />;
+        return <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />;
       case 'certifications':
         return (
           <div className="max-w-4xl mx-auto px-4 py-8">
@@ -94,7 +94,7 @@ const ResumeBuilder = () => {
           />
         );
       default:
-        return <ResumeBuilderWelcome />;
+        return <ResumeBuilderWelcome onNext={handleWelcomeNext} />;
     }
   };
 

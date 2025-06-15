@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,7 +11,7 @@ import BackgroundPattern from "@/components/landing/BackgroundPattern";
 import PreviewButton from "@/components/ui/preview-button";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Award, Target, Video, TrendingUp } from "lucide-react";
+import { ArrowRight, Award, Target, Video, TrendingUp, Users, Briefcase, Trophy } from "lucide-react";
 
 const Index = () => {
   const { user } = useAuth();
@@ -40,7 +41,9 @@ const Index = () => {
     }
     
     // Fall back to email username (part before @)
-    return user.email?.split('@')[0] || 'User';
+    const emailUsername = user.email?.split('@')[0] || 'User';
+    // Capitalize first letter and format nicely
+    return emailUsername.charAt(0).toUpperCase() + emailUsername.slice(1);
   };
 
   // If user is logged in, show a dashboard-style home page
@@ -53,6 +56,27 @@ const Index = () => {
             <p className="text-lg text-gray-600">
               Continue your career development journey
             </p>
+          </div>
+
+          {/* Marketing Stats Section */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <Card className="p-6 text-center bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+              <Users className="w-8 h-8 text-blue-600 mx-auto mb-3" />
+              <h3 className="text-2xl font-bold text-blue-800 mb-1">50,000+</h3>
+              <p className="text-blue-600 font-medium">Resumes Created</p>
+            </Card>
+            
+            <Card className="p-6 text-center bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+              <Briefcase className="w-8 h-8 text-green-600 mx-auto mb-3" />
+              <h3 className="text-2xl font-bold text-green-800 mb-1">85%</h3>
+              <p className="text-green-600 font-medium">Interview Rate</p>
+            </Card>
+            
+            <Card className="p-6 text-center bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+              <Trophy className="w-8 h-8 text-purple-600 mx-auto mb-3" />
+              <h3 className="text-2xl font-bold text-purple-800 mb-1">95%</h3>
+              <p className="text-purple-600 font-medium">ATS Pass Rate</p>
+            </Card>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
