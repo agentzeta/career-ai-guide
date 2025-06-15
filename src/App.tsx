@@ -1,108 +1,151 @@
-import { Toaster } from '@/components/ui/toaster';
-import { Toaster as Sonner } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from '@/contexts/AuthContext';
-import { SecurityProvider } from '@/components/security/SecurityProvider';
-import ProtectedRoute from '@/components/ProtectedRoute';
-import AppLayout from '@/components/AppLayout';
-import Index from './pages/Index';
-import Auth from './pages/Auth';
-import Dashboard from './pages/Dashboard';
-import SkillAssessment from './pages/SkillAssessment';
-import LearningPath from './pages/LearningPath';
-import InterviewPractice from './pages/InterviewPractice';
-import ResumeBuilder from './pages/ResumeBuilder';
-import JobsBrowser from './pages/JobsBrowser';
-import LearningResources from './pages/LearningResources';
-import CareerNotebook from './pages/CareerNotebook';
-import Community from './pages/Community';
-import NotFound from './pages/NotFound';
 
-const queryClient = new QueryClient();
+import { Suspense, lazy } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import AppLayout from "./components/AppLayout";
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import SecurityWrapper from "./components/SecurityWrapper";
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <SecurityProvider>
+// Lazy load components for better performance
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const SkillAssessment = lazy(() => import("./pages/SkillAssessment"));
+const GoalSelection = lazy(() => import("./pages/GoalSelection"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const ResumeBuilder = lazy(() => import("./pages/ResumeBuilder"));
+const LearningPath = lazy(() => import("./pages/LearningPath"));
+const LearningResources = lazy(() => import("./pages/LearningResources"));
+const InterviewPractice = lazy(() => import("./pages/InterviewPractice"));
+const JobsBrowser = lazy(() => import("./pages/JobsBrowser"));
+const CareerNotebook = lazy(() => import("./pages/CareerNotebook"));
+const Community = lazy(() => import("./pages/Community"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: (failureCount, error) => {
+        // Don't retry on 4xx errors
+        if (error && typeof error === 'object' && 'status' in error) {
+          const status = (error as any).status;
+          if (status >= 400 && status < 500) {
+            return false;
+          }
+        }
+        return failureCount < 3;
+      },
+    },
+  },
+});
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SecurityWrapper>
         <AuthProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/dashboard" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <Dashboard />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/skills" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <SkillAssessment />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/learning-path" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <LearningPath />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/interview" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <InterviewPractice />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/resume-builder" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <ResumeBuilder />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/jobs" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <JobsBrowser />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/learning-resources" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <LearningResources />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/career-notebook" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <CareerNotebook />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/community" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <Community />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
+          <TooltipProvider>
+            <Toaster />
+            <BrowserRouter>
+              <Suspense fallback={
+                <div className="min-h-screen bg-white flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-8 h-8 border-2 border-gray-300 border-t-black rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-gray-600">Loading...</p>
+                  </div>
+                </div>
+              }>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/dashboard" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Dashboard />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/skills" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <SkillAssessment />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/goal-selection" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <GoalSelection />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/onboarding" element={
+                    <ProtectedRoute>
+                      <Onboarding />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/resume" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <ResumeBuilder />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/learning-path" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <LearningPath />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/learning-resources" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <LearningResources />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/interview-practice" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <InterviewPractice />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/jobs" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <JobsBrowser />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/notebook" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <CareerNotebook />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/community" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Community />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </TooltipProvider>
         </AuthProvider>
-      </SecurityProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+      </SecurityWrapper>
+    </QueryClientProvider>
+  );
+}
 
 export default App;
