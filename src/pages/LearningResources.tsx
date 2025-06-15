@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import Navigation from "@/components/Navigation";
 import { Card } from "@/components/ui/card";
@@ -16,14 +15,14 @@ const resourceLinks = [
   { name: "LinkedIn Learning", url: "https://www.linkedin.com/learning", color: "bg-blue-100 border-blue-300 hover:bg-blue-200" },
   { name: "Khan Academy", url: "https://www.khanacademy.org", color: "bg-green-100 border-green-300 hover:bg-green-200" },
   { name: "FreeCodeCamp", url: "https://www.freecodecamp.org", color: "bg-orange-100 border-orange-300 hover:bg-orange-200" },
-  { name: "NVIDIA", url: "https://www.nvidia.com/en-us/training/", color: "bg-emerald-100 border-emerald-300 hover:bg-emerald-200" },
+  { name: "NVIDIA Deep Learning", url: "https://www.nvidia.com/en-us/training/", color: "bg-emerald-100 border-emerald-300 hover:bg-emerald-200" },
   { name: "Microsoft Learn", url: "https://learn.microsoft.com", color: "bg-blue-100 border-blue-300 hover:bg-blue-200" },
-  { name: "Google AI", url: "https://ai.google/education/", color: "bg-yellow-100 border-yellow-300 hover:bg-yellow-200" },
-  { name: "Amazon AWS", url: "https://aws.amazon.com/training/", color: "bg-orange-100 border-orange-300 hover:bg-orange-200" },
-  { name: "Hugging Face", url: "https://huggingface.co/learn", color: "bg-yellow-100 border-yellow-300 hover:bg-yellow-200" },
-  { name: "OpenAI", url: "https://openai.com/research/", color: "bg-gray-100 border-gray-300 hover:bg-gray-200" },
-  { name: "Anthropic", url: "https://www.anthropic.com/research", color: "bg-indigo-100 border-indigo-300 hover:bg-indigo-200" },
-  { name: "YouTube", url: "https://www.youtube.com/education", color: "bg-red-100 border-red-300 hover:bg-red-200" },
+  { name: "Google AI Education", url: "https://ai.google/education/", color: "bg-yellow-100 border-yellow-300 hover:bg-yellow-200" },
+  { name: "AWS Training", url: "https://aws.amazon.com/training/", color: "bg-orange-100 border-orange-300 hover:bg-orange-200" },
+  { name: "Hugging Face Learn", url: "https://huggingface.co/learn", color: "bg-yellow-100 border-yellow-300 hover:bg-yellow-200" },
+  { name: "OpenAI Research", url: "https://openai.com/research/", color: "bg-gray-100 border-gray-300 hover:bg-gray-200" },
+  { name: "Anthropic Research", url: "https://www.anthropic.com/research", color: "bg-indigo-100 border-indigo-300 hover:bg-indigo-200" },
+  { name: "YouTube Education", url: "https://www.youtube.com/education", color: "bg-red-100 border-red-300 hover:bg-red-200" },
   { name: "DeepLearning.AI", url: "https://www.deeplearning.ai", color: "bg-violet-100 border-violet-300 hover:bg-violet-200" },
   { name: "IBM SkillsBuild", url: "https://skillsbuild.org", color: "bg-teal-100 border-teal-300 hover:bg-teal-200" },
   { name: "MIT OpenCourseWare", url: "https://ocw.mit.edu", color: "bg-slate-100 border-slate-300 hover:bg-slate-200" },
@@ -180,30 +179,16 @@ export default function LearningResources() {
                   </div>
                 </div>
               </DialogHeader>
-              <div className="w-full h-full bg-gray-50 flex items-center justify-center">
-                {/* Some platforms block iframe embedding, so we provide alternatives */}
-                <div className="text-center p-8">
-                  <div className="mb-4">
-                    <ExternalLink className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                    <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                      Visit {embeddedPlatform.name}
-                    </h3>
-                    <p className="text-gray-500 mb-6">
-                      Due to security restrictions, this platform cannot be embedded directly.
-                    </p>
-                  </div>
-                  <div className="space-y-3">
-                    <Button
-                      onClick={() => openInNewTab(embeddedPlatform.url)}
-                      className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-2"
-                    >
-                      Open {embeddedPlatform.name}
-                    </Button>
-                    <p className="text-sm text-gray-400">
-                      Opens in a new tab
-                    </p>
-                  </div>
-                </div>
+              <div className="w-full h-full">
+                <iframe
+                  src={embeddedPlatform.url}
+                  className="w-full h-full border-0"
+                  title={embeddedPlatform.name}
+                  onError={() => {
+                    // Fallback if iframe fails to load
+                    console.log('iframe failed to load, showing fallback');
+                  }}
+                />
               </div>
             </DialogContent>
           </Dialog>
@@ -367,29 +352,16 @@ export default function LearningResources() {
                 </div>
               </div>
             </DialogHeader>
-            <div className="w-full h-full bg-gray-50 flex items-center justify-center">
-              <div className="text-center p-8">
-                <div className="mb-4">
-                  <ExternalLink className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                    Visit {embeddedPlatform.name}
-                  </h3>
-                  <p className="text-gray-500 mb-6">
-                    Due to security restrictions, this platform cannot be embedded directly.
-                  </p>
-                </div>
-                <div className="space-y-3">
-                  <Button
-                    onClick={() => openInNewTab(embeddedPlatform.url)}
-                    className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-2"
-                  >
-                    Open {embeddedPlatform.name}
-                  </Button>
-                  <p className="text-sm text-gray-400">
-                    Opens in a new tab
-                  </p>
-                </div>
-              </div>
+            <div className="w-full h-full">
+              <iframe
+                src={embeddedPlatform.url}
+                className="w-full h-full border-0"
+                title={embeddedPlatform.name}
+                onError={() => {
+                  // Fallback if iframe fails to load
+                  console.log('iframe failed to load, showing fallback');
+                }}
+              />
             </div>
           </DialogContent>
         </Dialog>

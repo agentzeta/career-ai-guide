@@ -52,11 +52,17 @@ const Index = () => {
 
     return (
       <AppLayout>
-        <div className="text-center mb-8">
+        {/* Welcome Message */}
+        <div className="text-center mb-8 bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg">
           <h1 className="text-3xl font-light text-gray-900 mb-2">
             Welcome back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
           </h1>
-          <p className="text-lg text-gray-600">Here's your career development overview</p>
+          <p className="text-lg text-gray-600">Ready to advance your career? Let's continue your journey.</p>
+        </div>
+
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-light text-gray-900 mb-2">Your Career Development Overview</h2>
+          <p className="text-gray-600">Track your progress and explore new opportunities</p>
         </div>
 
         {/* Marketing Stats */}

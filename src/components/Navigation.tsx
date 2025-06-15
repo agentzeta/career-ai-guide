@@ -107,7 +107,7 @@ const Navigation = () => {
               <div className="flex items-center space-x-2">
                 <User size={16} className="text-gray-600" />
                 <span className="text-sm text-gray-600">
-                  {user.email}
+                  {user.user_metadata?.username || user.user_metadata?.full_name || user.email}
                 </span>
               </div>
             )}
@@ -173,7 +173,7 @@ const Navigation = () => {
               <div className="border-t border-gray-200 pt-2 mt-2">
                 {user && (
                   <div className="px-3 py-2 text-sm text-gray-600">
-                    {user.email}
+                    {user.user_metadata?.username || user.user_metadata?.full_name || user.email}
                   </div>
                 )}
                 <Button
