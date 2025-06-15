@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
@@ -92,7 +91,9 @@ const ResumeBuilder = () => {
       description: 'Create professional resumes with AI-powered templates and content suggestions',
       icon: FileText,
       features: ['ATS-Optimized Templates', 'AI Content Suggestions', 'Real-time Preview', 'Multiple Formats'],
-      color: 'from-cyan-300 to-teal-300',
+      color: 'from-cyan-300 to-cyan-400',
+      bgColor: 'from-cyan-50 to-cyan-100',
+      borderColor: 'border-cyan-200',
       badge: 'Most Popular',
       badgeColor: 'bg-cyan-200 text-cyan-700'
     },
@@ -102,9 +103,11 @@ const ResumeBuilder = () => {
       description: 'Generate compelling cover letters tailored to specific job applications',
       icon: Mail,
       features: ['Job-Specific Content', 'AI Writing Assistant', 'Professional Templates', 'Quick Generation'],
-      color: 'from-teal-300 to-cyan-300',
+      color: 'from-purple-300 to-purple-400',
+      bgColor: 'from-purple-50 to-purple-100',
+      borderColor: 'border-purple-200',
       badge: 'AI-Powered',
-      badgeColor: 'bg-teal-200 text-teal-700'
+      badgeColor: 'bg-purple-200 text-purple-700'
     },
     {
       id: 'resume-analyzer',
@@ -112,9 +115,11 @@ const ResumeBuilder = () => {
       description: 'Get detailed feedback and optimization suggestions for your existing resume',
       icon: Scan,
       features: ['ATS Compatibility Check', 'Content Analysis', 'Improvement Suggestions', 'Score Rating'],
-      color: 'from-cyan-200 to-teal-200',
+      color: 'from-yellow-300 to-yellow-400',
+      bgColor: 'from-yellow-50 to-yellow-100',
+      borderColor: 'border-yellow-200',
       badge: 'Free Analysis',
-      badgeColor: 'bg-cyan-100 text-cyan-700'
+      badgeColor: 'bg-yellow-200 text-yellow-700'
     },
     {
       id: 'portfolio',
@@ -122,9 +127,11 @@ const ResumeBuilder = () => {
       description: 'Create a digital portfolio to complement your resume with project highlights',
       icon: Briefcase,
       features: ['Project Gallery', 'Skills Showcase', 'Achievement Timeline', 'Social Integration'],
-      color: 'from-teal-200 to-cyan-200',
+      color: 'from-rose-300 to-rose-400',
+      bgColor: 'from-rose-50 to-rose-100',
+      borderColor: 'border-rose-200',
       badge: 'Coming Soon',
-      badgeColor: 'bg-teal-100 text-teal-700'
+      badgeColor: 'bg-rose-200 text-rose-700'
     }
   ];
 
@@ -201,7 +208,7 @@ const ResumeBuilder = () => {
         {resumeTools.map((tool) => {
           const Icon = tool.icon;
           return (
-            <Card key={tool.id} className="p-8 border-2 border-gray-200 hover:border-cyan-300 transition-all cursor-pointer group relative overflow-hidden">
+            <Card key={tool.id} className={`p-8 border-2 ${tool.borderColor} bg-gradient-to-br ${tool.bgColor} hover:shadow-xl transition-all cursor-pointer group relative overflow-hidden backdrop-blur-sm`}>
               {tool.badge && (
                 <div className="absolute top-4 right-4">
                   <Badge className={tool.badgeColor}>
@@ -215,7 +222,7 @@ const ResumeBuilder = () => {
               
               <div className="space-y-6">
                 <div className="flex items-center space-x-4">
-                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${tool.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${tool.color} flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg`}>
                     <Icon className="w-8 h-8 text-white" />
                   </div>
                   <div className="flex-1">
@@ -227,7 +234,7 @@ const ResumeBuilder = () => {
                 <div className="grid grid-cols-2 gap-3">
                   {tool.features.map((feature, index) => (
                     <div key={index} className="flex items-center space-x-2">
-                      <div className="w-2 h-2 bg-cyan-500 rounded-full"></div>
+                      <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
                       <span className="text-sm text-gray-600">{feature}</span>
                     </div>
                   ))}
@@ -242,7 +249,7 @@ const ResumeBuilder = () => {
                     }
                   }}
                   disabled={tool.badge === 'Coming Soon'}
-                  className="w-full bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white py-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white py-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
                 >
                   {tool.badge === 'Coming Soon' ? (
                     'Coming Soon'
@@ -263,7 +270,7 @@ const ResumeBuilder = () => {
       </div>
 
       {/* Miscellaneous Section */}
-      <Card className="p-8 border border-gray-200 shadow-sm">
+      <Card className="p-8 border border-gray-200 shadow-sm bg-gradient-to-br from-blue-50 to-sky-100">
         <div className="space-y-6">
           <div className="text-center">
             <h2 className="text-2xl font-semibold text-gray-900 mb-2">Miscellaneous Information</h2>

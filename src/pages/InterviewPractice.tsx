@@ -54,7 +54,7 @@ const InterviewPractice = () => {
               <Button 
                 variant="outline" 
                 onClick={() => setShowDemo(true)}
-                className="mt-4 border-cyan-300 text-cyan-600 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:text-teal-700"
+                className="mt-4 border-2 border-purple-300 text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:text-purple-700 shadow-md transition-all"
               >
                 View Demo
               </Button>
