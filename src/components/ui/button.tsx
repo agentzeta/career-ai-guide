@@ -10,11 +10,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-blue-25 text-blue-700 hover:bg-blue-50 border border-blue-50",
+        default: "bg-blue-600 text-white hover:bg-blue-700",
         destructive:
           "bg-red-25 text-red-700 hover:bg-red-50 border border-red-50",
         outline:
-          "border border-blue-50 bg-background hover:bg-blue-25 hover:text-blue-700",
+          "border border-blue-200 bg-background hover:bg-blue-50 hover:text-blue-700",
         secondary:
           "bg-purple-25 text-purple-700 hover:bg-purple-50 border border-purple-50",
         ghost: "hover:bg-blue-25 hover:text-blue-700",

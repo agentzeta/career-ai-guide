@@ -36,8 +36,11 @@ const getRandomAPIKey = () => {
     { key: Deno.env.get('OPENROUTER_API_KEY'), provider: 'openrouter' },
     { key: Deno.env.get('OPENROUTER_API_KEY_2'), provider: 'openrouter' },
     { key: Deno.env.get('OPENROUTER_API_KEY_3'), provider: 'openrouter' },
-    { key: Deno.env.get('OPENROUTER_API_KEY_4'), provider: 'openrouter' }
+    { key: Deno.env.get('OPENROUTER_API_KEY_4'), provider: 'openrouter' },
+    { key: Deno.env.get('OPENAI_API_KEY'), provider: 'openai' }
   ].filter(item => item.key);
+  
+  console.log('Available keys:', keys.length);
   
   if (keys.length === 0) {
     throw new Error('No API keys available');
@@ -98,6 +101,34 @@ const callOpenRouterAPI = async (messages: Message[], apiKey: string) => {
   return data.choices[0].message.content;
 };
 
+const callOpenAIAPI = async (messages: Message[], apiKey: string) => {
+  const formattedMessages = [
+    { role: 'system', content: INTERVIEW_SYSTEM_PROMPT },
+    ...messages
+  ];
+
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      messages: formattedMessages,
+      temperature: 0.7,
+      max_tokens: 1000
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`OpenAI API error: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0].message.content;
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -105,9 +136,11 @@ serve(async (req) => {
 
   try {
     const { messages, action } = await req.json();
+    console.log('Action received:', action);
 
     if (action === 'start_interview') {
       const { key, provider } = getRandomAPIKey();
+      console.log('Using provider:', provider);
       
       const initialMessage: Message = {
         role: 'assistant',
@@ -124,10 +157,13 @@ serve(async (req) => {
 
     if (action === 'send_message') {
       const { key, provider } = getRandomAPIKey();
+      console.log('Sending message with provider:', provider);
       
       let response;
       if (provider === 'anthropic') {
         response = await callAnthropicAPI(messages, key);
+      } else if (provider === 'openai') {
+        response = await callOpenAIAPI(messages, key);
       } else {
         response = await callOpenRouterAPI(messages, key);
       }
@@ -153,6 +189,8 @@ serve(async (req) => {
       let feedback;
       if (provider === 'anthropic') {
         feedback = await callAnthropicAPI(feedbackPrompt, key);
+      } else if (provider === 'openai') {
+        feedback = await callOpenAIAPI(feedbackPrompt, key);
       } else {
         feedback = await callOpenRouterAPI(feedbackPrompt, key);
       }

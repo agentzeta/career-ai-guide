@@ -1,15 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, CheckCircle, Brain } from 'lucide-react';
-import { useVideoStream } from '@/hooks/useVideoStream';
-import { useVideoRecording } from '@/hooks/useVideoRecording';
+import { useScreenRecording } from '@/hooks/useScreenRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
-import VideoDisplay from './VideoDisplay';
+import ScreenRecordingDisplay from './ScreenRecordingDisplay';
 import QuestionDisplay from './QuestionDisplay';
-import InterviewStartScreen from './InterviewStartScreen';
 import { useToast } from '@/hooks/use-toast';
 
 interface VideoInterviewPracticeProps {
@@ -50,23 +47,17 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   const { toast } = useToast();
   
   const {
-    videoRef,
-    hasStream,
-    isMuted,
-    error,
-    startVideoStream,
-    stopVideoStream,
-    toggleMute
-  } = useVideoStream();
-
-  const {
     isRecording,
     recordedBlobs,
+    stream,
+    startScreenShare,
     initializeRecorder,
     startRecording,
     stopRecording,
-    resetRecording
-  } = useVideoRecording();
+    stopScreenShare,
+    resetRecording,
+    downloadRecording
+  } = useScreenRecording();
 
   const {
     loading: analysisLoading,
@@ -74,14 +65,30 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   } = useVideoAnalysis();
 
   const handleStartInterview = async () => {
-    const stream = await startVideoStream();
-    if (stream) {
-      initializeRecorder(stream);
+    const screenStream = await startScreenShare();
+    if (screenStream) {
+      initializeRecorder(screenStream);
       setInterviewStarted(true);
       resetRecording();
       setAnalysisResults(null);
       setInterviewCompleted(false);
     }
+  };
+
+  const handleStartRecording = () => {
+    startRecording();
+  };
+
+  const handleStopRecording = () => {
+    stopRecording();
+  };
+
+  const handleRestart = () => {
+    stopRecording();
+    stopScreenShare();
+    resetRecording();
+    setInterviewStarted(false);
+    setCurrentQuestion(0);
   };
 
   const nextQuestion = () => {
@@ -145,19 +152,8 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     setCurrentQuestion(0);
     setAnalysisResults(null);
     resetRecording();
-    stopVideoStream();
+    stopScreenShare();
   };
-
-  // Auto-start recording for first question
-  useEffect(() => {
-    if (interviewStarted && !isRecording && !interviewCompleted && currentQuestion === 0) {
-      const timer = setTimeout(() => {
-        startRecording();
-      }, 1000);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [interviewStarted, isRecording, interviewCompleted, currentQuestion]);
 
   if (interviewCompleted && analysisResults) {
     return (
@@ -306,24 +302,48 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
         </Button>
         
         <Badge variant="secondary" className="bg-green-100 text-green-800">
-          Live Video Interview
+          Screen Recording Interview
         </Badge>
       </div>
 
       <Card className="p-8">
         {!interviewStarted ? (
-          <InterviewStartScreen 
-            error={error}
-            onStartInterview={handleStartInterview}
-          />
+          <div className="text-center space-y-6">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+              <Brain className="w-8 h-8 text-blue-600" />
+            </div>
+            <h2 className="text-2xl font-light text-gray-900">Ready to Start Your Screen Recording Interview?</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              This interview will record your screen and audio. You can control the recording with start, stop, and save features.
+            </p>
+            
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <h3 className="font-medium text-blue-900 mb-2">What to expect:</h3>
+              <ul className="text-sm text-blue-800 space-y-1 text-left max-w-md mx-auto">
+                <li>• Screen sharing and recording</li>
+                <li>• Professional interview questions</li>
+                <li>• Recording controls (start/stop/save)</li>
+                <li>• AI-powered performance analysis</li>
+              </ul>
+            </div>
+            
+            <Button 
+              onClick={handleStartInterview}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+            >
+              Start Screen Recording Interview
+            </Button>
+          </div>
         ) : (
           <div className="space-y-6">
-            <VideoDisplay
-              videoRef={videoRef}
+            <ScreenRecordingDisplay
+              stream={stream}
               isRecording={isRecording}
-              isMuted={isMuted}
-              onToggleMute={toggleMute}
-              onEndInterview={endInterview}
+              recordedBlobs={recordedBlobs}
+              onStartRecording={handleStartRecording}
+              onStopRecording={handleStopRecording}
+              onDownloadRecording={downloadRecording}
+              onRestart={handleRestart}
             />
 
             <QuestionDisplay
