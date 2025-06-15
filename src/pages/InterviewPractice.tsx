@@ -30,7 +30,7 @@ const InterviewPractice = () => {
       description: 'Practice with AI-powered video interviews that analyze your body language, speech patterns, and responses',
       icon: Video,
       features: ['Real-time feedback', 'Body language analysis', 'Speech pattern evaluation', 'Confidence scoring'],
-      color: 'from-blue-500 to-purple-600',
+      color: 'bg-blue-100',
       badge: 'Most Popular'
     },
     {
@@ -39,7 +39,7 @@ const InterviewPractice = () => {
       description: 'Interactive text-based interview practice with instant feedback and detailed analysis',
       icon: MessageCircle,
       features: ['Instant responses', 'Grammar analysis', 'Content evaluation', 'Question variety'],
-      color: 'from-emerald-500 to-blue-500',
+      color: 'bg-green-100',
       badge: 'AI-Powered'
     }
   ];
@@ -67,7 +67,7 @@ const InterviewPractice = () => {
       duration: '20-30 min',
       difficulty: 'Advanced',
       icon: BarChart3,
-      color: 'bg-emerald-50 border-emerald-200 text-emerald-700'
+      color: 'bg-green-50 border-green-200 text-green-700'
     }
   ];
 
@@ -116,7 +116,7 @@ const InterviewPractice = () => {
                 <Card key={mode.id} className="p-8 border border-slate-200 hover:border-slate-300 transition-all cursor-pointer group relative overflow-hidden shadow-sm hover:shadow-md h-full">
                   {mode.badge && (
                     <div className="absolute top-6 right-6">
-                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-sm">
+                      <Badge className="bg-blue-500 text-white shadow-sm">
                         {mode.badge === 'Most Popular' && <Star className="w-3 h-3 mr-1" />}
                         {mode.badge === 'AI-Powered' && <Zap className="w-3 h-3 mr-1" />}
                         {mode.badge}
@@ -126,8 +126,8 @@ const InterviewPractice = () => {
                   
                   <div className="space-y-8 h-full flex flex-col">
                     <div className="flex items-start space-x-6">
-                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${mode.color} flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0`}>
-                        <Icon className="w-8 h-8 text-white" />
+                      <div className={`w-16 h-16 rounded-2xl ${mode.color} flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0`}>
+                        <Icon className="w-8 h-8 text-gray-600" />
                       </div>
                       <div className="flex-1">
                         <h3 className="text-2xl font-light text-slate-900 mb-3">{mode.title}</h3>
@@ -145,7 +145,7 @@ const InterviewPractice = () => {
                     
                     <Button 
                       onClick={() => setSelectedMode(mode.id as 'video' | 'chat')}
-                      className="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 font-light text-base mt-auto"
+                      className="w-full bg-blue-500 hover:bg-blue-600 text-white py-4 font-light text-base mt-auto"
                     >
                       <Play className="w-4 h-4 mr-2" />
                       Start {mode.title}
@@ -189,7 +189,7 @@ const InterviewPractice = () => {
           </div>
 
           {/* Quick Tips */}
-          <Card className="p-10 bg-gradient-to-r from-slate-50 to-blue-50 border-slate-200 shadow-sm">
+          <Card className="p-10 bg-slate-50 border-slate-200 shadow-sm">
             <div className="space-y-8">
               <div className="text-center">
                 <h2 className="text-3xl font-light text-slate-900 mb-4">Quick Setup Tips</h2>

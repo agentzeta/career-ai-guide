@@ -1,97 +1,82 @@
 
-import { z } from 'zod';
+export const validateInput = (input: string, type: 'email' | 'text' | 'url' = 'text'): boolean => {
+  if (!input || typeof input !== 'string') {
+    return false;
+  }
 
-// Enhanced validation schemas for security
-export const secureTextSchema = z.string()
-  .min(1, 'Field is required')
-  .max(1000, 'Text too long')
-  .refine((text) => {
-    // Check for potential XSS patterns
-    const xssPattern = /<script|javascript:|on\w+=/i;
-    return !xssPattern.test(text);
-  }, 'Invalid characters detected');
+  // Basic length validation
+  if (input.length > 10000) {
+    return false;
+  }
 
-export const secureEmailSchema = z.string()
-  .email('Invalid email format')
-  .max(254, 'Email too long')
-  .refine((email) => {
-    // Additional email security checks
-    const suspiciousPattern = /[<>'"]/;
-    return !suspiciousPattern.test(email);
-  }, 'Invalid email format');
+  // Check for potential XSS patterns
+  const xssPatterns = [
+    /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
+    /javascript:/gi,
+    /on\w+\s*=/gi,
+    /<iframe/gi,
+    /<object/gi,
+    /<embed/gi,
+    /<link/gi
+  ];
 
-export const securePasswordSchema = z.string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(128, 'Password too long')
-  .refine((password) => {
-    // Check for password complexity
-    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password);
-  }, 'Password must contain uppercase, lowercase, and numbers');
+  if (xssPatterns.some(pattern => pattern.test(input))) {
+    return false;
+  }
 
-export const secureFileSchema = z.object({
-  name: z.string().max(255, 'Filename too long'),
-  size: z.number().max(10 * 1024 * 1024, 'File too large (max 10MB)'),
-  type: z.string().refine((type) => {
-    const allowedTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'image/jpeg',
-      'image/png',
-      'video/mp4',
-      'video/webm'
-    ];
-    return allowedTypes.includes(type);
-  }, 'File type not allowed')
-});
-
-// Content sanitization function
-export const sanitizeContent = (content: string): string => {
-  if (!content) return '';
-  
-  return content
-    .replace(/[<>]/g, '') // Remove potential HTML tags
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+=/gi, '') // Remove event handlers
-    .trim()
-    .slice(0, 10000); // Limit length
+  switch (type) {
+    case 'email':
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(input);
+    case 'url':
+      try {
+        new URL(input);
+        return true;
+      } catch {
+        return false;
+      }
+    default:
+      return true;
+  }
 };
 
-// Rate limiting helper
-export const createRateLimiter = (windowMs: number, maxRequests: number) => {
-  const requests = new Map<string, { count: number; resetTime: number }>();
-  
-  return (identifier: string): boolean => {
-    const now = Date.now();
-    const windowStart = now - windowMs;
-    
-    // Clean up old entries
-    for (const [key, value] of requests.entries()) {
-      if (value.resetTime < windowStart) {
-        requests.delete(key);
-      }
-    }
-    
-    const current = requests.get(identifier);
-    if (!current || current.resetTime < windowStart) {
-      requests.set(identifier, { count: 1, resetTime: now + windowMs });
-      return true;
-    }
-    
-    if (current.count >= maxRequests) {
-      return false;
-    }
-    
-    current.count++;
-    return true;
+export const sanitizeInput = (input: string): string => {
+  if (!input || typeof input !== 'string') {
+    return '';
+  }
+
+  return input
+    .replace(/[<>]/g, '') // Remove basic HTML chars
+    .replace(/javascript:/gi, '') // Remove javascript: protocol
+    .replace(/on\w+=/gi, '') // Remove event handlers
+    .trim();
+};
+
+export const getSecurityHeaders = (): Record<string, string> => {
+  return {
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' https:",
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
   };
 };
 
-// Security headers helper
-export const getSecurityHeaders = () => ({
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'X-XSS-Protection': '1; mode=block',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co;"
-});
+export const checkRateLimit = (key: string, limit: number = 10, windowMs: number = 60000): boolean => {
+  const now = Date.now();
+  const requests = JSON.parse(localStorage.getItem(`rate_limit_${key}`) || '[]');
+  
+  // Remove expired requests
+  const validRequests = requests.filter((time: number) => now - time < windowMs);
+  
+  if (validRequests.length >= limit) {
+    return false;
+  }
+
+  // Add current request
+  validRequests.push(now);
+  localStorage.setItem(`rate_limit_${key}`, JSON.stringify(validRequests));
+  
+  return true;
+};

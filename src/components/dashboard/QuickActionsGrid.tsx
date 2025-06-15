@@ -22,7 +22,7 @@ export function QuickActionsGrid() {
       buttonText: "Get Started",
       icon: Award,
       href: "/skills",
-      gradient: "from-blue-50 to-blue-100"
+      gradient: "bg-blue-100"
     },
     {
       title: "Create Learning Path", 
@@ -30,7 +30,7 @@ export function QuickActionsGrid() {
       buttonText: "Start Learning",
       icon: Target,
       href: "/learning-path",
-      gradient: "from-emerald-50 to-emerald-100"
+      gradient: "bg-green-100"
     },
     {
       title: "Interview Practice",
@@ -38,7 +38,7 @@ export function QuickActionsGrid() {
       buttonText: "Practice Now",
       icon: Video,
       href: "/interview-practice",
-      gradient: "from-purple-50 to-purple-100"
+      gradient: "bg-purple-100"
     },
     {
       title: "Build Resume",
@@ -46,7 +46,7 @@ export function QuickActionsGrid() {
       buttonText: "Build Resume",
       icon: FileText,
       href: "/resume",
-      gradient: "from-orange-50 to-orange-100"
+      gradient: "bg-orange-100"
     },
     {
       title: "Browse Jobs & Apply",
@@ -54,7 +54,7 @@ export function QuickActionsGrid() {
       buttonText: "Browse Jobs",
       icon: Briefcase,
       href: "/jobs",
-      gradient: "from-indigo-50 to-indigo-100"
+      gradient: "bg-indigo-100"
     }
   ];
 
@@ -67,7 +67,7 @@ export function QuickActionsGrid() {
           return (
             <Card key={index} className="p-6 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200 flex flex-col min-h-[320px] max-w-[280px] mx-auto w-full">
               <div className="text-center flex flex-col h-full">
-                <div className={`w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                <div className={`w-16 h-16 mx-auto mb-4 rounded-xl ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
                   <Icon className="w-8 h-8 text-gray-600" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 leading-tight">{action.title}</h3>
@@ -77,7 +77,7 @@ export function QuickActionsGrid() {
                 <div className="mt-6 pt-4 border-t border-gray-100">
                   <Button 
                     onClick={() => navigate(action.href)}
-                    className="w-full transition-colors text-sm h-10"
+                    className="w-full bg-blue-500 hover:bg-blue-600 text-white transition-colors text-sm h-10"
                   >
                     {action.buttonText}
                     <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
