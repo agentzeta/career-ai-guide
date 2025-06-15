@@ -3,12 +3,14 @@ import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, RefreshCw, BookOpen, AlertCircle } from 'lucide-react';
 import CurriculumBuilder from "@/components/learning-path/CurriculumBuilder";
 import ProgressTracker from "@/components/learning-path/ProgressTracker";
 import AssessmentResults from "@/components/learning-path/AssessmentResults";
 import LearningPathModule from "@/components/learning-path/LearningPathModule";
 import LearningPathEmptyState from "@/components/learning-path/LearningPathEmptyState";
+import InspireMeSection from "@/components/learning-path/InspireMeSection";
+import ExploreNewSection from "@/components/learning-path/ExploreNewSection";
 
 const LearningPath = () => {
   const navigate = useNavigate();
@@ -89,12 +91,102 @@ const LearningPath = () => {
         </p>
       </div>
 
-      {/* Assessment Results Section */}
-      <AssessmentResults
-        assessmentResults={assessmentResults}
-        onCreatePath={() => setShowCurriculumBuilder(true)}
-        onRetakeAssessment={() => navigate('/skills')}
-      />
+      {/* Assessment Retake Prompt */}
+      <Card className="p-4 bg-blue-50 border-blue-200">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <AlertCircle className="w-5 h-5 text-blue-600" />
+            <div>
+              <p className="text-sm font-medium text-blue-900">Want to update your assessment?</p>
+              <p className="text-xs text-blue-700">Take a new test to get fresh, personalized recommendations</p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/skills')}
+            className="border-blue-300 text-blue-700 hover:bg-blue-100"
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Retake Assessment
+          </Button>
+        </div>
+      </Card>
+
+      {/* Condensed Assessment Results Section */}
+      <Card className="p-6 border border-gray-200 shadow-sm">
+        <h2 className="text-xl font-medium text-gray-900 mb-4">Your Assessment Results</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <div className="text-2xl font-light text-green-600 mb-1">{assessmentResults.overallScore}%</div>
+            <p className="text-xs text-gray-600">Overall Score ({assessmentResults.industryPercentile}th percentile)</p>
+          </div>
+          
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <div className="text-sm font-medium text-gray-900 mb-1">Top Skills</div>
+            <p className="text-xs text-gray-600">{assessmentResults.topSkills.join(', ')}</p>
+          </div>
+          
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <div className="text-sm font-medium text-gray-900 mb-1">Recommended Path</div>
+            <p className="text-xs text-gray-600">{assessmentResults.recommendedPath}</p>
+          </div>
+        </div>
+
+        {/* Personalized Recommendations */}
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h3 className="font-medium text-gray-900 mb-3">Personalized Recommendations</h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <h4 className="text-sm font-medium text-green-700 mb-2">Continue Building On</h4>
+              <ul className="text-xs text-gray-600 space-y-1">
+                {assessmentResults.topSkills.map((skill, idx) => (
+                  <li key={idx}>• {skill}</li>
+                ))}
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-sm font-medium text-blue-700 mb-2">Focus Areas for Growth</h4>
+              <ul className="text-xs text-gray-600 space-y-1">
+                {assessmentResults.improvementAreas.map((area, idx) => (
+                  <li key={idx}>• {area}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Button
+              className="bg-black text-white hover:bg-gray-800"
+              onClick={() => {
+                setShowCurriculumBuilder(true);
+                setHasData(true);
+              }}
+            >
+              Create My Learning Path
+              <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/skills')}
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              Retake Assessment
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/learning-resources')}
+              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            >
+              <BookOpen className="w-4 h-4 mr-2" />
+              Learning Resources
+            </Button>
+          </div>
+        </div>
+      </Card>
 
       {/* Progress Tracker - only show if user has started a path */}
       {hasData && (
@@ -138,6 +230,12 @@ const LearningPath = () => {
           </Button>
         </Card>
       )}
+
+      {/* Inspire Me Section */}
+      <InspireMeSection />
+
+      {/* Explore Something New Section */}
+      <ExploreNewSection />
 
       {/* Call to Action */}
       <div className="text-center pt-8 border-t border-gray-200">
