@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Brain } from 'lucide-react';
-import { useScreenRecording } from '@/hooks/useScreenRecording';
+import { ArrowLeft, CheckCircle, Brain, Video } from 'lucide-react';
+import { useVideoRecording } from '@/hooks/useVideoRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
-import ScreenRecordingDisplay from './ScreenRecordingDisplay';
+import VideoRecordingDisplay from './VideoRecordingDisplay';
 import QuestionDisplay from './QuestionDisplay';
 import { useToast } from '@/hooks/use-toast';
 
@@ -50,14 +50,14 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     isRecording,
     recordedBlobs,
     stream,
-    startScreenShare,
+    startVideoStream,
     initializeRecorder,
     startRecording,
     stopRecording,
-    stopScreenShare,
+    stopVideoStream,
     resetRecording,
     downloadRecording
-  } = useScreenRecording();
+  } = useVideoRecording();
 
   const {
     loading: analysisLoading,
@@ -65,9 +65,9 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   } = useVideoAnalysis();
 
   const handleStartInterview = async () => {
-    const screenStream = await startScreenShare();
-    if (screenStream) {
-      initializeRecorder(screenStream);
+    const videoStream = await startVideoStream();
+    if (videoStream) {
+      initializeRecorder(videoStream);
       setInterviewStarted(true);
       resetRecording();
       setAnalysisResults(null);
@@ -85,7 +85,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
 
   const handleRestart = () => {
     stopRecording();
-    stopScreenShare();
+    stopVideoStream();
     resetRecording();
     setInterviewStarted(false);
     setCurrentQuestion(0);
@@ -152,7 +152,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     setCurrentQuestion(0);
     setAnalysisResults(null);
     resetRecording();
-    stopScreenShare();
+    stopVideoStream();
   };
 
   if (interviewCompleted && analysisResults) {
@@ -302,7 +302,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
         </Button>
         
         <Badge variant="secondary" className="bg-green-100 text-green-800">
-          Screen Recording Interview
+          Video Interview
         </Badge>
       </div>
 
@@ -310,17 +310,17 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
         {!interviewStarted ? (
           <div className="text-center space-y-6">
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-              <Brain className="w-8 h-8 text-blue-600" />
+              <Video className="w-8 h-8 text-blue-600" />
             </div>
-            <h2 className="text-2xl font-light text-gray-900">Ready to Start Your Screen Recording Interview?</h2>
+            <h2 className="text-2xl font-light text-gray-900">Ready to Start Your Video Interview?</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              This interview will record your screen and audio. You can control the recording with start, stop, and save features.
+              This interview will use your camera and microphone to record your responses. You can control the recording with start, stop, and save features.
             </p>
             
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
               <h3 className="font-medium text-blue-900 mb-2">What to expect:</h3>
               <ul className="text-sm text-blue-800 space-y-1 text-left max-w-md mx-auto">
-                <li>• Screen sharing and recording</li>
+                <li>• Camera and audio recording</li>
                 <li>• Professional interview questions</li>
                 <li>• Recording controls (start/stop/save)</li>
                 <li>• AI-powered performance analysis</li>
@@ -331,12 +331,12 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
               onClick={handleStartInterview}
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
             >
-              Start Screen Recording Interview
+              Start Video Interview
             </Button>
           </div>
         ) : (
           <div className="space-y-6">
-            <ScreenRecordingDisplay
+            <VideoRecordingDisplay
               stream={stream}
               isRecording={isRecording}
               recordedBlobs={recordedBlobs}

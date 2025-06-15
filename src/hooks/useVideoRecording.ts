@@ -6,11 +6,27 @@ export const useVideoRecording = () => {
   const chunksRef = useRef<Blob[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [recordedBlobs, setRecordedBlobs] = useState<Blob[]>([]);
-  const [recordingStream, setRecordingStream] = useState<MediaStream | null>(null);
+  const [stream, setStream] = useState<MediaStream | null>(null);
 
-  const initializeRecorder = (stream: MediaStream) => {
-    console.log('Initializing recorder with stream:', stream);
-    setRecordingStream(stream);
+  const startVideoStream = async (): Promise<MediaStream | null> => {
+    try {
+      console.log('Starting video stream...');
+      const videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 1280, height: 720 },
+        audio: true
+      });
+      
+      setStream(videoStream);
+      console.log('Video stream started successfully');
+      return videoStream;
+    } catch (error) {
+      console.error('Error starting video stream:', error);
+      return null;
+    }
+  };
+
+  const initializeRecorder = (mediaStream: MediaStream) => {
+    console.log('Initializing video recorder...');
     
     const options = { mimeType: 'video/webm;codecs=vp9' };
     if (!MediaRecorder.isTypeSupported(options.mimeType)) {
@@ -23,7 +39,7 @@ export const useVideoRecording = () => {
     console.log('Using MIME type:', options.mimeType);
     
     try {
-      mediaRecorderRef.current = new MediaRecorder(stream, options);
+      mediaRecorderRef.current = new MediaRecorder(mediaStream, options);
       
       mediaRecorderRef.current.ondataavailable = (event) => {
         console.log('Data available:', event.data.size, 'bytes');
@@ -42,7 +58,7 @@ export const useVideoRecording = () => {
       };
 
       mediaRecorderRef.current.onstart = () => {
-        console.log('Recording started');
+        console.log('Video recording started');
         setIsRecording(true);
         chunksRef.current = [];
       };
@@ -52,53 +68,71 @@ export const useVideoRecording = () => {
         setIsRecording(false);
       };
 
-      console.log('MediaRecorder initialized successfully');
+      console.log('Video recorder initialized successfully');
     } catch (error) {
-      console.error('Failed to initialize MediaRecorder:', error);
+      console.error('Failed to initialize video recorder:', error);
     }
   };
 
   const startRecording = () => {
-    console.log('Starting recording...');
+    console.log('Starting video recording...');
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'inactive') {
       try {
-        mediaRecorderRef.current.start(1000); // Record in 1-second chunks
-        console.log('Recording started successfully');
+        mediaRecorderRef.current.start(1000);
+        console.log('Video recording started successfully');
       } catch (error) {
-        console.error('Failed to start recording:', error);
+        console.error('Failed to start video recording:', error);
       }
-    } else {
-      console.warn('Cannot start recording - MediaRecorder not ready or already recording');
     }
   };
 
   const stopRecording = () => {
-    console.log('Stopping recording...');
+    console.log('Stopping video recording...');
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
       try {
         mediaRecorderRef.current.stop();
-        console.log('Recording stop requested');
+        console.log('Video recording stop requested');
       } catch (error) {
-        console.error('Failed to stop recording:', error);
+        console.error('Failed to stop video recording:', error);
       }
-    } else {
-      console.warn('Cannot stop recording - not currently recording');
+    }
+  };
+
+  const stopVideoStream = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
     }
   };
 
   const resetRecording = () => {
-    console.log('Resetting recording');
+    console.log('Resetting video recording');
     setRecordedBlobs([]);
     chunksRef.current = [];
     setIsRecording(false);
   };
 
+  const downloadRecording = (blob: Blob, filename: string = 'interview-recording') => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filename}-${Date.now()}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return {
     isRecording,
     recordedBlobs,
+    stream,
+    startVideoStream,
     initializeRecorder,
     startRecording,
     stopRecording,
-    resetRecording
+    stopVideoStream,
+    resetRecording,
+    downloadRecording
   };
 };
