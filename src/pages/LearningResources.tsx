@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import Navigation from "@/components/Navigation";
 import { Card } from "@/components/ui/card";
@@ -57,6 +58,10 @@ export default function LearningResources() {
 
   const toggleMaximize = () => {
     setIsMaximized(!isMaximized);
+  };
+
+  const openInNewTab = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const BlankSlate = () => (
@@ -151,6 +156,14 @@ export default function LearningResources() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      onClick={() => openInNewTab(embeddedPlatform.url)}
+                      className="h-8 px-3 text-sm"
+                    >
+                      Open in New Tab
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={toggleMaximize}
                       className="h-8 w-8 p-0"
                     >
@@ -167,12 +180,30 @@ export default function LearningResources() {
                   </div>
                 </div>
               </DialogHeader>
-              <div className="w-full h-full">
-                <iframe
-                  src={embeddedPlatform.url}
-                  className="w-full h-full border-0"
-                  title={embeddedPlatform.name}
-                />
+              <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+                {/* Some platforms block iframe embedding, so we provide alternatives */}
+                <div className="text-center p-8">
+                  <div className="mb-4">
+                    <ExternalLink className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                      Visit {embeddedPlatform.name}
+                    </h3>
+                    <p className="text-gray-500 mb-6">
+                      Due to security restrictions, this platform cannot be embedded directly.
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    <Button
+                      onClick={() => openInNewTab(embeddedPlatform.url)}
+                      className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-2"
+                    >
+                      Open {embeddedPlatform.name}
+                    </Button>
+                    <p className="text-sm text-gray-400">
+                      Opens in a new tab
+                    </p>
+                  </div>
+                </div>
               </div>
             </DialogContent>
           </Dialog>
@@ -312,6 +343,14 @@ export default function LearningResources() {
                   <Button
                     variant="ghost"
                     size="sm"
+                    onClick={() => openInNewTab(embeddedPlatform.url)}
+                    className="h-8 px-3 text-sm"
+                  >
+                    Open in New Tab
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={toggleMaximize}
                     className="h-8 w-8 p-0"
                   >
@@ -328,12 +367,29 @@ export default function LearningResources() {
                 </div>
               </div>
             </DialogHeader>
-            <div className="w-full h-full">
-              <iframe
-                src={embeddedPlatform.url}
-                className="w-full h-full border-0"
-                title={embeddedPlatform.name}
-              />
+            <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+              <div className="text-center p-8">
+                <div className="mb-4">
+                  <ExternalLink className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                    Visit {embeddedPlatform.name}
+                  </h3>
+                  <p className="text-gray-500 mb-6">
+                    Due to security restrictions, this platform cannot be embedded directly.
+                  </p>
+                </div>
+                <div className="space-y-3">
+                  <Button
+                    onClick={() => openInNewTab(embeddedPlatform.url)}
+                    className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-2"
+                  >
+                    Open {embeddedPlatform.name}
+                  </Button>
+                  <p className="text-sm text-gray-400">
+                    Opens in a new tab
+                  </p>
+                </div>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
