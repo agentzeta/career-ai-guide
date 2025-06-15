@@ -96,6 +96,13 @@ function App() {
                       </AppLayout>
                     </ProtectedRoute>
                   } />
+                  <Route path="/resume-builder" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <ResumeBuilder />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
                   <Route path="/learning-path" element={
                     <ProtectedRoute>
                       <AppLayout>
@@ -132,6 +139,13 @@ function App() {
                     </ProtectedRoute>
                   } />
                   <Route path="/notebook" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <CareerNotebook />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/career-notebook" element={
                     <ProtectedRoute>
                       <AppLayout>
                         <CareerNotebook />

@@ -12,7 +12,6 @@ interface APIKey {
   name: string;
   displayName: string;
   description: string;
-  required: boolean;
   placeholder: string;
 }
 
@@ -21,42 +20,36 @@ const apiKeys: APIKey[] = [
     name: 'openai',
     displayName: 'OpenAI',
     description: 'For GPT models and ChatGPT functionality',
-    required: true,
     placeholder: 'sk-...'
   },
   {
     name: 'anthropic',
     displayName: 'Anthropic',
     description: 'For Claude models and advanced reasoning',
-    required: false,
     placeholder: 'sk-ant-...'
   },
   {
     name: 'gemini',
     displayName: 'Google Gemini',
     description: 'For Gemini Pro and multimodal capabilities',
-    required: false,
     placeholder: 'AIza...'
   },
   {
     name: 'perplexity',
     displayName: 'Perplexity',
     description: 'For real-time search and research capabilities',
-    required: false,
     placeholder: 'pplx-...'
   },
   {
     name: 'llama',
     displayName: 'Meta Llama',
     description: 'For Llama models via Together AI or similar',
-    required: false,
     placeholder: 'llama-...'
   },
   {
     name: 'deepseek',
     displayName: 'DeepSeek',
     description: 'For DeepSeek models and coding assistance',
-    required: false,
     placeholder: 'sk-...'
   }
 ];
@@ -110,8 +103,8 @@ export function APIKeyManager() {
           <div className="flex items-start space-x-3">
             <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800">
-              <p className="font-medium mb-1">Security Notice</p>
-              <p>API keys are stored locally in your browser and never sent to our servers. Required keys ensure uninterrupted service when our credits are exhausted.</p>
+              <p className="font-medium mb-1">Optional Configuration</p>
+              <p>All API keys are optional. If you don't provide any keys, you can still use our platform with limited AI features when our credits are available. Adding your own keys ensures uninterrupted access to AI functionality.</p>
             </div>
           </div>
         </div>
@@ -122,9 +115,7 @@ export function APIKeyManager() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center space-x-3">
                   <h4 className="font-medium text-gray-900">{apiKey.displayName}</h4>
-                  {apiKey.required && (
-                    <Badge variant="destructive" className="text-xs">Required</Badge>
-                  )}
+                  <Badge variant="secondary" className="text-xs">Optional</Badge>
                   {getKeyStatus(apiKey.name) && (
                     <CheckCircle className="w-4 h-4 text-green-600" />
                   )}

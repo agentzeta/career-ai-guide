@@ -40,7 +40,7 @@ const navigationItems = [
   },
   {
     title: "Interview Practice",
-    url: "/interview",
+    url: "/interview-practice",
     icon: Video,
   },
   {
