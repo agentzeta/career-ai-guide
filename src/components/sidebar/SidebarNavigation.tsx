@@ -19,6 +19,7 @@ import {
   Wrench,
   Notebook,
   Users,
+  Settings,
 } from 'lucide-react';
 
 const navigationItems = [
@@ -66,6 +67,11 @@ const navigationItems = [
     title: "Community",
     url: "/community",
     icon: Users,
+  },
+  {
+    title: "Settings",
+    url: "/settings",
+    icon: Settings,
   },
 ];
 
