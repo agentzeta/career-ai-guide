@@ -33,7 +33,8 @@ const ResumeEditor: React.FC<ResumeEditorProps> = ({
     education: [],
     skills: [],
     projects: [],
-    achievements: []
+    achievements: [],
+    certifications: []
   });
 
   const [sections, setSections] = useState([
@@ -77,6 +78,9 @@ const ResumeEditor: React.FC<ResumeEditorProps> = ({
           break;
         case 'skills':
           updatedData.skills = data.skills || [];
+          break;
+        case 'certifications':
+          updatedData.certifications = data.certifications || [];
           break;
         default:
           break;

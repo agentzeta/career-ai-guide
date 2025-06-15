@@ -8,6 +8,7 @@ import ResumeEducation from './preview/ResumeEducation';
 import ResumeSkills from './preview/ResumeSkills';
 import ResumeProjects from './preview/ResumeProjects';
 import ResumeAchievements from './preview/ResumeAchievements';
+import ResumeCertifications from './preview/ResumeCertifications';
 
 interface ResumeData {
   personalInfo: {
@@ -43,6 +44,7 @@ interface ResumeData {
     link?: string;
   }>;
   achievements: string[];
+  certifications?: string[];
 }
 
 interface ResumePreviewProps {
@@ -52,7 +54,7 @@ interface ResumePreviewProps {
 }
 
 const ResumePreview: React.FC<ResumePreviewProps> = ({ data, templateId, className }) => {
-  const { personalInfo, summary, experience, education, skills, projects, achievements } = data;
+  const { personalInfo, summary, experience, education, skills, projects, achievements, certifications } = data;
 
   return (
     <Card className={`bg-white shadow-lg overflow-hidden ${className}`}>
@@ -66,6 +68,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ data, templateId, classNa
           <ResumeSkills skills={skills} />
           <ResumeProjects projects={projects} />
           <ResumeAchievements achievements={achievements} />
+          <ResumeCertifications certifications={certifications || []} />
         </div>
       </div>
     </Card>

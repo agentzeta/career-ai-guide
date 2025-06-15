@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,6 +7,7 @@ import HeroSection from "@/components/landing/HeroSection";
 import FeaturesGrid from "@/components/landing/FeaturesGrid";
 import CTASection from "@/components/landing/CTASection";
 import BackgroundPattern from "@/components/landing/BackgroundPattern";
+import PreviewButton from "@/components/ui/preview-button";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Award, Target, Video, TrendingUp } from "lucide-react";
@@ -24,13 +24,32 @@ const Index = () => {
     }
   };
 
+  // Get username from user metadata or email
+  const getDisplayName = () => {
+    if (!user) return '';
+    
+    // Try to get full name from metadata
+    const fullName = user.user_metadata?.full_name;
+    if (fullName) return fullName;
+    
+    // Try to get first and last name from metadata
+    const firstName = user.user_metadata?.first_name;
+    const lastName = user.user_metadata?.last_name;
+    if (firstName || lastName) {
+      return `${firstName || ''} ${lastName || ''}`.trim();
+    }
+    
+    // Fall back to email username (part before @)
+    return user.email?.split('@')[0] || 'User';
+  };
+
   // If user is logged in, show a dashboard-style home page
   if (user) {
     return (
       <AppLayout>
         <div className="space-y-8">
           <div className="text-center">
-            <h1 className="text-3xl font-light text-gray-900 mb-4">Welcome Back!</h1>
+            <h1 className="text-3xl font-light text-gray-900 mb-4">Welcome Back, {getDisplayName()}!</h1>
             <p className="text-lg text-gray-600">
               Continue your career development journey
             </p>
@@ -110,6 +129,7 @@ const Index = () => {
             </div>
           </Card>
         </div>
+        <PreviewButton />
       </AppLayout>
     );
   }
@@ -122,6 +142,7 @@ const Index = () => {
       <FeaturesGrid />
       <CTASection onGetStarted={handleGetStarted} />
       <BackgroundPattern />
+      <PreviewButton />
     </div>
   );
 };

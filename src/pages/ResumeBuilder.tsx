@@ -5,15 +5,18 @@ import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeTemplateSelector from '@/components/resume/ResumeTemplateSelector';
 import ResumeQuestionnaire from '@/components/resume/ResumeQuestionnaire';
 import ResumeEditor from '@/components/resume/ResumeEditor';
+import CertificationsSection from '@/components/assessment/CertificationsSection';
+import PreviewButton from '@/components/ui/preview-button';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const ResumeBuilder = () => {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState<'welcome' | 'template' | 'questionnaire' | 'editor'>('welcome');
+  const [currentStep, setCurrentStep] = useState<'welcome' | 'template' | 'questionnaire' | 'certifications' | 'editor'>('welcome');
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [resumeData, setResumeData] = useState<any>(null);
+  const [certifications, setCertifications] = useState<string[]>([]);
 
   const handleWelcomeNext = () => {
     setCurrentStep('template');
@@ -26,6 +29,10 @@ const ResumeBuilder = () => {
 
   const handleQuestionnaireComplete = (data: any) => {
     setResumeData(data);
+    setCurrentStep('certifications');
+  };
+
+  const handleCertificationsComplete = () => {
     setCurrentStep('editor');
   };
 
@@ -47,11 +54,41 @@ const ResumeBuilder = () => {
         return <ResumeTemplateSelector onTemplateSelect={handleTemplateSelect} />;
       case 'questionnaire':
         return <ResumeQuestionnaire />;
+      case 'certifications':
+        return (
+          <div className="max-w-4xl mx-auto px-4 py-8">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-light text-gray-900 mb-4">Add Your Certifications</h1>
+              <p className="text-lg text-gray-600">
+                Include your professional certifications to strengthen your resume
+              </p>
+            </div>
+            <CertificationsSection
+              certifications={certifications}
+              onCertificationsChange={setCertifications}
+            />
+            <div className="flex justify-between mt-8">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentStep('questionnaire')}
+              >
+                Back
+              </Button>
+              <Button
+                onClick={handleCertificationsComplete}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Continue to Editor
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        );
       case 'editor':
         return (
           <ResumeEditor 
             templateId={selectedTemplate} 
-            initialData={resumeData}
+            initialData={{...resumeData, certifications}}
             onSave={handleSave}
             onExport={handleExport}
           />
@@ -92,6 +129,7 @@ const ResumeBuilder = () => {
           </Button>
         </div>
       </div>
+      <PreviewButton />
     </AppLayout>
   );
 };

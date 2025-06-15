@@ -5,11 +5,14 @@ import BlankSlateSection from "@/components/assessment/BlankSlateSection";
 import AssessmentModeSelection from "@/components/assessment/AssessmentModeSelection";
 import AssessmentInterface from "@/components/assessment/AssessmentInterface";
 import AssessmentResults from "@/components/assessment/AssessmentResults";
+import CertificationsSection from "@/components/assessment/CertificationsSection";
+import PreviewButton from "@/components/ui/preview-button";
 import { useAIOrchestrator } from '@/hooks/useAIOrchestrator';
 
 const SkillAssessment = () => {
   const [mode, setMode] = useState<"chat" | "video" | "questionnaire">("questionnaire");
   const [assessmentCriteria, setAssessmentCriteria] = useState<string[]>([]);
+  const [certifications, setCertifications] = useState<string[]>([]);
   const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
   const [hasAssessmentData, setHasAssessmentData] = useState(false);
   const [showResults, setShowResults] = useState(false);
@@ -86,24 +89,36 @@ const SkillAssessment = () => {
 
   if (!hasCompletedSetup) {
     return (
-      <BlankSlateSection 
-        onSetupComplete={(criteria) => {
-          setAssessmentCriteria(criteria);
-          setHasCompletedSetup(true);
-        }} 
-      />
+      <>
+        <BlankSlateSection 
+          onSetupComplete={(criteria) => {
+            setAssessmentCriteria(criteria);
+            setHasCompletedSetup(true);
+          }} 
+        />
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <CertificationsSection
+            certifications={certifications}
+            onCertificationsChange={setCertifications}
+          />
+        </div>
+        <PreviewButton />
+      </>
     );
   }
 
   if (!hasAssessmentData) {
     return (
-      <AssessmentModeSelection
-        assessmentCriteria={assessmentCriteria}
-        mode={mode}
-        setMode={setMode}
-        onBack={() => setHasCompletedSetup(false)}
-        onStartAssessment={() => setHasAssessmentData(true)}
-      />
+      <>
+        <AssessmentModeSelection
+          assessmentCriteria={assessmentCriteria}
+          mode={mode}
+          setMode={setMode}
+          onBack={() => setHasCompletedSetup(false)}
+          onStartAssessment={() => setHasAssessmentData(true)}
+        />
+        <PreviewButton />
+      </>
     );
   }
 
@@ -121,16 +136,20 @@ const SkillAssessment = () => {
             setHasCompletedSetup(false);
           }}
         />
+        <PreviewButton />
       </AppLayout>
     );
   }
 
   return (
-    <AssessmentInterface
-      mode={mode}
-      assessmentCriteria={assessmentCriteria}
-      onComplete={handleAssessmentComplete}
-    />
+    <>
+      <AssessmentInterface
+        mode={mode}
+        assessmentCriteria={assessmentCriteria}
+        onComplete={handleAssessmentComplete}
+      />
+      <PreviewButton />
+    </>
   );
 };
 
