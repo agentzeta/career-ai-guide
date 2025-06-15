@@ -32,16 +32,19 @@ const SkillAssessment = () => {
     setCurrentStep('setup');
   };
 
+  // For assessment interface, don't show sidebar to focus on assessment
+  if (currentStep === 'assessment') {
+    return (
+      <AssessmentInterface 
+        mode={selectedMode} 
+        assessmentCriteria={assessmentCriteria}
+        onComplete={handleAssessmentComplete}
+      />
+    );
+  }
+
   return (
     <AppLayout>
-      {currentStep === 'assessment' && (
-        <AssessmentInterface 
-          mode={selectedMode} 
-          assessmentCriteria={assessmentCriteria}
-          onComplete={handleAssessmentComplete}
-        />
-      )}
-
       {currentStep === 'mode-selection' && (
         <AssessmentModeSelection
           assessmentCriteria={assessmentCriteria}
