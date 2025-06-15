@@ -4,11 +4,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 interface ContextSectionProps {
-  chatInput: string;
-  onChatInputChange: (value: string) => void;
+  context: string;
+  onContextChange: (value: string) => void;
 }
 
-export default function ContextSection({ chatInput, onChatInputChange }: ContextSectionProps) {
+export default function ContextSection({ context, onContextChange }: ContextSectionProps) {
   return (
     <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-8 border border-amber-100 shadow-sm">
       <div className="space-y-4">
@@ -23,8 +23,8 @@ export default function ContextSection({ chatInput, onChatInputChange }: Context
         
         <Textarea
           placeholder="Share details about your current role, industry experience, specific challenges you're facing, or any other context that would help us tailor your assessment..."
-          value={chatInput}
-          onChange={(e) => onChatInputChange(e.target.value)}
+          value={context}
+          onChange={(e) => onContextChange(e.target.value)}
           className="min-h-[120px] border-amber-200 focus:border-amber-400 focus:ring-amber-400 bg-white text-amber-900 placeholder:text-amber-500"
           rows={5}
         />
