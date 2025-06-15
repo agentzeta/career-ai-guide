@@ -1,27 +1,26 @@
 
-export const getAPIKey = (provider: string): string | null => {
-  const savedKeys = localStorage.getItem('user_api_keys');
-  if (savedKeys) {
-    const keys = JSON.parse(savedKeys);
-    return keys[provider] || null;
-  }
-  return null;
+import { encryptedAPIKeyStorage } from './encryptedStorage';
+
+export const getAPIKey = async (provider: string): Promise<string | null> => {
+  return await encryptedAPIKeyStorage.getAPIKey(provider);
 };
 
-export const getAllAPIKeys = (): Record<string, string> => {
-  const savedKeys = localStorage.getItem('user_api_keys');
-  if (savedKeys) {
-    return JSON.parse(savedKeys);
-  }
-  return {};
+export const getAllAPIKeys = async (): Promise<Record<string, string>> => {
+  return await encryptedAPIKeyStorage.getAllAPIKeys();
 };
 
-export const hasValidAPIKey = (provider: string): boolean => {
-  const key = getAPIKey(provider);
-  return key !== null && key.length > 10;
+export const hasValidAPIKey = async (provider: string): Promise<boolean> => {
+  return await encryptedAPIKeyStorage.hasValidAPIKey(provider);
 };
 
-export const getAvailableProviders = (): string[] => {
-  const keys = getAllAPIKeys();
-  return Object.keys(keys).filter(provider => hasValidAPIKey(provider));
+export const getAvailableProviders = async (): Promise<string[]> => {
+  return await encryptedAPIKeyStorage.getAvailableProviders();
+};
+
+export const setAPIKey = async (provider: string, key: string): Promise<void> => {
+  return await encryptedAPIKeyStorage.setAPIKey(provider, key);
+};
+
+export const removeAPIKey = async (provider: string): Promise<void> => {
+  return await encryptedAPIKeyStorage.removeAPIKey(provider);
 };

@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff, Key, CheckCircle, AlertCircle, Shield } from 'lucide-react';
-import { secureStorage } from '@/utils/secureStorage';
-import { validateInput, sanitizeInput } from '@/lib/security-validation';
+import { encryptedAPIKeyStorage } from '@/utils/encryptedStorage';
+import { useSecurityEnhanced } from '@/hooks/useSecurityEnhanced';
 
 interface APIKey {
   name: string;
@@ -60,60 +60,59 @@ export function APIKeyManager() {
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const { toast } = useToast();
+  const { validateInput, checkRateLimit } = useSecurityEnhanced();
 
   useEffect(() => {
-    // Load saved API keys from secure storage
-    const loadKeys = async () => {
-      const loadedKeys: Record<string, string> = {};
-      for (const apiKey of apiKeys) {
-        const savedKey = await secureStorage.getSecureItem(`api_key_${apiKey.name}`);
-        if (savedKey) {
-          loadedKeys[apiKey.name] = savedKey;
-        }
-      }
-      setKeys(loadedKeys);
-      setLoading(false);
-    };
-    
     loadKeys();
   }, []);
 
+  const loadKeys = async () => {
+    try {
+      const loadedKeys = await encryptedAPIKeyStorage.getAllAPIKeys();
+      setKeys(loadedKeys);
+    } catch (error) {
+      toast({
+        title: "Load Failed",
+        description: "Failed to load API keys from secure storage.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleKeyChange = (keyName: string, value: string) => {
-    // Validate and sanitize input
-    const sanitizedValue = sanitizeInput(value);
-    setKeys(prev => ({ ...prev, [keyName]: sanitizedValue }));
+    // Validate input with enhanced security
+    const validation = validateInput(value, 'text');
+    if (validation.isValid) {
+      setKeys(prev => ({ ...prev, [keyName]: validation.sanitized }));
+    }
   };
 
   const handleSave = async () => {
-    try {
-      setLoading(true);
-      
-      // Validate all keys before saving
-      for (const [keyName, keyValue] of Object.entries(keys)) {
-        if (keyValue && !validateInput(keyValue, 'text')) {
-          toast({
-            title: "Invalid API Key",
-            description: `The ${keyName} API key contains invalid characters.`,
-            variant: "destructive"
-          });
-          setLoading(false);
-          return;
-        }
-      }
+    if (!checkRateLimit('api_key_save')) {
+      return;
+    }
 
-      // Save keys securely
-      for (const [keyName, keyValue] of Object.entries(keys)) {
+    try {
+      setSaving(true);
+      
+      // Save keys using encrypted storage
+      const savePromises = Object.entries(keys).map(async ([keyName, keyValue]) => {
         if (keyValue) {
-          await secureStorage.setSecureItem(`api_key_${keyName}`, keyValue);
+          await encryptedAPIKeyStorage.setAPIKey(keyName, keyValue);
         } else {
-          secureStorage.removeSecureItem(`api_key_${keyName}`);
+          await encryptedAPIKeyStorage.removeAPIKey(keyName);
         }
-      }
+      });
+
+      await Promise.all(savePromises);
 
       toast({
         title: "API Keys Saved",
-        description: "Your API keys have been securely encrypted and stored.",
+        description: "Your API keys have been securely encrypted and stored with enhanced protection.",
       });
     } catch (error) {
       toast({
@@ -122,7 +121,7 @@ export function APIKeyManager() {
         variant: "destructive"
       });
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
@@ -130,10 +129,25 @@ export function APIKeyManager() {
     setShowKeys(prev => ({ ...prev, [keyName]: !prev[keyName] }));
   };
 
-  const getKeyStatus = (keyName: string) => {
-    const key = keys[keyName];
-    return key && key.length > 10;
+  const getKeyStatus = async (keyName: string) => {
+    return await encryptedAPIKeyStorage.hasValidAPIKey(keyName);
   };
+
+  const [keyStatuses, setKeyStatuses] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const checkStatuses = async () => {
+      const statuses: Record<string, boolean> = {};
+      for (const apiKey of apiKeys) {
+        statuses[apiKey.name] = await getKeyStatus(apiKey.name);
+      }
+      setKeyStatuses(statuses);
+    };
+    
+    if (!loading) {
+      checkStatuses();
+    }
+  }, [keys, loading]);
 
   if (loading) {
     return (
@@ -151,18 +165,8 @@ export function APIKeyManager() {
         <div className="flex items-center space-x-3">
           <Key className="w-6 h-6 text-blue-600" />
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">API Key Management</h3>
-            <p className="text-sm text-gray-600">Manage your AI provider API keys for enhanced functionality</p>
-          </div>
-        </div>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex items-start space-x-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
-            <div className="text-sm text-blue-800">
-              <p className="font-medium mb-1">Optional Configuration</p>
-              <p>All API keys are optional. If you don't provide any keys, you can still use our platform with limited AI features when our credits are available. Adding your own keys ensures uninterrupted access to AI functionality.</p>
-            </div>
+            <h3 className="text-xl font-semibold text-gray-900">Enhanced API Key Management</h3>
+            <p className="text-sm text-gray-600">Securely manage your AI provider API keys with military-grade encryption</p>
           </div>
         </div>
 
@@ -170,8 +174,14 @@ export function APIKeyManager() {
           <div className="flex items-start space-x-3">
             <Shield className="w-5 h-5 text-green-600 mt-0.5" />
             <div className="text-sm text-green-800">
-              <p className="font-medium mb-1">Enhanced Security</p>
-              <p>Your API keys are now encrypted using AES-256 encryption and stored securely in your browser. Keys are validated and sanitized before storage.</p>
+              <p className="font-medium mb-1">Enhanced Security Features</p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>AES-256 encryption with secure key derivation</li>
+                <li>Input validation and sanitization</li>
+                <li>Rate limiting protection</li>
+                <li>XSS and injection attack prevention</li>
+                <li>Secure in-memory caching with expiration</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -183,7 +193,7 @@ export function APIKeyManager() {
                 <div className="flex items-center space-x-3">
                   <h4 className="font-medium text-gray-900">{apiKey.displayName}</h4>
                   <Badge variant="secondary" className="text-xs">Optional</Badge>
-                  {getKeyStatus(apiKey.name) && (
+                  {keyStatuses[apiKey.name] && (
                     <CheckCircle className="w-4 h-4 text-green-600" />
                   )}
                 </div>
@@ -226,10 +236,10 @@ export function APIKeyManager() {
         <div className="flex justify-end">
           <Button 
             onClick={handleSave} 
-            disabled={loading}
+            disabled={saving}
             className="bg-blue-600 hover:bg-blue-700"
           >
-            {loading ? 'Saving...' : 'Save API Keys'}
+            {saving ? 'Saving...' : 'Save API Keys'}
           </Button>
         </div>
       </div>
