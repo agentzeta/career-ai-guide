@@ -14,29 +14,29 @@ import { SidebarUserSection } from './sidebar/SidebarUserSection';
 
 export function AppSidebar() {
   return (
-    <Sidebar className="w-64 bg-gradient-to-b from-cyan-50 to-teal-50 border-r-2 border-cyan-200">
-      <SidebarHeader className="border-b border-cyan-200 bg-white/50 backdrop-blur-sm">
-        <div className="flex items-center space-x-2 px-3 py-3">
+    <Sidebar className="w-64 bg-white border-r-2 border-cyan-200 shadow-lg">
+      <SidebarHeader className="border-b border-cyan-200 bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm">
+        <div className="flex items-center space-x-3 px-3 py-4">
           <div className="relative">
-            <Sparkles className="text-cyan-600" size={28} />
+            <Sparkles className="text-cyan-600" size={32} />
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full animate-pulse"></div>
           </div>
           <div className="flex flex-col">
-            <span className="text-xl font-bold bg-gradient-to-r from-cyan-600 to-teal-600 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold bg-gradient-to-r from-cyan-600 via-teal-600 to-cyan-700 bg-clip-text text-transparent leading-tight tracking-tight">
               Your Talent
             </span>
-            <span className="text-xs text-cyan-500 font-medium">AI-Powered Career Growth</span>
+            <span className="text-xs text-cyan-500 font-medium tracking-wide">AI-Powered Career Growth</span>
           </div>
         </div>
       </SidebarHeader>
       
-      <SidebarContent className="bg-gradient-to-b from-cyan-50/50 to-teal-50/50">
+      <SidebarContent className="bg-white">
         <SidebarNavigation />
         <SidebarNewsFeed />
         <SidebarNewsletter />
       </SidebarContent>
       
-      <SidebarFooter className="border-t border-cyan-200 bg-white/30 backdrop-blur-sm">
+      <SidebarFooter className="border-t border-cyan-200 bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm">
         <SidebarUserSection />
       </SidebarFooter>
     </Sidebar>

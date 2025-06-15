@@ -15,8 +15,8 @@ interface JobMatch {
   type: 'full-time' | 'part-time' | 'contract' | 'remote';
   matchScore: number;
   salary: string;
-  postedDate: string;
-  keySkills: string[];
+  postedAt: string;
+  skills: string[];
   matchReasons: string[];
   difficultyLevel: 'entry' | 'mid' | 'senior';
 }
@@ -139,7 +139,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
                       </Badge>
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4 text-cyan-500" />
-                        {job.postedDate}
+                        {job.postedAt}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 mb-3">
@@ -161,7 +161,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-4">
-                  {job.keySkills?.map((skill, index) => (
+                  {job.skills?.map((skill, index) => (
                     <Badge key={index} variant="secondary" className="text-xs bg-gradient-to-r from-cyan-100 to-teal-100 text-cyan-700 border-cyan-200">
                       {skill}
                     </Badge>

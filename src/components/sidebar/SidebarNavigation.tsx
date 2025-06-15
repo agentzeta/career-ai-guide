@@ -87,7 +87,7 @@ export function SidebarNavigation() {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-blue-700 px-2 py-1">Navigation</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-cyan-600 px-2 py-1 font-semibold">Navigation</SidebarGroupLabel>
       <SidebarGroupContent className="overflow-hidden">
         <SidebarMenu>
           {navigationItems.map((item) => {
@@ -103,8 +103,8 @@ export function SidebarNavigation() {
                     to={item.url} 
                     className={`flex items-center gap-3 w-full min-w-0 px-3 py-2 rounded-lg transition-colors ${
                       isActive(item.url) 
-                        ? 'text-white bg-blue-600 font-medium' 
-                        : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'
+                        ? 'text-white bg-gradient-to-r from-cyan-500 to-teal-500 font-semibold shadow-md' 
+                        : 'text-cyan-600 bg-white hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 font-medium'
                     }`}
                   >
                     <Icon size={16} className="flex-shrink-0" />
