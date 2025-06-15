@@ -16,15 +16,15 @@ const NextStepsSection: React.FC = () => {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link to="/skills">
-            <Button className="bg-blue-600 hover:bg-blue-700">
+            <Button className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white">
               <Award className="w-4 h-4 mr-2" />
               Take Skills Assessment
             </Button>
           </Link>
-          <Link to="/learning-path">
-            <Button variant="outline">
+          <Link to="/interview">
+            <Button className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white">
               <BookOpen className="w-4 h-4 mr-2" />
-              Browse Learning Paths
+              Practice Interview Skills
             </Button>
           </Link>
         </div>

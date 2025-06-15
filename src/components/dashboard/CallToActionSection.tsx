@@ -16,7 +16,7 @@ export function CallToActionSection() {
       <Button 
         onClick={() => navigate('/skills')}
         size="lg"
-        className="px-8 py-3 font-medium"
+        className="px-8 py-3 font-medium bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white"
       >
         Start Skills Assessment
         <ArrowRight className="ml-2 w-5 h-5" />
