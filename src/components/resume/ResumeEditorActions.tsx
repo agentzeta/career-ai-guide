@@ -54,23 +54,23 @@ const ResumeEditorActions: React.FC<ResumeEditorActionsProps> = ({
 
   return (
     <>
-      <Button variant="outline" className="text-purple-600 border-purple-200">
+      <Button variant="outline" className="text-cyan-600 border-cyan-200 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:text-teal-700">
         <Palette className="w-4 h-4 mr-2" />
         Customize
       </Button>
       
-      <Button variant="outline" onClick={handleSave}>
+      <Button variant="outline" onClick={handleSave} className="border-cyan-200 text-cyan-600 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:text-teal-700">
         <Save className="w-4 h-4 mr-2" />
         Save
       </Button>
       
-      <Button variant="outline">
+      <Button variant="outline" className="border-cyan-200 text-cyan-600 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:text-teal-700">
         <Share2 className="w-4 h-4 mr-2" />
         Share
       </Button>
       
       <Button 
-        className="bg-blue-600 hover:bg-blue-700 text-white"
+        className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white"
         onClick={() => handleExport('pdf')}
       >
         <Download className="w-4 h-4 mr-2" />
