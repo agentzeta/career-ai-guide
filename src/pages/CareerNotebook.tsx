@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,9 @@ import {
   Bell,
   Edit,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Save,
+  X
 } from 'lucide-react';
 
 interface NotebookEntry {
@@ -26,6 +27,7 @@ interface NotebookEntry {
   date: Date;
   dueDate?: Date;
   priority?: 'low' | 'medium' | 'high';
+  url?: string;
 }
 
 interface CalendarEvent {
@@ -43,26 +45,34 @@ const CareerNotebook = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'links' | 'notes' | 'interviews' | 'reminders' | 'calendar'>('overview');
   
   // Form states
-  const [newTitle, setNewTitle] = useState('');
-  const [newContent, setNewContent] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    content: '',
+    url: '',
+    notes: '',
+    priority: 'medium' as 'low' | 'medium' | 'high'
+  });
+
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventType, setNewEventType] = useState<'interview' | 'meeting' | 'deadline'>('meeting');
+  const [newEventNotes, setNewEventNotes] = useState('');
 
   const addEntry = (type: NotebookEntry['type']) => {
-    if (!newTitle || !newContent) return;
+    if (!formData.title || (!formData.content && !formData.url)) return;
     
     const entry: NotebookEntry = {
       id: Date.now().toString(),
       type,
-      title: newTitle,
-      content: newContent,
+      title: formData.title,
+      content: formData.content || formData.url,
+      url: type === 'link' ? formData.url : undefined,
       date: new Date(),
-      priority: 'medium'
+      priority: formData.priority
     };
     
     setEntries([entry, ...entries]);
-    setNewTitle('');
-    setNewContent('');
+    resetForm();
   };
 
   const addEvent = () => {
@@ -72,11 +82,32 @@ const CareerNotebook = () => {
       id: Date.now().toString(),
       title: newEventTitle,
       date: selectedDate,
-      type: newEventType
+      type: newEventType,
+      notes: newEventNotes
     };
     
     setEvents([event, ...events]);
     setNewEventTitle('');
+    setNewEventNotes('');
+  };
+
+  const deleteEntry = (id: string) => {
+    setEntries(entries.filter(entry => entry.id !== id));
+  };
+
+  const deleteEvent = (id: string) => {
+    setEvents(events.filter(event => event.id !== id));
+  };
+
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      content: '',
+      url: '',
+      notes: '',
+      priority: 'medium'
+    });
+    setShowAddForm(false);
   };
 
   const getTypeIcon = (type: string) => {
@@ -103,6 +134,91 @@ const CareerNotebook = () => {
 
   const todaysEvents = events.filter(event => 
     event.date.toDateString() === new Date().toDateString()
+  );
+
+  const renderAddForm = (type: NotebookEntry['type']) => (
+    <Card className="mb-6 border-2 border-blue-200">
+      <CardHeader className="pb-4">
+        <CardTitle className="flex items-center justify-between">
+          <span>Add New {type.charAt(0).toUpperCase() + type.slice(1)}</span>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={resetForm}
+            className="text-gray-500 hover:text-gray-700"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Title *</label>
+          <Input
+            placeholder={`Enter ${type} title...`}
+            value={formData.title}
+            onChange={(e) => setFormData({...formData, title: e.target.value})}
+            className="w-full"
+          />
+        </div>
+        
+        {type === 'link' ? (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">URL *</label>
+            <Input
+              placeholder="https://example.com"
+              value={formData.url}
+              onChange={(e) => setFormData({...formData, url: e.target.value})}
+              className="w-full"
+            />
+          </div>
+        ) : (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {type === 'note' ? 'Content' : type === 'interview' ? 'Interview Details' : 'Reminder Details'} *
+            </label>
+            <Textarea
+              placeholder={`Enter ${type} details...`}
+              value={formData.content}
+              onChange={(e) => setFormData({...formData, content: e.target.value})}
+              className="min-h-32 w-full"
+            />
+          </div>
+        )}
+
+        {(type === 'reminder' || type === 'interview') && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+            <select
+              value={formData.priority}
+              onChange={(e) => setFormData({...formData, priority: e.target.value as 'low' | 'medium' | 'high'})}
+              className="w-full p-2 border border-gray-300 rounded-md"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        )}
+
+        <div className="flex gap-3">
+          <Button 
+            onClick={() => addEntry(type)}
+            disabled={!formData.title || (!formData.content && !formData.url)}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            <Save className="w-4 h-4 mr-2" />
+            Save {type.charAt(0).toUpperCase() + type.slice(1)}
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={resetForm}
+          >
+            Cancel
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 
   return (
@@ -243,119 +359,204 @@ const CareerNotebook = () => {
 
       {/* Links Tab */}
       {activeTab === 'links' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span className="flex items-center">
-                <LinkIcon className="w-5 h-5 mr-2" />
-                Saved Links
-              </span>
-              <Button 
-                onClick={() => addEntry('link')}
-                disabled={!newTitle || !newContent}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Save Link
-              </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                placeholder="Link title..."
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-              />
-              <Input
-                placeholder="URL..."
-                value={newContent}
-                onChange={(e) => setNewContent(e.target.value)}
-              />
-            </div>
-            
-            <div className="space-y-3">
-              {filterEntriesByType('link').map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <div>
-                    <h4 className="font-medium text-blue-900">{entry.title}</h4>
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold text-gray-900 flex items-center">
+              <LinkIcon className="w-5 h-5 mr-2" />
+              Saved Links
+            </h2>
+            <Button 
+              onClick={() => setShowAddForm(true)}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Link
+            </Button>
+          </div>
+
+          {showAddForm && renderAddForm('link')}
+          
+          <div className="space-y-3">
+            {filterEntriesByType('link').map((entry) => (
+              <Card key={entry.id} className="p-4 bg-blue-50 border border-blue-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-blue-900 mb-2">{entry.title}</h4>
                     <a 
-                      href={entry.content} 
+                      href={entry.url || entry.content} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-blue-600 hover:underline flex items-center"
                     >
-                      {entry.content}
+                      {entry.url || entry.content}
                       <ExternalLink className="w-3 h-3 ml-1" />
                     </a>
+                    <p className="text-xs text-gray-500 mt-1">{entry.date.toLocaleDateString()}</p>
                   </div>
-                  <Button variant="ghost" size="sm">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => deleteEntry(entry.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+              </Card>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Notes Tab */}
       {activeTab === 'notes' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span className="flex items-center">
-                <StickyNote className="w-5 h-5 mr-2" />
-                Notes
-              </span>
-              <Button 
-                onClick={() => addEntry('note')}
-                disabled={!newTitle || !newContent}
-                className="bg-green-600 hover:bg-green-700"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Note
-              </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-4">
-              <Input
-                placeholder="Note title..."
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-              />
-              <Textarea
-                placeholder="Write your note here..."
-                value={newContent}
-                onChange={(e) => setNewContent(e.target.value)}
-                className="min-h-32"
-              />
-            </div>
-            
-            <div className="space-y-3">
-              {filterEntriesByType('note').map((entry) => (
-                <div key={entry.id} className="p-4 bg-green-50 rounded-lg border border-green-200">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h4 className="font-medium text-green-900 mb-2">{entry.title}</h4>
-                      <p className="text-green-800">{entry.content}</p>
-                      <p className="text-sm text-green-600 mt-2">{entry.date.toLocaleDateString()}</p>
-                    </div>
-                    <div className="flex space-x-2">
-                      <Button variant="ghost" size="sm">
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold text-gray-900 flex items-center">
+              <StickyNote className="w-5 h-5 mr-2" />
+              Notes
+            </h2>
+            <Button 
+              onClick={() => setShowAddForm(true)}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Note
+            </Button>
+          </div>
+
+          {showAddForm && renderAddForm('note')}
+          
+          <div className="space-y-3">
+            {filterEntriesByType('note').map((entry) => (
+              <Card key={entry.id} className="p-4 bg-green-50 border border-green-200">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-green-900 mb-2">{entry.title}</h4>
+                    <p className="text-green-800 whitespace-pre-wrap">{entry.content}</p>
+                    <p className="text-xs text-gray-500 mt-2">{entry.date.toLocaleDateString()}</p>
                   </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => deleteEntry(entry.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interviews Tab */}
+      {activeTab === 'interviews' && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold text-gray-900 flex items-center">
+              <Video className="w-5 h-5 mr-2" />
+              Interview Notes
+            </h2>
+            <Button 
+              onClick={() => setShowAddForm(true)}
+              className="bg-purple-600 hover:bg-purple-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Interview
+            </Button>
+          </div>
+
+          {showAddForm && renderAddForm('interview')}
+          
+          <div className="space-y-3">
+            {filterEntriesByType('interview').map((entry) => (
+              <Card key={entry.id} className="p-4 bg-purple-50 border border-purple-200">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h4 className="font-medium text-purple-900">{entry.title}</h4>
+                      {entry.priority && (
+                        <Badge className={
+                          entry.priority === 'high' ? 'bg-red-100 text-red-800' :
+                          entry.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-gray-100 text-gray-800'
+                        }>
+                          {entry.priority}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-purple-800 whitespace-pre-wrap">{entry.content}</p>
+                    <p className="text-xs text-gray-500 mt-2">{entry.date.toLocaleDateString()}</p>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => deleteEntry(entry.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Reminders Tab */}
+      {activeTab === 'reminders' && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold text-gray-900 flex items-center">
+              <Bell className="w-5 h-5 mr-2" />
+              Reminders
+            </h2>
+            <Button 
+              onClick={() => setShowAddForm(true)}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Reminder
+            </Button>
+          </div>
+
+          {showAddForm && renderAddForm('reminder')}
+          
+          <div className="space-y-3">
+            {filterEntriesByType('reminder').map((entry) => (
+              <Card key={entry.id} className="p-4 bg-orange-50 border border-orange-200">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h4 className="font-medium text-orange-900">{entry.title}</h4>
+                      {entry.priority && (
+                        <Badge className={
+                          entry.priority === 'high' ? 'bg-red-100 text-red-800' :
+                          entry.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-gray-100 text-gray-800'
+                        }>
+                          {entry.priority}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-orange-800 whitespace-pre-wrap">{entry.content}</p>
+                    <p className="text-xs text-gray-500 mt-2">{entry.date.toLocaleDateString()}</p>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => deleteEntry(entry.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Calendar Tab */}
@@ -383,20 +584,36 @@ const CareerNotebook = () => {
               <CardTitle>Add Event</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Input
-                placeholder="Event title..."
-                value={newEventTitle}
-                onChange={(e) => setNewEventTitle(e.target.value)}
-              />
-              <select
-                value={newEventType}
-                onChange={(e) => setNewEventType(e.target.value as any)}
-                className="w-full p-2 border border-gray-300 rounded-md"
-              >
-                <option value="meeting">Meeting</option>
-                <option value="interview">Interview</option>
-                <option value="deadline">Deadline</option>
-              </select>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Event Title *</label>
+                <Input
+                  placeholder="Event title..."
+                  value={newEventTitle}
+                  onChange={(e) => setNewEventTitle(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Event Type</label>
+                <select
+                  value={newEventType}
+                  onChange={(e) => setNewEventType(e.target.value as any)}
+                  className="w-full p-2 border border-gray-300 rounded-md"
+                >
+                  <option value="meeting">Meeting</option>
+                  <option value="interview">Interview</option>
+                  <option value="deadline">Deadline</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                <Textarea
+                  placeholder="Additional notes..."
+                  value={newEventNotes}
+                  onChange={(e) => setNewEventNotes(e.target.value)}
+                  className="w-full"
+                />
+              </div>
               <Button 
                 onClick={addEvent}
                 disabled={!newEventTitle || !selectedDate}
@@ -416,8 +633,21 @@ const CareerNotebook = () => {
                     .filter(event => event.date.toDateString() === selectedDate.toDateString())
                     .map((event) => (
                       <div key={event.id} className="p-3 bg-purple-50 rounded-lg border border-purple-200 mb-2">
-                        <h5 className="font-medium text-purple-900">{event.title}</h5>
-                        <Badge variant="secondary">{event.type}</Badge>
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h5 className="font-medium text-purple-900">{event.title}</h5>
+                            <Badge variant="secondary" className="mt-1">{event.type}</Badge>
+                            {event.notes && <p className="text-sm text-gray-600 mt-1">{event.notes}</p>}
+                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => deleteEvent(event.id)}
+                            className="text-red-600 hover:text-red-800"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </div>
                     ))
                   }

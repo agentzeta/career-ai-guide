@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,8 @@ import {
   Wrench,
   Notebook,
   User,
-  LogOut
+  LogOut,
+  Users
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -42,13 +44,14 @@ const Navigation = () => {
   };
 
   const navigation = [
-    { name: 'Create Learning Path', href: '/learning-path', icon: Target },
     { name: 'Assess Your Skills', href: '/skills', icon: Award },
-    { name: 'Interview', href: '/interview', icon: Video },
-    { name: 'Resources', href: '/learning-resources', icon: BookOpen },
-    { name: 'Browse Jobs & Apply', href: '/jobs', icon: Briefcase },
+    { name: 'Create Learning Path', href: '/learning-path', icon: Target },
+    { name: 'Interview Practice', href: '/interview', icon: Video },
     { name: 'Career Tools', href: '/resume-builder', icon: Wrench },
+    { name: 'Browse Jobs & Apply', href: '/jobs', icon: Briefcase },
+    { name: 'Learning Resources', href: '/learning-resources', icon: BookOpen },
     { name: 'My Career Notebook', href: '/career-notebook', icon: Notebook },
+    { name: 'Community', href: '/community', icon: Users },
   ];
 
   const isActive = (path: string) => location.pathname === path;
@@ -65,7 +68,7 @@ const Navigation = () => {
           {/* Logo and Home Button */}
           <div className="flex items-center space-x-4">
             <Link to="/dashboard" className="flex items-center space-x-2">
-              <Brain className="text-black" size={24} />
+              <Brain className="text-blue-600" size={24} />
               <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
             </Link>
             
@@ -76,8 +79,8 @@ const Navigation = () => {
                 size="sm"
                 className={`${
                   isActive('/dashboard') 
-                    ? 'bg-black text-white' 
-                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                    : 'border-gray-300 text-gray-700 hover:bg-blue-50 hover:border-blue-300'
                 }`}
               >
                 <Home size={16} className="mr-2" />
@@ -96,8 +99,8 @@ const Navigation = () => {
                   to={item.href}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     isActive(item.href)
-                      ? 'bg-gray-100 text-black'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                      : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                   }`}
                 >
                   <Icon size={16} />
@@ -149,8 +152,8 @@ const Navigation = () => {
                 to="/dashboard"
                 className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
                   isActive('/dashboard')
-                    ? 'bg-gray-100 text-black'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    ? 'bg-blue-100 text-blue-800'
+                    : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                 }`}
                 onClick={() => setIsOpen(false)}
               >
@@ -166,8 +169,8 @@ const Navigation = () => {
                     to={item.href}
                     className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
                       isActive(item.href)
-                        ? 'bg-gray-100 text-black'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                     }`}
                     onClick={() => setIsOpen(false)}
                   >

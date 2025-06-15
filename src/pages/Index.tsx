@@ -77,20 +77,20 @@ const Index = () => {
 
     const quickActions = [
       {
-        title: "Skills Assessment",
+        title: "Assess Your Skills",
         description: "Evaluate your current skills and get personalized insights",
         buttonText: "Get Started",
         icon: Award,
         href: "/skills",
-        gradient: "from-blue-500 to-cyan-500"
+        gradient: "from-blue-400 to-blue-500"
       },
       {
-        title: "Learning Path", 
+        title: "Create Learning Path", 
         description: "Create a personalized learning journey",
         buttonText: "Start Learning",
-        icon: BookOpen,
+        icon: Target,
         href: "/learning-path",
-        gradient: "from-green-500 to-emerald-500"
+        gradient: "from-emerald-400 to-emerald-500"
       },
       {
         title: "Interview Practice",
@@ -98,7 +98,7 @@ const Index = () => {
         buttonText: "Practice Now",
         icon: Video,
         href: "/interview",
-        gradient: "from-purple-500 to-pink-500"
+        gradient: "from-purple-400 to-purple-500"
       },
       {
         title: "Build Resume",
@@ -106,15 +106,15 @@ const Index = () => {
         buttonText: "Build Resume",
         icon: FileText,
         href: "/resume-builder",
-        gradient: "from-orange-500 to-red-500"
+        gradient: "from-orange-400 to-orange-500"
       },
       {
-        title: "Apply to Jobs",
+        title: "Browse Jobs & Apply",
         description: "Discover and apply to personalized job opportunities",
         buttonText: "Browse Jobs",
         icon: Briefcase,
         href: "/jobs",
-        gradient: "from-indigo-500 to-purple-500"
+        gradient: "from-indigo-400 to-indigo-500"
       }
     ];
 
@@ -135,21 +135,21 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Quick Actions Grid - 5 items */}
+        {/* Quick Actions Grid - 5 items with proper visual alignment */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
           {quickActions.map((action, index) => {
             const Icon = action.icon;
             return (
-              <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer">
+              <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-300">
                 <div className="text-center">
                   <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{action.title}</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
                   <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
                   <Button 
                     onClick={() => navigate(action.href)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg w-full group-hover:bg-gradient-to-r group-hover:from-blue-500 group-hover:to-blue-600"
+                    className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full transition-colors"
                   >
                     {action.buttonText}
                     <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
