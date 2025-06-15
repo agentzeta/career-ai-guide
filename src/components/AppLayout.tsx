@@ -11,7 +11,7 @@ interface AppLayoutProps {
 const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gray-50">
+      <div className="min-h-screen flex w-full bg-gradient-to-br from-cyan-50/30 to-teal-50/30">
         <AppSidebar />
         <SidebarInset className="flex-1">
           <div className="flex flex-col min-h-screen">
@@ -19,15 +19,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             <Navigation />
             
             {/* Main Content with top padding for fixed navigation */}
-            <main className="flex-1 pt-16 p-6 bg-white">
+            <main className="flex-1 pt-16 p-6 bg-white/60 backdrop-blur-sm">
               <div className="max-w-7xl mx-auto">
                 {children}
               </div>
             </main>
             
-            <footer className="bg-gray-50 border-t border-gray-200 py-4 px-6">
-              <div className="max-w-7xl mx-auto text-center text-sm text-gray-500">
-                © 2024 CareerAI Pro. Empowering careers with AI intelligence.
+            <footer className="bg-gradient-to-r from-cyan-50 to-teal-50 border-t-2 border-cyan-200 py-4 px-6">
+              <div className="max-w-7xl mx-auto text-center text-sm text-cyan-700">
+                © 2024 Your Talent. Empowering careers with AI intelligence.
               </div>
             </footer>
           </div>

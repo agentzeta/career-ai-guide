@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { 
-  Brain, 
+  Sparkles, 
   Menu, 
   X,
   Home,
@@ -43,7 +43,7 @@ const Navigation = () => {
     }
   };
 
-  // Navigation items in the correct sequence
+  // Navigation items with light turquoise theme
   const navigation = [
     { name: 'Home', href: '/dashboard', icon: Home },
     { name: 'Assess Your Skills', href: '/skills', icon: Award },
@@ -70,14 +70,22 @@ const Navigation = () => {
                       'User';
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-cyan-200 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link to="/dashboard" className="flex items-center space-x-2">
-              <Brain className="text-blue-600" size={24} />
-              <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
+            <Link to="/dashboard" className="flex items-center space-x-3 group">
+              <div className="relative">
+                <Sparkles className="text-cyan-600 group-hover:text-teal-600 transition-colors" size={28} />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full animate-pulse"></div>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xl font-bold bg-gradient-to-r from-cyan-600 to-teal-600 bg-clip-text text-transparent group-hover:from-teal-600 group-hover:to-cyan-600 transition-all">
+                  Your Talent
+                </span>
+                <span className="text-xs text-cyan-500 font-medium hidden sm:block">AI-Powered Career Growth</span>
+              </div>
             </Link>
           </div>
 
@@ -90,10 +98,10 @@ const Navigation = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     active
-                      ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                      : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
+                      ? 'bg-gradient-to-r from-cyan-100 to-teal-100 text-cyan-800 border-2 border-cyan-300 shadow-md'
+                      : 'text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:border-2 hover:border-cyan-200 border-2 border-transparent'
                   }`}
                 >
                   <Icon size={16} />
@@ -106,9 +114,9 @@ const Navigation = () => {
           {/* User Menu */}
           <div className="hidden lg:flex items-center space-x-4">
             {user && (
-              <div className="flex items-center space-x-2">
-                <User size={16} className="text-gray-600" />
-                <span className="text-sm text-gray-600">
+              <div className="flex items-center space-x-2 px-3 py-1 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-lg border border-cyan-200">
+                <User size={16} className="text-cyan-600" />
+                <span className="text-sm text-cyan-700 font-medium">
                   {displayName}
                 </span>
               </div>
@@ -117,7 +125,7 @@ const Navigation = () => {
               variant="ghost"
               size="sm"
               onClick={handleSignOut}
-              className="text-gray-600 hover:text-gray-900"
+              className="text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 border-2 border-transparent hover:border-cyan-200 transition-all"
             >
               <LogOut size={16} className="mr-2" />
               Sign Out
@@ -130,6 +138,7 @@ const Navigation = () => {
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(!isOpen)}
+              className="text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50"
             >
               {isOpen ? <X size={20} /> : <Menu size={20} />}
             </Button>
@@ -139,7 +148,7 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="lg:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 border-t border-gray-200">
+            <div className="px-2 pt-2 pb-3 space-y-1 border-t-2 border-cyan-200 bg-gradient-to-b from-cyan-50/80 to-teal-50/80 backdrop-blur-sm">
               {navigation.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -147,10 +156,10 @@ const Navigation = () => {
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-base font-medium transition-all ${
                       active
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
+                        ? 'bg-gradient-to-r from-cyan-100 to-teal-100 text-cyan-800 border border-cyan-300'
+                        : 'text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:border hover:border-cyan-200'
                     }`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -159,15 +168,16 @@ const Navigation = () => {
                   </Link>
                 );
               })}
-              <div className="border-t border-gray-200 pt-2 mt-2">
+              <div className="border-t-2 border-cyan-200 pt-2 mt-2">
                 {user && (
-                  <div className="px-3 py-2 text-sm text-gray-600">
+                  <div className="px-3 py-2 text-sm text-cyan-700 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-lg mx-1 mb-2 border border-cyan-200">
+                    <User size={16} className="inline mr-2" />
                     {displayName}
                   </div>
                 )}
                 <Button
                   variant="ghost"
-                  className="w-full justify-start text-gray-600 hover:text-gray-900"
+                  className="w-full justify-start text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50"
                   onClick={() => {
                     handleSignOut();
                     setIsOpen(false);
