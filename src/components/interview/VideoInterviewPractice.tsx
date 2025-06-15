@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Brain, Video, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Brain, Video } from 'lucide-react';
 import { useVideoRecording } from '@/hooks/useVideoRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
 import VideoRecordingDisplay from './VideoRecordingDisplay';
 import QuestionDisplay from './QuestionDisplay';
+import InterviewQAChat from './InterviewQAChat';
 import { useToast } from '@/hooks/use-toast';
 
 interface VideoInterviewPracticeProps {
@@ -67,7 +68,6 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
   const [interviewStarted, setInterviewStarted] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisResults | null>(null);
-  const [showQA, setShowQA] = useState(false);
   const { toast } = useToast();
   
   const {
@@ -231,34 +231,8 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                   </div>
                 )}
 
-                {/* Q&A Section */}
-                <div className="border border-gray-200 rounded-lg">
-                  <button
-                    onClick={() => setShowQA(!showQA)}
-                    className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <MessageCircle className="w-5 h-5 text-blue-600" />
-                      <h3 className="font-medium text-gray-900">Questions & Answers</h3>
-                    </div>
-                    {showQA ? (
-                      <ChevronUp className="w-5 h-5 text-gray-500" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-500" />
-                    )}
-                  </button>
-                  
-                  {showQA && (
-                    <div className="border-t border-gray-200 p-4 space-y-4">
-                      {FAQ_ITEMS.map((item, index) => (
-                        <div key={index} className="border-b border-gray-100 last:border-b-0 pb-4 last:pb-0">
-                          <h4 className="font-medium text-gray-900 mb-2">{item.question}</h4>
-                          <p className="text-gray-700 text-sm leading-relaxed">{item.answer}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                {/* Interactive Q&A Section */}
+                <InterviewQAChat analysisResults={analysisResults} />
 
                 {/* Detailed Analysis */}
                 {analysisResults.analysis && (
