@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
@@ -133,7 +132,7 @@ const ResumeBuilder = () => {
         </div>
         
         {selectedTool === 'cover-letter' && <CoverLetterBuilder />}
-        {selectedTool === 'resume-analyzer' && <AIResumeAnalyzer />}
+        {selectedTool === 'resume-analyzer' && <AIResumeAnalyzer resumeData={{}} />}
         {selectedTool === 'portfolio' && <PortfolioShowcase />}
       </div>
     );
