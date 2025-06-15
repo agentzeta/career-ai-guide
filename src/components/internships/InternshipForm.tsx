@@ -183,6 +183,15 @@ const InternshipForm: React.FC = () => {
       return;
     }
 
+    if (!formData.coverLetter || formData.coverLetter.trim() === '') {
+      toast({
+        title: "Cover Letter Required",
+        description: "Please write a cover letter to continue.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -283,13 +292,19 @@ const InternshipForm: React.FC = () => {
   };
 
   return (
-    <Card className="p-8 bg-gradient-to-br from-white to-gray-50/50 border-0 shadow-lg">
-      <form onSubmit={handleSubmit} className="space-y-10">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent mb-2">
+    <Card className="p-10 bg-gradient-to-br from-white via-gray-50/30 to-indigo-50/20 border-0 shadow-2xl rounded-3xl">
+      <form onSubmit={handleSubmit} className="space-y-12">
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl shadow-lg mb-4">
+            <span className="text-2xl">🚀</span>
+          </div>
+          <h2 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 bg-clip-text text-transparent mb-3">
             Internship Application
           </h2>
-          <p className="text-gray-600">Tell us about yourself and your aspirations</p>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Tell us about yourself and your aspirations. We'll help you find the perfect internship opportunity.
+          </p>
+          <div className="w-24 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto"></div>
         </div>
 
         <PersonalInfoSection 
@@ -347,15 +362,16 @@ const InternshipForm: React.FC = () => {
         />
 
         {/* Terms and Conditions */}
-        <div className="space-y-4">
-          <div className="flex items-start space-x-2">
+        <div className="space-y-6 p-6 bg-white/70 rounded-2xl border border-gray-200">
+          <div className="flex items-start space-x-3">
             <Checkbox
               id="termsAccepted"
               checked={formData.termsAccepted}
               onCheckedChange={(checked) => handleInputChange('termsAccepted', checked)}
               required
+              className="mt-1"
             />
-            <Label htmlFor="termsAccepted" className="text-sm leading-relaxed">
+            <Label htmlFor="termsAccepted" className="text-sm leading-relaxed text-gray-700">
               I agree to the Terms and Conditions and Privacy Policy. I consent to sharing my information 
               with Your Talent and partner companies for internship matching purposes. *
             </Label>
@@ -366,9 +382,19 @@ const InternshipForm: React.FC = () => {
           type="submit" 
           size="lg" 
           disabled={submitting}
-          className="w-full bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-semibold py-4 text-lg"
+          className="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:from-indigo-700 hover:via-purple-700 hover:to-cyan-700 text-white font-bold py-6 text-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
         >
-          {submitting ? 'Submitting...' : 'Submit Application 🚀'}
+          {submitting ? (
+            <div className="flex items-center space-x-3">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <span>Submitting Your Application...</span>
+            </div>
+          ) : (
+            <div className="flex items-center space-x-3">
+              <span>Submit Application</span>
+              <span className="text-2xl">🚀</span>
+            </div>
+          )}
         </Button>
       </form>
     </Card>
