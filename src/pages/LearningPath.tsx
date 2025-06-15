@@ -19,12 +19,16 @@ import {
   Star,
   TrendingUp,
   Award,
-  CheckCircle
+  CheckCircle,
+  Brain,
+  Zap,
+  Calendar,
+  BarChart3
 } from 'lucide-react';
 
 const LearningPath = () => {
-  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(false);
-  const [showModules, setShowModules] = useState(false);
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(true); // Changed to true to show content
+  const [showModules, setShowModules] = useState(true); // Changed to true to show modules
 
   const handleTakeAssessment = () => {
     console.log('Taking assessment...');
@@ -87,26 +91,63 @@ const LearningPath = () => {
     {
       icon: BookOpen,
       label: 'Modules Completed',
-      value: '0/3',
+      value: '1/3',
       color: 'text-blue-600'
     },
     {
       icon: Clock,
       label: 'Study Time',
-      value: '0 hrs',
+      value: '42 hrs',
       color: 'text-green-600'
     },
     {
       icon: Trophy,
       label: 'Achievements',
-      value: '0',
+      value: '3',
       color: 'text-purple-600'
     },
     {
       icon: Target,
       label: 'Current Streak',
-      value: '0 days',
+      value: '7 days',
       color: 'text-orange-600'
+    }
+  ];
+
+  const weeklyGoals = [
+    { day: 'Mon', completed: true, lessons: 2 },
+    { day: 'Tue', completed: true, lessons: 1 },
+    { day: 'Wed', completed: false, lessons: 0 },
+    { day: 'Thu', completed: false, lessons: 0 },
+    { day: 'Fri', completed: false, lessons: 0 },
+    { day: 'Sat', completed: false, lessons: 0 },
+    { day: 'Sun', completed: false, lessons: 0 }
+  ];
+
+  const achievements = [
+    {
+      id: 1,
+      title: 'First Steps',
+      description: 'Complete your first lesson',
+      icon: Star,
+      earned: true,
+      date: '2 days ago'
+    },
+    {
+      id: 2,
+      title: 'Week Warrior',
+      description: 'Complete 7 consecutive days of learning',
+      icon: Calendar,
+      earned: true,
+      date: '1 day ago'
+    },
+    {
+      id: 3,
+      title: 'Module Master',
+      description: 'Complete your first learning module',
+      icon: Trophy,
+      earned: false,
+      date: null
     }
   ];
 
@@ -150,11 +191,39 @@ const LearningPath = () => {
 
           <ProgressTracker 
             totalLessons={54}
-            completedLessons={0}
-            currentStreak={0}
+            completedLessons={8}
+            currentStreak={7}
             weeklyGoal={10}
-            weeklyProgress={0}
+            weeklyProgress={3}
           />
+
+          {/* Weekly Progress Chart */}
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <BarChart3 className="w-6 h-6 text-blue-600" />
+                <h2 className="text-xl font-semibold text-gray-900">This Week's Progress</h2>
+              </div>
+              <Badge variant="secondary" className="bg-blue-50 text-blue-800">
+                3/10 lessons completed
+              </Badge>
+            </div>
+            
+            <div className="grid grid-cols-7 gap-2">
+              {weeklyGoals.map((day, index) => (
+                <div key={index} className="text-center">
+                  <div className={`w-full h-16 mb-2 rounded-lg border-2 flex items-center justify-center font-bold ${
+                    day.completed 
+                      ? 'bg-green-100 border-green-300 text-green-800' 
+                      : 'bg-gray-50 border-gray-200 text-gray-400'
+                  }`}>
+                    {day.lessons > 0 ? day.lessons : '-'}
+                  </div>
+                  <div className="text-sm text-gray-600">{day.day}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
 
           {/* Learning Modules */}
           {showModules && (
@@ -172,24 +241,84 @@ const LearningPath = () => {
             </div>
           )}
 
+          {/* AI Recommendations */}
+          <Card className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                <Brain className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900">AI Learning Recommendations</h3>
+                <p className="text-gray-600">Personalized suggestions based on your progress</p>
+              </div>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="bg-white/70 p-4 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Zap className="w-4 h-4 text-orange-500" />
+                  <span className="font-medium text-gray-900">Focus Area</span>
+                </div>
+                <p className="text-sm text-gray-700">Spend more time on JavaScript array methods and async programming concepts.</p>
+              </div>
+              
+              <div className="bg-white/70 p-4 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-4 h-4 text-green-500" />
+                  <span className="font-medium text-gray-900">Next Steps</span>
+                </div>
+                <p className="text-sm text-gray-700">Consider exploring React Hooks in depth after completing the current module.</p>
+              </div>
+            </div>
+          </Card>
+
           <InspireMeSection />
           <ExploreNewSection />
 
           {/* Achievement Gallery */}
           <Card className="p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-            <div className="text-center space-y-6">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
-                <Award className="w-8 h-8 text-purple-600" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-semibold text-gray-900 mb-2">Achievement Gallery</h3>
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
+                  <Award className="w-8 h-8 text-purple-600" />
+                </div>
+                <h3 className="text-2xl font-semibold text-gray-900">Achievement Gallery</h3>
                 <p className="text-gray-600 max-w-2xl mx-auto">
                   Complete modules and challenges to unlock achievements and showcase your progress
                 </p>
               </div>
-              <div className="text-center py-8">
-                <div className="text-gray-500 mb-4">No achievements yet</div>
-                <p className="text-sm text-gray-400">Start learning to earn your first achievement!</p>
+              
+              <div className="grid md:grid-cols-3 gap-4">
+                {achievements.map((achievement) => {
+                  const Icon = achievement.icon;
+                  return (
+                    <div key={achievement.id} className={`p-4 rounded-lg border-2 ${
+                      achievement.earned 
+                        ? 'bg-white border-purple-200 shadow-sm' 
+                        : 'bg-gray-50 border-gray-200 opacity-60'
+                    }`}>
+                      <div className="text-center space-y-3">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto ${
+                          achievement.earned ? 'bg-purple-100' : 'bg-gray-200'
+                        }`}>
+                          <Icon className={`w-6 h-6 ${
+                            achievement.earned ? 'text-purple-600' : 'text-gray-400'
+                          }`} />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{achievement.title}</h4>
+                          <p className="text-sm text-gray-600">{achievement.description}</p>
+                          {achievement.earned && achievement.date && (
+                            <p className="text-xs text-purple-600 mt-2">Earned {achievement.date}</p>
+                          )}
+                        </div>
+                        {achievement.earned && (
+                          <CheckCircle className="w-5 h-5 text-green-500 mx-auto" />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </Card>

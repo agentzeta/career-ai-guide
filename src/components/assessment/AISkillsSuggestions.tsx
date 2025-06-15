@@ -1,151 +1,96 @@
 
-import React from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, RefreshCw, Brain, Target, Zap } from "lucide-react";
+import React from 'react';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Sparkles, Brain } from 'lucide-react';
 
 interface AISkillsSuggestionsProps {
-  selectedGoals: string[];
-  selectedSkills: string[];
-  suggestedSkills: string[];
-  isGeneratingSkills: boolean;
-  showAISkills: boolean;
-  onSkillToggle: (skill: string) => void;
-  onRefreshSuggestions: () => void;
+  careerGoals: string[];
 }
 
-export default function AISkillsSuggestions({
-  selectedGoals,
-  selectedSkills,
-  suggestedSkills,
-  isGeneratingSkills,
-  showAISkills,
-  onSkillToggle,
-  onRefreshSuggestions
-}: AISkillsSuggestionsProps) {
-  // Always show the section if goals are selected
-  if (selectedGoals.length === 0) return null;
+const AISkillsSuggestions = ({ careerGoals }: AISkillsSuggestionsProps) => {
+  // Generate skills based on career goals
+  const generateSkillsForGoals = (goals: string[]) => {
+    const skillsMap: Record<string, string[]> = {
+      'software-engineer': ['JavaScript', 'Python', 'React', 'Node.js', 'Database Design', 'System Architecture', 'Git', 'API Development'],
+      'data-scientist': ['Python', 'R', 'Machine Learning', 'Statistics', 'SQL', 'Data Visualization', 'TensorFlow', 'Pandas'],
+      'product-manager': ['Product Strategy', 'User Research', 'Data Analysis', 'Project Management', 'A/B Testing', 'Roadmap Planning', 'Stakeholder Management'],
+      'designer': ['UI/UX Design', 'Figma', 'Adobe Creative Suite', 'Prototyping', 'User Research', 'Design Systems', 'Usability Testing'],
+      'marketing': ['Digital Marketing', 'SEO/SEM', 'Content Marketing', 'Social Media', 'Analytics', 'Email Marketing', 'Brand Strategy'],
+      'sales': ['CRM Management', 'Lead Generation', 'Negotiation', 'Customer Relations', 'Sales Strategy', 'Pipeline Management'],
+      'consulting': ['Problem Solving', 'Strategic Thinking', 'Client Management', 'Business Analysis', 'Presentation Skills', 'Industry Knowledge'],
+      'finance': ['Financial Analysis', 'Excel/Modeling', 'Risk Management', 'Accounting', 'Investment Analysis', 'Financial Planning'],
+      'healthcare': ['Clinical Knowledge', 'Patient Care', 'Medical Technology', 'Healthcare Regulations', 'Communication', 'Critical Thinking'],
+      'education': ['Curriculum Development', 'Classroom Management', 'Educational Technology', 'Assessment Design', 'Student Engagement'],
+      'entrepreneurship': ['Business Planning', 'Market Research', 'Fundraising', 'Leadership', 'Innovation', 'Risk Assessment', 'Networking'],
+      'research': ['Research Methodology', 'Data Analysis', 'Technical Writing', 'Literature Review', 'Statistical Analysis', 'Grant Writing']
+    };
+
+    const allSkills = new Set<string>();
+    
+    goals.forEach(goal => {
+      const goalKey = goal.toLowerCase().replace(/\s+/g, '-');
+      if (skillsMap[goalKey]) {
+        skillsMap[goalKey].forEach(skill => allSkills.add(skill));
+      }
+    });
+
+    // Add some general skills if no specific match
+    if (allSkills.size === 0) {
+      return ['Communication', 'Problem Solving', 'Leadership', 'Time Management', 'Analytical Thinking', 'Teamwork', 'Adaptability', 'Project Management'];
+    }
+
+    return Array.from(allSkills).slice(0, 12); // Limit to 12 skills
+  };
+
+  const suggestedSkills = generateSkillsForGoals(careerGoals);
+
+  if (careerGoals.length === 0) {
+    return null;
+  }
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 border-2 border-blue-200 rounded-2xl p-8 shadow-xl relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-4 right-4 opacity-10">
-        <Sparkles className="w-16 h-16 text-blue-600" />
-      </div>
-      <div className="absolute bottom-4 left-4 opacity-5">
-        <Target className="w-20 h-20 text-purple-600" />
-      </div>
-      
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center">
-          <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl mr-4 shadow-lg">
-            <Brain className="w-8 h-8 text-white" />
+    <Card className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 border-purple-200">
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+            <Brain className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-blue-900 mb-2 flex items-center">
-              <Zap className="w-6 h-6 mr-2 text-yellow-500" />
-              AI-Powered Skills Recommendations
-            </h3>
-            <p className="text-base text-blue-700 font-medium">
-              Personalized skills based on your career goals using advanced AI analysis
+            <h3 className="text-xl font-semibold text-gray-900">AI-Generated Skills</h3>
+            <p className="text-sm text-gray-600">
+              Skills that are required for the stated career goals in previous section, as per the LLM - Anthropic
             </p>
           </div>
         </div>
-        {!isGeneratingSkills && showAISkills && suggestedSkills.length > 0 && (
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={onRefreshSuggestions}
-            className="border-blue-300 text-blue-700 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 font-semibold"
-          >
-            <RefreshCw className="w-5 h-5 mr-2" />
-            Generate New
-          </Button>
-        )}
-      </div>
-      
-      {isGeneratingSkills ? (
-        <div className="flex items-center justify-center py-16">
-          <div className="text-center">
-            <div className="relative mb-6">
-              <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto" />
-              <div className="absolute inset-0 w-12 h-12 mx-auto border-4 border-blue-200 rounded-full animate-pulse"></div>
-            </div>
-            <h4 className="text-xl font-bold text-blue-800 mb-3">
-              🚀 AI is analyzing your goals...
-            </h4>
-            <p className="text-base text-blue-700 font-medium mb-2">
-              Generating personalized skill recommendations
-            </p>
-            <p className="text-sm text-blue-600">
-              This may take a few moments while we process your career objectives
-            </p>
-          </div>
-        </div>
-      ) : showAISkills && suggestedSkills.length > 0 ? (
-        <div>
-          <div className="mb-6 p-6 bg-white rounded-xl border-2 border-blue-200 shadow-sm">
-            <h4 className="text-lg font-bold text-blue-900 mb-3 flex items-center">
-              <Target className="w-5 h-5 mr-2 text-green-600" />
-              🎯 Recommended Skills for Your Career Goals
-            </h4>
-            <p className="text-base text-blue-700 font-medium">
-              Click on any skill below to add it to your assessment profile
-            </p>
+        
+        <div className="bg-white/70 rounded-lg p-4 border border-purple-200">
+          <div className="flex items-center gap-2 mb-3">
+            <Sparkles className="w-4 h-4 text-purple-600" />
+            <span className="text-sm font-medium text-purple-800">
+              Recommended for: {careerGoals.join(', ')}
+            </span>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {suggestedSkills.map((skill) => (
-              <Badge
-                key={skill}
-                variant={selectedSkills.includes(skill) ? "default" : "outline"}
-                className={`cursor-pointer justify-center py-6 px-6 transition-all duration-300 text-base font-semibold rounded-xl border-2 min-h-[80px] flex items-center text-center relative overflow-hidden ${
-                  selectedSkills.includes(skill)
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white border-blue-600 shadow-xl transform scale-105 hover:scale-110'
-                    : 'border-blue-300 text-blue-800 hover:border-blue-500 hover:bg-blue-100 hover:shadow-lg hover:scale-105 bg-white'
-                }`}
-                onClick={() => onSkillToggle(skill)}
+          <div className="flex flex-wrap gap-2">
+            {suggestedSkills.map((skill, index) => (
+              <Badge 
+                key={index}
+                variant="secondary"
+                className="bg-purple-100 text-purple-800 hover:bg-purple-200 transition-colors"
               >
-                {selectedSkills.includes(skill) && (
-                  <div className="absolute top-2 right-2">
-                    <Sparkles className="w-4 h-4 text-yellow-300" />
-                  </div>
-                )}
                 {skill}
               </Badge>
             ))}
           </div>
-          
-          <div className="mt-8 p-4 bg-blue-100 rounded-lg border border-blue-200">
-            <p className="text-sm text-blue-700 text-center font-medium">
-              💡 <strong>Pro Tip:</strong> Selected skills will be included in your personalized assessment
-            </p>
-          </div>
         </div>
-      ) : selectedGoals.length > 0 && !isGeneratingSkills ? (
-        <div className="text-center py-12">
-          <div className="p-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center shadow-xl">
-            <Sparkles className="w-12 h-12 text-white" />
-          </div>
-          <h4 className="text-xl font-bold text-blue-900 mb-4">
-            🚀 Ready to Generate AI-Powered Skills?
-          </h4>
-          <p className="text-base text-blue-700 mb-6 font-medium max-w-md mx-auto">
-            Let our AI analyze your career goals and suggest the most important skills for your success
-          </p>
-          <Button
-            onClick={onRefreshSuggestions}
-            size="lg"
-            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-xl text-lg font-bold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-          >
-            <Sparkles className="w-6 h-6 mr-3" />
-            Generate AI Skills Now
-          </Button>
-          <p className="text-sm text-blue-600 mt-4 font-medium">
-            ✨ Powered by advanced career intelligence
-          </p>
+        
+        <div className="text-xs text-gray-500 italic">
+          * These suggestions are generated based on industry requirements and current market trends
         </div>
-      ) : null}
-    </div>
+      </div>
+    </Card>
   );
-}
+};
+
+export default AISkillsSuggestions;

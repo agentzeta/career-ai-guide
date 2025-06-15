@@ -1,278 +1,259 @@
 
-import React, { useState, useEffect } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { useAIOrchestrator } from "@/hooks/useAIOrchestrator";
-import { Loader2 } from "lucide-react";
-import GoalsSection from "./GoalsSection";
-import AISkillsSuggestions from "./AISkillsSuggestions";
-import SkillsSection from "./SkillsSection";
-import ContextSection from "./ContextSection";
-import SelectionSummary from "./SelectionSummary";
-import TechnicalSkillsSection from "./TechnicalSkillsSection";
+import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
+import { Plus, X, Target, User, BookOpen, Award, Trophy, Github, ExternalLink } from 'lucide-react';
+import AISkillsSuggestions from './AISkillsSuggestions';
 
-interface AssessmentSetupProps {
-  onSetupComplete: (criteria: string[]) => void;
-}
+const AssessmentSetup = ({ onStart }: { onStart: () => void }) => {
+  const [currentGoals, setCurrentGoals] = useState<string[]>([]);
+  const [customGoal, setCustomGoal] = useState('');
+  const [skills, setSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState('');
+  const [certifications, setCertifications] = useState<string[]>([]);
+  const [customCertification, setCustomCertification] = useState('');
 
-export default function AssessmentSetup({ onSetupComplete }: AssessmentSetupProps) {
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-  const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isGeneratingSkills, setIsGeneratingSkills] = useState(false);
-  const [showAISkills, setShowAISkills] = useState(false);
-  const [technicalSkills, setTechnicalSkills] = useState({
-    leetcodeScore: "",
-    githubProfile: "",
-    mediumProfile: "",
-    substackProfile: "",
-    youtubeChannel: "",
-    kaggleChallenges: [] as string[],
-    otherChallenges: ""
-  });
-  const { analyzeSkills } = useAIOrchestrator();
+  const careerGoals = [
+    'Software Engineer', 'Data Scientist', 'Product Manager', 'Designer', 'Marketing',
+    'Sales', 'Consulting', 'Finance', 'Healthcare', 'Education', 'Entrepreneurship', 'Research'
+  ];
 
-  // Auto-generate skills based on selected goals
-  useEffect(() => {
-    if (selectedGoals.length > 0) {
-      generateSkillSuggestions();
-    } else {
-      setSuggestedSkills([]);
-      setShowAISkills(false);
-    }
-  }, [selectedGoals]);
-
-  const generateSkillSuggestions = async () => {
-    setIsGeneratingSkills(true);
-    try {
-      const goalsText = selectedGoals.join(', ');
-      const prompt = `Based on these career goals: ${goalsText}, suggest 8-10 specific skill areas that would be most important to assess for someone pursuing these goals. Focus on both technical and soft skills that are essential for success. Return as a simple comma-separated list of skills.`;
-      
-      const response = await analyzeSkills({ prompt }, 'Skill Suggestions');
-      
-      if (response?.analysis) {
-        const skillsList = response.analysis
-          .split(',')
-          .map(skill => skill.trim())
-          .filter(skill => skill.length > 0)
-          .slice(0, 10);
-        setSuggestedSkills(skillsList);
-        setShowAISkills(true);
-      }
-    } catch (error) {
-      console.error('Error generating skill suggestions:', error);
-      const fallbackSkills = [
-        "Leadership Development",
-        "Technical Expertise",
-        "Communication Skills",
-        "Strategic Planning",
-        "Team Management",
-        "Problem-Solving Abilities",
-        "Industry Knowledge",
-        "Innovation & Creativity"
-      ];
-      setSuggestedSkills(fallbackSkills);
-      setShowAISkills(true);
-    } finally {
-      setIsGeneratingSkills(false);
-    }
-  };
+  const commonSkills = [
+    'JavaScript', 'Python', 'React', 'SQL', 'Project Management', 'Data Analysis',
+    'Communication', 'Leadership', 'Problem Solving', 'Marketing', 'Design', 'Sales'
+  ];
 
   const handleGoalToggle = (goal: string) => {
-    setSelectedGoals(prev => 
+    setCurrentGoals(prev => 
       prev.includes(goal) 
         ? prev.filter(g => g !== goal)
         : [...prev, goal]
     );
   };
 
+  const addCustomGoal = () => {
+    if (customGoal.trim() && !currentGoals.includes(customGoal.trim())) {
+      setCurrentGoals(prev => [...prev, customGoal.trim()]);
+      setCustomGoal('');
+    }
+  };
+
+  const removeGoal = (goal: string) => {
+    setCurrentGoals(prev => prev.filter(g => g !== goal));
+  };
+
   const handleSkillToggle = (skill: string) => {
-    setSelectedSkills(prev => 
+    setSkills(prev => 
       prev.includes(skill) 
         ? prev.filter(s => s !== skill)
         : [...prev, skill]
     );
   };
 
-  const handleAddCustomGoal = (goal: string) => {
-    setSelectedGoals(prev => [...prev, goal]);
-  };
-
-  const handleAddCustomSkill = (skill: string) => {
-    setSelectedSkills(prev => [...prev, skill]);
-  };
-
-  const generateComprehensiveCriteria = async () => {
-    setIsGenerating(true);
-    try {
-      const goalsText = selectedGoals.join(', ');
-      const skillsText = selectedSkills.join(', ');
-      const chatText = chatInput.trim();
-
-      let prompt = `Based on the following career goals: ${goalsText} and focus areas: ${skillsText}`;
-      
-      if (chatText) {
-        prompt += ` and additional context: ${chatText}`;
-      }
-
-      // Include technical profiles in the assessment criteria generation
-      const technicalProfiles = [];
-      if (technicalSkills.leetcodeScore) technicalProfiles.push(`LeetCode Score: ${technicalSkills.leetcodeScore}`);
-      if (technicalSkills.githubProfile) technicalProfiles.push(`GitHub Profile: ${technicalSkills.githubProfile}`);
-      if (technicalSkills.mediumProfile) technicalProfiles.push(`Medium Profile: ${technicalSkills.mediumProfile}`);
-      if (technicalSkills.substackProfile) technicalProfiles.push(`Substack Profile: ${technicalSkills.substackProfile}`);
-      if (technicalSkills.youtubeChannel) technicalProfiles.push(`YouTube Channel: ${technicalSkills.youtubeChannel}`);
-      if (technicalSkills.kaggleChallenges.length > 0) technicalProfiles.push(`Kaggle Challenges: ${technicalSkills.kaggleChallenges.join(', ')}`);
-      if (technicalSkills.otherChallenges) technicalProfiles.push(`Other Challenges: ${technicalSkills.otherChallenges}`);
-
-      if (technicalProfiles.length > 0) {
-        prompt += ` and technical profiles/achievements: ${technicalProfiles.join('; ')}`;
-      }
-
-      prompt += `, generate a comprehensive list of 15-20 specific assessment criteria that would thoroughly evaluate someone's readiness and suitability for these goals.
-
-For each criterion, consider:
-- Technical competencies required
-- Soft skills and behavioral traits
-- Industry-specific knowledge
-- Leadership and collaboration abilities  
-- Communication and presentation skills
-- Strategic thinking and problem-solving
-- Adaptability and learning agility
-- Project management and execution
-- Domain expertise depth
-- Professional maturity and experience
-- Technical achievements and coding skills (if applicable)
-- Content creation and public speaking abilities (if applicable)
-- Competition performance and problem-solving skills (if applicable)
-
-Ensure the assessment includes evaluation of their technical profiles, GitHub activity analysis, LeetCode performance review, content quality assessment, and any other provided technical achievements.
-
-Return as a JSON array of strings, each being a specific, measurable assessment criterion. Make them detailed and comprehensive.
-
-Example format: ["Advanced JavaScript and React proficiency with state management", "Strategic product thinking and roadmap planning", "Executive-level communication and stakeholder management", "GitHub code quality and contribution analysis", "LeetCode problem-solving efficiency and algorithmic thinking"]`;
-
-      const response = await analyzeSkills({ prompt }, 'Comprehensive Assessment Criteria');
-      
-      if (response?.analysis) {
-        try {
-          const jsonMatch = response.analysis.match(/\[[\s\S]*\]/);
-          if (jsonMatch) {
-            const criteria = JSON.parse(jsonMatch[0]);
-            onSetupComplete(criteria);
-          } else {
-            onSetupComplete(getFallbackCriteria());
-          }
-        } catch (parseError) {
-          console.error('Error parsing criteria:', parseError);
-          onSetupComplete(getFallbackCriteria());
-        }
-      } else {
-        onSetupComplete(getFallbackCriteria());
-      }
-    } catch (error) {
-      console.error('Error generating criteria:', error);
-      onSetupComplete(getFallbackCriteria());
-    } finally {
-      setIsGenerating(false);
+  const addCustomSkill = () => {
+    if (customSkill.trim() && !skills.includes(customSkill.trim())) {
+      setSkills(prev => [...prev, customSkill.trim()]);
+      setCustomSkill('');
     }
   };
 
-  const getFallbackCriteria = (): string[] => [
-    "Technical expertise and hands-on experience",
-    "Leadership potential and team management skills",
-    "Communication and presentation abilities",
-    "Strategic thinking and business acumen",
-    "Problem-solving and analytical skills",
-    "Adaptability and learning agility",
-    "Project management and execution",
-    "Industry knowledge and domain expertise"
-  ];
+  const removeSkill = (skill: string) => {
+    setSkills(prev => prev.filter(s => s !== skill));
+  };
 
-  const canProceed = selectedGoals.length > 0 || selectedSkills.length > 0 || chatInput.trim() || 
-    Object.values(technicalSkills).some(value => Array.isArray(value) ? value.length > 0 : value.trim());
+  const addCustomCertification = () => {
+    if (customCertification.trim() && !certifications.includes(customCertification.trim())) {
+      setCertifications(prev => [...prev, customCertification.trim()]);
+      setCustomCertification('');
+    }
+  };
 
-  if (isGenerating) {
-    return (
-      <Card className="max-w-2xl mx-auto p-8 border border-gray-200 shadow-sm">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
-          <h3 className="text-xl font-medium text-gray-900 mb-2">Generating Assessment Criteria</h3>
-          <p className="text-gray-600 font-light">
-            Creating comprehensive evaluation criteria based on your goals and technical profiles...
-          </p>
-        </div>
-      </Card>
-    );
-  }
+  const removeCertification = (cert: string) => {
+    setCertifications(prev => prev.filter(c => c !== cert));
+  };
 
   return (
-    <Card className="max-w-4xl mx-auto p-8 border border-gray-200 shadow-sm">
-      <div className="space-y-8">
-        <div className="text-center">
-          <h2 className="text-2xl font-light text-gray-900 mb-4">Setup Your Assessment</h2>
-          <p className="text-gray-600 font-light">
-            Tell us about your goals and areas of focus to create a personalized assessment
-          </p>
-        </div>
-
-        <div className="space-y-8">
-          <GoalsSection
-            selectedGoals={selectedGoals}
-            onGoalToggle={handleGoalToggle}
-            onAddCustomGoal={handleAddCustomGoal}
-          />
-
-          <AISkillsSuggestions
-            selectedGoals={selectedGoals}
-            selectedSkills={selectedSkills}
-            suggestedSkills={suggestedSkills}
-            isGeneratingSkills={isGeneratingSkills}
-            showAISkills={showAISkills}
-            onSkillToggle={handleSkillToggle}
-            onRefreshSuggestions={generateSkillSuggestions}
-          />
-
-          <SkillsSection
-            selectedSkills={selectedSkills}
-            onSkillToggle={handleSkillToggle}
-            onAddCustomSkill={handleAddCustomSkill}
-          />
-
-          <TechnicalSkillsSection
-            data={technicalSkills}
-            onChange={setTechnicalSkills}
-          />
-
-          <ContextSection
-            chatInput={chatInput}
-            onChatInputChange={setChatInput}
-          />
-
-          <SelectionSummary
-            selectedGoals={selectedGoals}
-            selectedSkills={selectedSkills}
-            chatInput={chatInput}
-          />
-        </div>
-
-        <div className="text-center">
-          <Button
-            onClick={generateComprehensiveCriteria}
-            disabled={!canProceed}
-            size="lg"
-            className="bg-black text-white hover:bg-gray-800 px-8 py-3 text-base font-medium"
-          >
-            Generate Personalized Assessment
-          </Button>
-          <p className="text-sm text-gray-500 mt-3">
-            We'll create a comprehensive assessment tailored to your goals, skills, and technical achievements
-          </p>
-        </div>
+    <div className="max-w-4xl mx-auto space-y-8">
+      <div className="text-center space-y-4">
+        <h1 className="text-3xl font-light text-gray-900">Skills Assessment Setup</h1>
+        <p className="text-lg text-gray-600">
+          Tell us about your career goals and current skills to get personalized recommendations
+        </p>
       </div>
-    </Card>
+
+      {/* Career Goals Section */}
+      <Card className="p-6">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Target className="w-6 h-6 text-blue-600" />
+            <h2 className="text-xl font-semibold text-gray-900">What are your primary career goals?</h2>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {careerGoals.map(goal => (
+              <button
+                key={goal}
+                onClick={() => handleGoalToggle(goal)}
+                className={`p-3 rounded-lg border text-sm font-medium transition-all ${
+                  currentGoals.includes(goal)
+                    ? 'bg-blue-50 border-blue-300 text-blue-800'
+                    : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                {goal}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-2">
+            <Input
+              placeholder="Add custom career goal..."
+              value={customGoal}
+              onChange={(e) => setCustomGoal(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && addCustomGoal()}
+            />
+            <Button onClick={addCustomGoal} size="sm">
+              <Plus className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {currentGoals.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-700">Selected Goals:</p>
+              <div className="flex flex-wrap gap-2">
+                {currentGoals.map(goal => (
+                  <Badge key={goal} variant="secondary" className="bg-blue-100 text-blue-800">
+                    {goal}
+                    <button onClick={() => removeGoal(goal)} className="ml-2 hover:text-blue-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* AI-Generated Skills Section */}
+      <AISkillsSuggestions careerGoals={currentGoals} />
+
+      {/* Additional Skills Section */}
+      <Card className="p-6">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <BookOpen className="w-6 h-6 text-green-600" />
+            <h2 className="text-xl font-semibold text-gray-900">Additional Skills & Areas</h2>
+          </div>
+          
+          <p className="text-gray-600">Select your current skills or areas you'd like to develop</p>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {commonSkills.map(skill => (
+              <button
+                key={skill}
+                onClick={() => handleSkillToggle(skill)}
+                className={`p-3 rounded-lg border text-sm font-medium transition-all ${
+                  skills.includes(skill)
+                    ? 'bg-green-50 border-green-300 text-green-800'
+                    : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                {skill}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-2">
+            <Input
+              placeholder="Add custom skill..."
+              value={customSkill}
+              onChange={(e) => setCustomSkill(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && addCustomSkill()}
+            />
+            <Button onClick={addCustomSkill} size="sm">
+              <Plus className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {skills.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-700">Selected Skills:</p>
+              <div className="flex flex-wrap gap-2">
+                {skills.map(skill => (
+                  <Badge key={skill} variant="secondary" className="bg-green-100 text-green-800">
+                    {skill}
+                    <button onClick={() => removeSkill(skill)} className="ml-2 hover:text-green-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Certifications Section */}
+      <Card className="p-6">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Award className="w-6 h-6 text-purple-600" />
+            <h2 className="text-xl font-semibold text-gray-900">Certifications & Achievements</h2>
+          </div>
+          
+          <p className="text-gray-600">Add any relevant certifications, courses, or achievements</p>
+          
+          <div className="flex gap-2">
+            <Input
+              placeholder="e.g., AWS Certified, Google Analytics, etc..."
+              value={customCertification}
+              onChange={(e) => setCustomCertification(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && addCustomCertification()}
+            />
+            <Button onClick={addCustomCertification} size="sm">
+              <Plus className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {certifications.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-700">Your Certifications:</p>
+              <div className="flex flex-wrap gap-2">
+                {certifications.map(cert => (
+                  <Badge key={cert} variant="secondary" className="bg-purple-100 text-purple-800">
+                    {cert}
+                    <button onClick={() => removeCertification(cert)} className="ml-2 hover:text-purple-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Start Assessment Button */}
+      <div className="text-center">
+        <Button 
+          onClick={onStart}
+          size="lg"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+          disabled={currentGoals.length === 0}
+        >
+          Start Skills Assessment
+        </Button>
+        {currentGoals.length === 0 && (
+          <p className="text-sm text-gray-500 mt-2">Please select at least one career goal to continue</p>
+        )}
+      </div>
+    </div>
   );
-}
+};
+
+export default AssessmentSetup;
