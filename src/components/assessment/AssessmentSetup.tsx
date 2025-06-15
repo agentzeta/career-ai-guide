@@ -22,7 +22,15 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [careerGoals, setCareerGoals] = useState<string[]>([]);
   const [skills, setSkills] = useState<string[]>([]);
-  const [technicalSkills, setTechnicalSkills] = useState<string[]>([]);
+  const [technicalSkills, setTechnicalSkills] = useState({
+    leetcodeScore: '',
+    githubProfile: '',
+    mediumProfile: '',
+    substackProfile: '',
+    youtubeChannel: '',
+    kaggleChallenges: [] as string[],
+    otherChallenges: ''
+  });
   const [certifications, setCertifications] = useState<string[]>([]);
   const [context, setContext] = useState('');
 
@@ -34,23 +42,68 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
     { id: 'context', title: 'Context', icon: BookOpen }
   ];
 
+  const handleGoalToggle = (goal: string) => {
+    setCareerGoals(prev => 
+      prev.includes(goal) 
+        ? prev.filter(g => g !== goal)
+        : [...prev, goal]
+    );
+  };
+
+  const handleAddCustomGoal = (goal: string) => {
+    if (!careerGoals.includes(goal)) {
+      setCareerGoals(prev => [...prev, goal]);
+    }
+  };
+
+  const handleSkillToggle = (skill: string) => {
+    setSkills(prev => 
+      prev.includes(skill) 
+        ? prev.filter(s => s !== skill)
+        : [...prev, skill]
+    );
+  };
+
+  const handleAddCustomSkill = (skill: string) => {
+    if (!skills.includes(skill)) {
+      setSkills(prev => [...prev, skill]);
+    }
+  };
+
   const renderStepContent = () => {
     switch (currentStep) {
       case 0:
         return (
           <div className="space-y-6">
-            <GoalsSection goals={careerGoals} onGoalsChange={setCareerGoals} />
+            <GoalsSection 
+              selectedGoals={careerGoals} 
+              onGoalToggle={handleGoalToggle}
+              onAddCustomGoal={handleAddCustomGoal}
+            />
             <AISkillsSuggestions careerGoals={careerGoals} />
           </div>
         );
       case 1:
-        return <SkillsSection skills={skills} onSkillsChange={setSkills} />;
+        return <SkillsSection 
+          selectedSkills={skills} 
+          onSkillToggle={handleSkillToggle}
+          onAddCustomSkill={handleAddCustomSkill}
+        />;
       case 2:
-        return <TechnicalSkillsSection skills={technicalSkills} onSkillsChange={setTechnicalSkills} />;
+        return <TechnicalSkillsSection 
+          data={technicalSkills} 
+          onChange={setTechnicalSkills}
+        />;
       case 3:
-        return <CertificationsSection certifications={certifications} onCertificationsChange={setCertifications} />;
+        return <CertificationsSection 
+          certifications={certifications} 
+          onCertificationsChange={setCertifications} 
+        />;
       case 4:
-        return <ContextSection context={context} onContextChange={setContext} />;
+        return <ContextSection 
+          context={context} 
+          onContextChange={setContext} 
+        />;
       default:
         return <BlankSlateSection onStart={onStart} />;
     }
