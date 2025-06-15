@@ -61,17 +61,17 @@ const Index = () => {
       {
         label: "Assessments Completed",
         value: "0",
-        color: "text-blue-600"
+        color: "text-blue-500"
       },
       {
         label: "Learning Modules",
         value: "0", 
-        color: "text-green-600"
+        color: "text-green-500"
       },
       {
         label: "Interview Practice",
         value: "0",
-        color: "text-purple-600"
+        color: "text-purple-500"
       }
     ];
 
@@ -82,7 +82,7 @@ const Index = () => {
         buttonText: "Get Started",
         icon: Award,
         href: "/skills",
-        gradient: "from-blue-100 to-blue-200"
+        gradient: "from-blue-50 to-blue-100"
       },
       {
         title: "Create Learning Path", 
@@ -90,7 +90,7 @@ const Index = () => {
         buttonText: "Start Learning",
         icon: Target,
         href: "/learning-path",
-        gradient: "from-emerald-100 to-emerald-200"
+        gradient: "from-emerald-50 to-emerald-100"
       },
       {
         title: "Interview Practice",
@@ -98,7 +98,7 @@ const Index = () => {
         buttonText: "Practice Now",
         icon: Video,
         href: "/interview",
-        gradient: "from-purple-100 to-purple-200"
+        gradient: "from-purple-50 to-purple-100"
       },
       {
         title: "Build Resume",
@@ -106,7 +106,7 @@ const Index = () => {
         buttonText: "Build Resume",
         icon: FileText,
         href: "/resume-builder",
-        gradient: "from-orange-100 to-orange-200"
+        gradient: "from-orange-50 to-orange-100"
       },
       {
         title: "Browse Jobs & Apply",
@@ -114,15 +114,15 @@ const Index = () => {
         buttonText: "Browse Jobs",
         icon: Briefcase,
         href: "/jobs",
-        gradient: "from-indigo-100 to-indigo-200"
+        gradient: "from-indigo-50 to-indigo-100"
       }
     ];
 
     return (
       <AppLayout>
         {/* Welcome Message - At the top */}
-        <div className="text-center mb-8 bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-2xl border border-blue-100">
-          <h1 className="text-4xl font-light text-gray-900 mb-3">
+        <div className="text-center mb-8 bg-gradient-to-r from-blue-25 to-purple-25 p-8 rounded-2xl border border-blue-50">
+          <h1 className="text-4xl font-light text-gray-800 mb-3">
             Welcome Back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
           </h1>
           <p className="text-xl text-gray-600 font-light">Continue your career development journey</p>
@@ -135,26 +135,26 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Quick Actions Grid - 5 boxes prominently displayed */}
+        {/* Quick Actions Grid - 5 boxes in a single row */}
         <div className="mb-8">
-          <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="text-2xl font-light text-gray-800 mb-6 text-center">Quick Actions</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
-                <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-300">
+                <Card key={index} className="p-4 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200">
                   <div className="text-center">
-                    <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className="w-8 h-8 text-gray-700" />
+                    <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className="w-6 h-6 text-gray-600" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
-                    <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
+                    <h3 className="text-sm font-semibold text-gray-800 mb-2">{action.title}</h3>
+                    <p className="text-gray-500 mb-3 text-xs leading-relaxed">{action.description}</p>
                     <Button 
                       onClick={() => navigate(action.href)}
-                      className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-4 py-2 rounded-lg w-full transition-colors border border-blue-200"
+                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1 rounded-lg w-full transition-colors border border-blue-100 text-xs"
                     >
                       {action.buttonText}
-                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight className="ml-1 w-3 h-3 group-hover:translate-x-1 transition-transform duration-300" />
                     </Button>
                   </div>
                 </Card>
@@ -164,11 +164,11 @@ const Index = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-6 border border-emerald-100 mb-8">
-          <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Stats</h2>
+        <div className="bg-gradient-to-r from-emerald-25 to-teal-25 rounded-2xl p-6 border border-emerald-50 mb-8">
+          <h2 className="text-2xl font-light text-gray-800 mb-6 text-center">Quick Stats</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {userStats.map((stat, index) => (
-              <div key={index} className="text-center bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div key={index} className="text-center bg-white rounded-xl p-6 shadow-sm border border-gray-50">
                 <div className={`text-3xl font-bold ${stat.color} mb-2`}>{stat.value}</div>
                 <div className="text-sm text-gray-600 font-medium">{stat.label}</div>
               </div>
@@ -177,10 +177,10 @@ const Index = () => {
         </div>
 
         {/* Recent Activity */}
-        <div className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-2xl p-6 border border-rose-100 mb-8">
+        <div className="bg-gradient-to-r from-rose-25 to-pink-25 rounded-2xl p-6 border border-rose-50 mb-8">
           <div className="flex items-center mb-6">
-            <Activity className="w-6 h-6 text-rose-600 mr-3" />
-            <h2 className="text-2xl font-light text-gray-900">Recent Activity</h2>
+            <Activity className="w-6 h-6 text-rose-500 mr-3" />
+            <h2 className="text-2xl font-light text-gray-800">Recent Activity</h2>
           </div>
           <div className="text-center py-8">
             <div className="text-gray-500 mb-4">No recent activity</div>
@@ -193,9 +193,9 @@ const Index = () => {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index} className="text-center p-6 border border-gray-200 hover:shadow-md transition-shadow bg-gradient-to-br from-gray-50 to-white">
-                <Icon className="w-8 h-8 text-blue-600 mx-auto mb-3" />
-                <div className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</div>
+              <Card key={index} className="text-center p-6 border border-gray-100 hover:shadow-md transition-shadow bg-gradient-to-br from-gray-25 to-white">
+                <Icon className="w-8 h-8 text-blue-500 mx-auto mb-3" />
+                <div className="text-2xl font-bold text-gray-800 mb-1">{stat.value}</div>
                 <div className="text-sm text-gray-600">{stat.label}</div>
               </Card>
             );
@@ -203,15 +203,15 @@ const Index = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="bg-gradient-to-r from-blue-100 to-purple-100 rounded-2xl p-8 text-center text-blue-900 mb-8 border border-blue-200">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 text-center text-blue-800 mb-8 border border-blue-100">
           <h3 className="text-2xl font-light mb-4">Ready to advance your career?</h3>
-          <p className="text-blue-800 mb-6 max-w-2xl mx-auto">
+          <p className="text-blue-700 mb-6 max-w-2xl mx-auto">
             Take the first step towards your dream job with AI-powered career guidance.
           </p>
           <Button 
             onClick={() => navigate('/skills')}
             size="lg"
-            className="bg-blue-200 text-blue-900 hover:bg-blue-300 px-8 py-3 font-medium border border-blue-300"
+            className="bg-blue-100 text-blue-800 hover:bg-blue-150 px-8 py-3 font-medium border border-blue-200"
           >
             Start Skills Assessment
             <ArrowRight className="ml-2 w-5 h-5" />

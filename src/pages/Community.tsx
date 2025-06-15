@@ -1,9 +1,7 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MessageSquare, Users } from 'lucide-react';
-import AppLayout from '@/components/AppLayout';
 import CommunityHeader from '@/components/community/CommunityHeader';
 import AdminChannelForm from '@/components/community/AdminChannelForm';
 import AdminChannelMessage from '@/components/community/AdminChannelMessage';
@@ -157,85 +155,83 @@ const Community = () => {
 
   const getPostTypeColor = (type: string) => {
     switch (type) {
-      case 'learning-journey': return 'bg-blue-50 text-blue-700';
-      case 'notion-notes': return 'bg-purple-50 text-purple-700';
-      case 'question': return 'bg-orange-50 text-orange-700';
-      default: return 'bg-gray-50 text-gray-700';
+      case 'learning-journey': return 'bg-blue-25 text-blue-600 border-blue-100';
+      case 'notion-notes': return 'bg-purple-25 text-purple-600 border-purple-100';
+      case 'question': return 'bg-orange-25 text-orange-600 border-orange-100';
+      default: return 'bg-gray-25 text-gray-600 border-gray-100';
     }
   };
 
   const getMessageTypeColor = (type: string) => {
     switch (type) {
-      case 'announcement': return 'bg-green-50 text-green-700 border-green-100';
-      case 'resource': return 'bg-blue-50 text-blue-700 border-blue-100';
-      case 'link': return 'bg-purple-50 text-purple-700 border-purple-100';
-      default: return 'bg-gray-50 text-gray-700 border-gray-100';
+      case 'announcement': return 'bg-green-25 text-green-600 border-green-50';
+      case 'resource': return 'bg-blue-25 text-blue-600 border-blue-50';
+      case 'link': return 'bg-purple-25 text-purple-600 border-purple-50';
+      default: return 'bg-gray-25 text-gray-600 border-gray-50';
     }
   };
 
   return (
-    <AppLayout>
-      <div className="max-w-full mx-auto">
-        <CommunityHeader />
+    <div className="max-w-full mx-auto">
+      <CommunityHeader />
 
-        <div className="grid grid-cols-12 gap-6 h-[calc(100vh-200px)]">
-          {/* Left Column - Admin Channel (Narrow) */}
-          <div className="col-span-4 space-y-4">
-            <Card className="p-4 bg-gradient-to-br from-green-25 to-emerald-25 border-green-100 h-full flex flex-col">
-              <div className="flex items-center mb-4">
-                <MessageSquare className="w-5 h-5 text-green-600 mr-2" />
-                <h2 className="text-lg font-semibold text-gray-900">Admin Channel</h2>
-                <Badge className="ml-2 bg-green-50 text-green-700 border-green-200">Official</Badge>
-              </div>
-              
-              <AdminChannelForm
-                newMessage={newChannelMessage}
-                setNewMessage={setNewChannelMessage}
-                onAddMessage={handleAddChannelMessage}
-              />
+      <div className="flex gap-4 h-[calc(100vh-200px)]">
+        {/* Left Column - Admin Channel (Narrow, fixed width) */}
+        <div className="w-80 flex-shrink-0">
+          <Card className="p-4 bg-gradient-to-br from-green-25 to-emerald-25 border-green-50 h-full flex flex-col">
+            <div className="flex items-center mb-4">
+              <MessageSquare className="w-5 h-5 text-green-500 mr-2" />
+              <h2 className="text-lg font-semibold text-gray-800">Admin Channel</h2>
+              <Badge className="ml-2 bg-green-25 text-green-600 border-green-100">Official</Badge>
+            </div>
+            
+            <AdminChannelForm
+              newMessage={newChannelMessage}
+              setNewMessage={setNewChannelMessage}
+              onAddMessage={handleAddChannelMessage}
+            />
 
-              <div className="space-y-3 flex-1 overflow-y-auto">
-                {channelMessages.map((message) => (
-                  <AdminChannelMessage
-                    key={message.id}
-                    message={message}
-                    onDelete={handleDeleteChannelMessage}
-                    getMessageTypeColor={getMessageTypeColor}
-                  />
-                ))}
-              </div>
-            </Card>
-          </div>
+            <div className="space-y-3 flex-1 overflow-y-auto">
+              {channelMessages.map((message) => (
+                <AdminChannelMessage
+                  key={message.id}
+                  message={message}
+                  onDelete={handleDeleteChannelMessage}
+                  getMessageTypeColor={getMessageTypeColor}
+                />
+              ))}
+            </div>
+          </Card>
+        </div>
 
-          {/* Right Column - Community Chat (Wide) */}
-          <div className="col-span-8 space-y-4">
-            <Card className="p-4 bg-gradient-to-br from-blue-25 to-indigo-25 border-blue-100 h-full flex flex-col">
-              <div className="flex items-center mb-4">
-                <Users className="w-5 h-5 text-blue-600 mr-2" />
-                <h2 className="text-lg font-semibold text-gray-900">Community Chat</h2>
-                <Badge className="ml-2 bg-blue-50 text-blue-700 border-blue-200">Active</Badge>
-              </div>
+        {/* Right Column - Community Chat (Takes remaining space) */}
+        <div className="flex-1">
+          <Card className="p-4 bg-gradient-to-br from-blue-25 to-indigo-25 border-blue-50 h-full flex flex-col">
+            <div className="flex items-center mb-4">
+              <Users className="w-5 h-5 text-blue-500 mr-2" />
+              <h2 className="text-lg font-semibold text-gray-800">Community Chat</h2>
+              <Badge className="ml-2 bg-blue-25 text-blue-600 border-blue-100">Active</Badge>
+            </div>
 
-              <CommunityPostForm
-                newPost={newChatPost}
-                setNewPost={setNewChatPost}
-                onAddPost={handleAddChatPost}
-              />
+            <CommunityPostForm
+              newPost={newChatPost}
+              setNewPost={setNewChatPost}
+              onAddPost={handleAddChatPost}
+            />
 
-              <div className="space-y-3 flex-1 overflow-y-auto">
-                {chatPosts.map((post) => (
-                  <CommunityPost
-                    key={post.id}
-                    post={post}
-                    getPostTypeColor={getPostTypeColor}
-                  />
-                ))}
-              </div>
-            </Card>
-          </div>
+            <div className="space-y-3 flex-1 overflow-y-auto">
+              {chatPosts.map((post) => (
+                <CommunityPost
+                  key={post.id}
+                  post={post}
+                  getPostTypeColor={getPostTypeColor}
+                />
+              ))}
+            </div>
+          </Card>
         </div>
       </div>
-    </AppLayout>
+    </div>
   );
 };
 
