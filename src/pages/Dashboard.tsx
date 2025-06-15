@@ -1,13 +1,23 @@
 
 import React from 'react';
-import UserDashboard from '@/components/dashboard/UserDashboard';
+import { WelcomeHeader } from '@/components/dashboard/WelcomeHeader';
+import { QuickActionsGrid } from '@/components/dashboard/QuickActionsGrid';
+import { UserStatsSection } from '@/components/dashboard/UserStatsSection';
+import { RecentActivitySection } from '@/components/dashboard/RecentActivitySection';
+import { MarketingStatsSection } from '@/components/dashboard/MarketingStatsSection';
+import { CallToActionSection } from '@/components/dashboard/CallToActionSection';
 import PageTagline from '@/components/common/PageTagline';
 
 const Dashboard = () => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageTagline />
-      <UserDashboard />
+      <WelcomeHeader />
+      <QuickActionsGrid />
+      <UserStatsSection />
+      <RecentActivitySection />
+      <MarketingStatsSection />
+      <CallToActionSection />
     </div>
   );
 };
