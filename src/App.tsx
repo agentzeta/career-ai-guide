@@ -1,4 +1,3 @@
-
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -18,6 +17,7 @@ import ResumeBuilder from './pages/ResumeBuilder';
 import JobsBrowser from './pages/JobsBrowser';
 import LearningResources from './pages/LearningResources';
 import CareerNotebook from './pages/CareerNotebook';
+import Community from './pages/Community';
 import NotFound from './pages/NotFound';
 
 const queryClient = new QueryClient();
@@ -86,6 +86,13 @@ const App = () => (
                 <ProtectedRoute>
                   <AppLayout>
                     <CareerNotebook />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/community" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <Community />
                   </AppLayout>
                 </ProtectedRoute>
               } />
