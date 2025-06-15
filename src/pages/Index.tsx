@@ -135,27 +135,31 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Quick Actions Grid - 5 boxes in a single row */}
+        {/* Quick Actions Grid - 5 boxes in a single row with fixed heights for alignment */}
         <div className="mb-8">
           <h2 className="text-2xl font-light text-gray-800 mb-6 text-center">Quick Actions</h2>
           <div className="grid grid-cols-5 gap-4">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
-                <Card key={index} className="p-6 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200">
-                  <div className="text-center">
+                <Card key={index} className="p-6 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200 flex flex-col h-[280px]">
+                  <div className="text-center flex flex-col flex-1">
                     <div className={`w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
                       <Icon className="w-8 h-8 text-gray-600" />
                     </div>
                     <h3 className="text-lg font-semibold text-gray-800 mb-3">{action.title}</h3>
-                    <p className="text-gray-500 mb-4 text-sm leading-relaxed">{action.description}</p>
-                    <Button 
-                      onClick={() => navigate(action.href)}
-                      className="w-full transition-colors text-sm"
-                    >
-                      {action.buttonText}
-                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-                    </Button>
+                    <div className="flex-1 flex items-center">
+                      <p className="text-gray-500 text-sm leading-relaxed h-[3rem] flex items-center justify-center">{action.description}</p>
+                    </div>
+                    <div className="mt-auto pt-4">
+                      <Button 
+                        onClick={() => navigate(action.href)}
+                        className="w-full transition-colors text-sm"
+                      >
+                        {action.buttonText}
+                        <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                      </Button>
+                    </div>
                   </div>
                 </Card>
               );

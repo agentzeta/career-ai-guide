@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -167,7 +168,7 @@ export function AppSidebar() {
                       'User';
 
   return (
-    <Sidebar className="w-80">
+    <Sidebar className="w-64">
       <SidebarHeader>
         <div className="flex items-center space-x-2 px-2 py-2">
           <Brain className="text-blue-600" size={24} />
@@ -204,7 +205,7 @@ export function AppSidebar() {
             <div className="h-32 overflow-hidden relative bg-gradient-to-r from-blue-25 to-purple-25 rounded-lg border border-blue-50">
               <div className="flex animate-scroll-right space-x-4 py-2">
                 {[...newsItems, ...newsItems].map((item, index) => (
-                  <div key={`${item.id}-${index}`} className="flex-shrink-0 bg-white rounded-md p-2 border border-blue-100 min-w-[200px] max-w-[250px]">
+                  <div key={`${item.id}-${index}`} className="flex-shrink-0 bg-white rounded-md p-2 border border-blue-100 min-w-[180px] max-w-[200px]">
                     <h4 className="text-xs font-medium text-gray-800 mb-1 line-clamp-2">{item.title}</h4>
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>{item.source}</span>
@@ -273,20 +274,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarFooter>
-
-      <style jsx>{`
-        @keyframes scroll-right {
-          0% {
-            transform: translateX(-100%);
-          }
-          100% {
-            transform: translateX(100%);
-          }
-        }
-        .animate-scroll-right {
-          animation: scroll-right 30s linear infinite;
-        }
-      `}</style>
     </Sidebar>
   );
 }
