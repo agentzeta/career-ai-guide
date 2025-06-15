@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,11 +38,22 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
   const startInterview = async () => {
     setLoading(true);
     try {
+      console.log('Starting chat interview...');
+      
       const { data, error } = await supabase.functions.invoke('chat-interview', {
         body: { action: 'start_interview' }
       });
 
-      if (error) throw error;
+      console.log('Chat interview response:', data, error);
+
+      if (error) {
+        console.error('Interview start error:', error);
+        throw new Error(error.message || 'Failed to start interview');
+      }
+
+      if (!data || !data.message) {
+        throw new Error('Invalid response from interview service');
+      }
 
       setMessages([{
         role: 'assistant',
@@ -52,10 +62,16 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
       }]);
       setSessionId(data.sessionId);
       setInterviewStarted(true);
+      
+      toast({
+        title: "Interview Started",
+        description: "Your AI interview has begun. Answer the questions to the best of your ability.",
+      });
     } catch (error) {
+      console.error('Failed to start interview:', error);
       toast({
         title: "Error",
-        description: "Failed to start interview. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to start interview. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -82,6 +98,8 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
         content: m.content
       }));
 
+      console.log('Sending message to chat interview:', conversationMessages);
+
       const { data, error } = await supabase.functions.invoke('chat-interview', {
         body: { 
           action: 'send_message',
@@ -89,7 +107,15 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
         }
       });
 
-      if (error) throw error;
+      console.log('Message response:', data, error);
+
+      if (error) {
+        throw new Error(error.message || 'Failed to send message');
+      }
+
+      if (!data || !data.message) {
+        throw new Error('Invalid response from interview service');
+      }
 
       setMessages(prev => [...prev, {
         role: 'assistant',
@@ -97,9 +123,10 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
         timestamp: new Date()
       }]);
     } catch (error) {
+      console.error('Failed to send message:', error);
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to send message. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -115,6 +142,8 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
         content: m.content
       }));
 
+      console.log('Ending interview with messages:', conversationMessages);
+
       const { data, error } = await supabase.functions.invoke('chat-interview', {
         body: { 
           action: 'end_interview',
@@ -122,14 +151,24 @@ export default function ChatInterviewPractice({ onBack }: ChatInterviewPracticeP
         }
       });
 
-      if (error) throw error;
+      console.log('End interview response:', data, error);
+
+      if (error) {
+        throw new Error(error.message || 'Failed to end interview');
+      }
 
       setFeedback(data.feedback);
       setInterviewEnded(true);
+      
+      toast({
+        title: "Interview Complete",
+        description: "Your feedback is ready!",
+      });
     } catch (error) {
+      console.error('Failed to end interview:', error);
       toast({
         title: "Error",
-        description: "Failed to end interview. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to end interview. Please try again.",
         variant: "destructive"
       });
     } finally {
