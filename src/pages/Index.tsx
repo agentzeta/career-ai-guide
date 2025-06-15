@@ -8,7 +8,6 @@ import HeroSection from '@/components/landing/HeroSection';
 import FeaturesGrid from '@/components/landing/FeaturesGrid';
 import CTASection from '@/components/landing/CTASection';
 import BackgroundPattern from '@/components/landing/BackgroundPattern';
-import PageTagline from '@/components/common/PageTagline';
 import { WelcomeHeader } from '@/components/dashboard/WelcomeHeader';
 import { QuickActionsGrid } from '@/components/dashboard/QuickActionsGrid';
 import { UserStatsSection } from '@/components/dashboard/UserStatsSection';
