@@ -2,6 +2,7 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { ExternalLink } from 'lucide-react';
 import PersonalInfoSection from './PersonalInfoSection';
 import EducationSection from './EducationSection';
 import CareerPreferencesSection from './CareerPreferencesSection';
@@ -33,6 +34,23 @@ const InternshipForm: React.FC = () => {
           termsAccepted={formData.termsAccepted}
           onTermsChange={(checked) => handleInputChange('termsAccepted', checked)}
         />
+
+        {/* Resume Builder Link */}
+        <div className="bg-blue-50/50 border border-blue-200/50 rounded-xl p-6 text-center">
+          <p className="text-slate-700 mb-4">
+            Need some help building your resume? Visit our resume builder page.
+          </p>
+          <Button 
+            type="button" 
+            variant="outline" 
+            size="sm"
+            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            onClick={() => window.open('/resume-builder', '_blank')}
+          >
+            <ExternalLink className="w-4 h-4 mr-2" />
+            Resume Builder
+          </Button>
+        </div>
 
         <PersonalInfoSection 
           formData={formData} 
