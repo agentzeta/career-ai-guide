@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -21,7 +20,8 @@ import {
   Video,
   BookOpen,
   Briefcase,
-  FileText,
+  Wrench,
+  Notebook,
   User,
   LogOut
 } from 'lucide-react';
@@ -50,9 +50,9 @@ const navigationItems = [
     icon: Video,
   },
   {
-    title: "Build Resume",
+    title: "Career Tools",
     url: "/resume-builder",
-    icon: FileText,
+    icon: Wrench,
   },
   {
     title: "Browse Jobs & Apply",
@@ -63,6 +63,11 @@ const navigationItems = [
     title: "Learning Resources",
     url: "/learning-resources",
     icon: BookOpen,
+  },
+  {
+    title: "My Career Notebook",
+    url: "/career-notebook",
+    icon: Notebook,
   },
 ];
 

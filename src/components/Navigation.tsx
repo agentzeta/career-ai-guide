@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,8 @@ import {
   Video,
   Award,
   Briefcase,
-  FileText,
+  Wrench,
+  Notebook,
   User,
   LogOut
 } from 'lucide-react';
@@ -47,7 +47,8 @@ const Navigation = () => {
     { name: 'Interview', href: '/interview', icon: Video },
     { name: 'Resources', href: '/learning-resources', icon: BookOpen },
     { name: 'Browse Jobs & Apply', href: '/jobs', icon: Briefcase },
-    { name: 'Build Resume', href: '/resume-builder', icon: FileText },
+    { name: 'Career Tools', href: '/resume-builder', icon: Wrench },
+    { name: 'My Career Notebook', href: '/career-notebook', icon: Notebook },
   ];
 
   const isActive = (path: string) => location.pathname === path;
