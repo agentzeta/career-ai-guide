@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,9 +33,10 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
   onJobApply
 }) => {
   const [showDetails, setShowDetails] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   
-  // Create user profile for AI matching
-  const userProfile = {
+  // Create stable user profile using useCallback to prevent unnecessary re-renders
+  const userProfile = useCallback(() => ({
     skills: userSkills,
     experience: userExperience,
     preferences: {
@@ -46,43 +47,83 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
       industry: 'Technology'
     },
     goals: 'Career advancement in software development'
-  };
+  }), [userSkills, userExperience]);
 
-  const { jobMatches, isLoading, error, generatePersonalizedMatches } = usePersonalizedJobMatcher(userProfile);
+  const { jobMatches, isLoading, error, generatePersonalizedMatches } = usePersonalizedJobMatcher();
 
+  // Initial load with stable reference
   useEffect(() => {
-    // Generate initial matches
-    generatePersonalizedMatches(userProfile);
+    if (jobMatches.length === 0 && !isLoading) {
+      generatePersonalizedMatches(userProfile());
+    }
   }, []);
 
-  const getMatchColor = (score: number) => {
+  const getMatchColor = useCallback((score: number) => {
     if (score >= 85) return 'text-emerald-700 bg-emerald-100 border-emerald-300';
     if (score >= 70) return 'text-amber-700 bg-amber-100 border-amber-300';
     return 'text-rose-700 bg-rose-100 border-rose-300';
-  };
+  }, []);
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'remote': return 'bg-cyan-100 text-cyan-700 border-cyan-200';
-      case 'full-time': return 'bg-teal-100 text-teal-700 border-teal-200';
-      case 'part-time': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'contract': return 'bg-orange-100 text-orange-700 border-orange-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+  const getTypeColor = useCallback((type: string) => {
+    const typeColors = {
+      'remote': 'bg-cyan-100 text-cyan-700 border-cyan-200',
+      'full-time': 'bg-teal-100 text-teal-700 border-teal-200',
+      'part-time': 'bg-purple-100 text-purple-700 border-purple-200',
+      'contract': 'bg-orange-100 text-orange-700 border-orange-200'
+    };
+    return typeColors[type] || 'bg-gray-100 text-gray-700 border-gray-200';
+  }, []);
+
+  const getDifficultyColor = useCallback((level: string) => {
+    const levelColors = {
+      'entry': 'bg-green-100 text-green-700',
+      'mid': 'bg-blue-100 text-blue-700',
+      'senior': 'bg-purple-100 text-purple-700'
+    };
+    return levelColors[level] || 'bg-gray-100 text-gray-700';
+  }, []);
+
+  const handleRefreshMatches = async () => {
+    setIsRefreshing(true);
+    try {
+      await generatePersonalizedMatches(userProfile());
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
-  const getDifficultyColor = (level: string) => {
-    switch (level) {
-      case 'entry': return 'bg-green-100 text-green-700';
-      case 'mid': return 'bg-blue-100 text-blue-700';
-      case 'senior': return 'bg-purple-100 text-purple-700';
-      default: return 'bg-gray-100 text-gray-700';
-    }
-  };
+  const handleJobApply = useCallback((jobId: string) => {
+    console.log('Applying to job:', jobId);
+    onJobApply?.(jobId);
+  }, [onJobApply]);
 
-  const handleRefreshMatches = () => {
-    generatePersonalizedMatches(userProfile);
-  };
+  const toggleDetails = useCallback((jobId: string) => {
+    setShowDetails(prev => prev === jobId ? null : jobId);
+  }, []);
+
+  const LoadingCard = () => (
+    <div className="p-6 border-2 border-gray-200 rounded-2xl bg-white shadow-lg animate-pulse">
+      <div className="h-6 bg-gradient-to-r from-gray-200 to-gray-300 rounded w-3/4 mb-4"></div>
+      <div className="h-4 bg-gradient-to-r from-gray-100 to-gray-200 rounded w-1/2 mb-3"></div>
+      <div className="h-4 bg-gradient-to-r from-gray-100 to-gray-200 rounded w-1/4"></div>
+    </div>
+  );
+
+  const EmptyState = () => (
+    <div className="text-center py-12">
+      <Target className="w-16 h-16 text-cyan-400 mx-auto mb-4" />
+      <p className="text-gray-600 mb-2 text-lg font-semibold">No personalized matches found</p>
+      <p className="text-sm text-gray-500 mb-4">Try updating your profile or refresh to get new recommendations</p>
+      <Button 
+        onClick={handleRefreshMatches} 
+        variant="outline" 
+        className="text-cyan-600 border-cyan-300 hover:bg-cyan-50"
+      >
+        <RefreshCw className="w-4 h-4 mr-2" />
+        Try Again
+      </Button>
+    </div>
+  );
 
   return (
     <Card className="border-2 border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-teal-50/60 shadow-xl backdrop-blur-sm">
@@ -105,24 +146,33 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
           <Button
             variant="outline"
             onClick={handleRefreshMatches}
-            disabled={isLoading}
+            disabled={isLoading || isRefreshing}
             className="text-cyan-600 border-2 border-cyan-300 hover:bg-cyan-100 hover:border-cyan-400 transition-all shadow-md"
           >
-            <RefreshCw className={`w-5 h-5 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-5 h-5 mr-2 ${(isLoading || isRefreshing) ? 'animate-spin' : ''}`} />
             Refresh Matches
           </Button>
         </div>
 
         {error && (
           <div className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl text-red-700 text-sm font-medium">
-            {error}
+            <p className="font-semibold">Error loading job matches:</p>
+            <p>{error}</p>
+          </div>
+        )}
+
+        {isLoading && (
+          <div className="space-y-6">
+            {[1, 2, 3].map((i) => (
+              <LoadingCard key={i} />
+            ))}
           </div>
         )}
 
         {!isLoading && jobMatches.length > 0 && (
           <div className="space-y-6">
-            {jobMatches.map((job, index) => (
-              <div key={`${job.id}-${index}`} className="p-6 border-2 border-gray-200 rounded-2xl bg-white shadow-lg hover:shadow-xl hover:border-cyan-300 transition-all duration-300">
+            {jobMatches.map((job) => (
+              <div key={job.id} className="p-6 border-2 border-gray-200 rounded-2xl bg-white shadow-lg hover:shadow-xl hover:border-cyan-300 transition-all duration-300">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-3">
@@ -180,7 +230,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
                       {skill}
                     </Badge>
                   ))}
-                  {job.skills?.length > 6 && (
+                  {job.skills && job.skills.length > 6 && (
                     <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-600">
                       +{job.skills.length - 6} more
                     </Badge>
@@ -191,7 +241,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setShowDetails(showDetails === job.id ? null : job.id)}
+                    onClick={() => toggleDetails(job.id)}
                     className="text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 font-semibold transition-all"
                   >
                     <Info className="w-4 h-4 mr-2" />
@@ -208,7 +258,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
                     </Button>
                     <Button
                       size="sm"
-                      onClick={() => onJobApply?.(job.id)}
+                      onClick={() => handleJobApply(job.id)}
                       className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white font-bold shadow-lg transition-all"
                     >
                       Apply Now
@@ -237,25 +287,7 @@ const PersonalizedJobMatcher: React.FC<PersonalizedJobMatcherProps> = ({
           </div>
         )}
 
-        {isLoading && (
-          <div className="space-y-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="p-6 border-2 border-gray-200 rounded-2xl bg-white shadow-lg animate-pulse">
-                <div className="h-6 bg-gradient-to-r from-gray-200 to-gray-300 rounded w-3/4 mb-4"></div>
-                <div className="h-4 bg-gradient-to-r from-gray-100 to-gray-200 rounded w-1/2 mb-3"></div>
-                <div className="h-4 bg-gradient-to-r from-gray-100 to-gray-200 rounded w-1/4"></div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!isLoading && jobMatches.length === 0 && (
-          <div className="text-center py-12">
-            <Target className="w-16 h-16 text-cyan-400 mx-auto mb-4" />
-            <p className="text-gray-600 mb-2 text-lg font-semibold">No personalized matches found</p>
-            <p className="text-sm text-gray-500">Try updating your profile or refresh to get new recommendations</p>
-          </div>
-        )}
+        {!isLoading && jobMatches.length === 0 && <EmptyState />}
       </div>
     </Card>
   );
