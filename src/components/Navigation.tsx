@@ -77,14 +77,16 @@ const Navigation = () => {
           <div className="flex items-center">
             <Link to="/dashboard" className="flex items-center space-x-3 group">
               <div className="relative">
-                <Sparkles className="text-cyan-600 group-hover:text-teal-600 transition-colors" size={32} />
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full animate-pulse"></div>
+                <Sparkles className="text-cyan-600 group-hover:text-teal-600 transition-colors" size={28} />
+                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full animate-pulse"></div>
               </div>
               <div className="flex flex-col">
-                <span className="text-2xl font-bold bg-gradient-to-r from-cyan-600 via-teal-600 to-cyan-700 bg-clip-text text-transparent group-hover:from-teal-600 group-hover:to-cyan-600 transition-all leading-tight tracking-tight">
-                  Your Talent
+                <span className="text-xl font-black bg-gradient-to-r from-cyan-600 via-teal-600 to-cyan-700 bg-clip-text text-transparent group-hover:from-teal-600 group-hover:to-cyan-600 transition-all leading-none tracking-wider lowercase">
+                  your talent
                 </span>
-                <span className="text-xs text-cyan-500 font-medium hidden sm:block tracking-wide">AI-Powered Career Growth</span>
+                <span className="text-[10px] text-cyan-500 font-semibold hidden sm:block tracking-[0.15em] uppercase">
+                  ai career platform
+                </span>
               </div>
             </Link>
           </div>
