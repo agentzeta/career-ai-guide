@@ -9,7 +9,17 @@ const LearningResources = () => {
     { name: 'edX', url: 'https://edx.org', color: 'bg-purple-50 hover:bg-purple-100 border-purple-200' },
     { name: 'Udemy', url: 'https://udemy.com', color: 'bg-orange-50 hover:bg-orange-100 border-orange-200' },
     { name: 'Khan Academy', url: 'https://khanacademy.org', color: 'bg-green-50 hover:bg-green-100 border-green-200' },
-    { name: 'Pluralsight', url: 'https://pluralsight.com', color: 'bg-pink-50 hover:bg-pink-100 border-pink-200' }
+    { name: 'Pluralsight', url: 'https://pluralsight.com', color: 'bg-pink-50 hover:bg-pink-100 border-pink-200' },
+    { name: 'LinkedIn Learning', url: 'https://linkedin.com/learning', color: 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200' },
+    { name: 'Skillshare', url: 'https://skillshare.com', color: 'bg-teal-50 hover:bg-teal-100 border-teal-200' },
+    { name: 'MasterClass', url: 'https://masterclass.com', color: 'bg-red-50 hover:bg-red-100 border-red-200' },
+    { name: 'FreeCodeCamp', url: 'https://freecodecamp.org', color: 'bg-gray-50 hover:bg-gray-100 border-gray-200' },
+    { name: 'Codecademy', url: 'https://codecademy.com', color: 'bg-yellow-50 hover:bg-yellow-100 border-yellow-200' },
+    { name: 'DataCamp', url: 'https://datacamp.com', color: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200' },
+    { name: 'Udacity', url: 'https://udacity.com', color: 'bg-cyan-50 hover:bg-cyan-100 border-cyan-200' },
+    { name: 'Treehouse', url: 'https://teamtreehouse.com', color: 'bg-lime-50 hover:bg-lime-100 border-lime-200' },
+    { name: 'Brilliant', url: 'https://brilliant.org', color: 'bg-violet-50 hover:bg-violet-100 border-violet-200' },
+    { name: 'MIT OpenCourseWare', url: 'https://ocw.mit.edu', color: 'bg-rose-50 hover:bg-rose-100 border-rose-200' }
   ];
 
   const handlePlatformClick = (platform: { name: string; url: string }) => {

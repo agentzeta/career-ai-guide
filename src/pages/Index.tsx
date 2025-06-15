@@ -102,6 +102,13 @@ const Index = () => {
 
     return (
       <AppLayout>
+        {/* Tagline */}
+        <div className="text-center mb-8">
+          <p className="text-lg font-light text-gray-600 italic">
+            "Ace your career one step at a time"
+          </p>
+        </div>
+
         {/* Welcome Message */}
         <div className="text-center mb-8 bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-2xl border border-blue-100">
           <h1 className="text-4xl font-light text-gray-900 mb-3">
