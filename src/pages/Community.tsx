@@ -10,8 +10,32 @@ import AdminChannelMessage from '@/components/community/AdminChannelMessage';
 import CommunityPostForm from '@/components/community/CommunityPostForm';
 import CommunityPost from '@/components/community/CommunityPost';
 
+interface ChannelMessage {
+  id: number;
+  type: 'announcement' | 'resource' | 'link';
+  title: string;
+  content: string;
+  link?: string;
+  author: string;
+  timestamp: string;
+  isAdmin: boolean;
+}
+
+interface ChatPost {
+  id: number;
+  type: 'general' | 'learning-journey' | 'notion-notes' | 'question';
+  author: string;
+  content: string;
+  tags?: string[];
+  timestamp: string;
+  likes: number;
+  replies: number;
+  avatar: string;
+  notionLink?: string;
+}
+
 const Community = () => {
-  const [channelMessages, setChannelMessages] = useState([
+  const [channelMessages, setChannelMessages] = useState<ChannelMessage[]>([
     {
       id: 1,
       type: 'announcement',
@@ -33,7 +57,7 @@ const Community = () => {
     }
   ]);
 
-  const [chatPosts, setChatPosts] = useState([
+  const [chatPosts, setChatPosts] = useState<ChatPost[]>([
     {
       id: 1,
       type: 'learning-journey',
@@ -70,14 +94,24 @@ const Community = () => {
     }
   ]);
 
-  const [newChannelMessage, setNewChannelMessage] = useState({
+  const [newChannelMessage, setNewChannelMessage] = useState<{
+    type: 'announcement' | 'resource' | 'link';
+    title: string;
+    content: string;
+    link: string;
+  }>({
     type: 'announcement',
     title: '',
     content: '',
     link: ''
   });
 
-  const [newChatPost, setNewChatPost] = useState({
+  const [newChatPost, setNewChatPost] = useState<{
+    type: 'general' | 'learning-journey' | 'notion-notes' | 'question';
+    content: string;
+    notionLink: string;
+    tags: string;
+  }>({
     type: 'general',
     content: '',
     notionLink: '',
@@ -86,7 +120,7 @@ const Community = () => {
 
   const handleAddChannelMessage = () => {
     if (newChannelMessage.title && newChannelMessage.content) {
-      const message = {
+      const message: ChannelMessage = {
         id: Date.now(),
         ...newChannelMessage,
         author: 'Admin',
@@ -104,7 +138,7 @@ const Community = () => {
 
   const handleAddChatPost = () => {
     if (newChatPost.content) {
-      const post = {
+      const post: ChatPost = {
         id: Date.now(),
         author: 'You',
         content: newChatPost.content,
