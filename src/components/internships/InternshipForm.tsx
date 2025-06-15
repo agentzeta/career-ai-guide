@@ -27,8 +27,8 @@ const InternshipForm: React.FC = () => {
   } = useInternshipForm();
 
   return (
-    <Card className="p-10 bg-gradient-to-br from-white via-gray-50/30 to-indigo-50/20 border-0 shadow-2xl rounded-3xl">
-      <form onSubmit={handleSubmit} className="space-y-12">
+    <Card className="p-12 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 border-0 shadow-2xl rounded-3xl backdrop-blur-sm">
+      <form onSubmit={handleSubmit} className="space-y-16">
         <InternshipFormHeader 
           termsAccepted={formData.termsAccepted}
           onTermsChange={(checked) => handleInputChange('termsAccepted', checked)}
@@ -92,7 +92,7 @@ const InternshipForm: React.FC = () => {
           type="submit" 
           size="lg" 
           disabled={submitting}
-          className="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:from-indigo-700 hover:via-purple-700 hover:to-cyan-700 text-white font-bold py-6 text-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+          className="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-800 text-white font-semibold py-7 text-lg rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02] border-0"
         >
           {submitting ? (
             <div className="flex items-center space-x-3">
@@ -102,7 +102,7 @@ const InternshipForm: React.FC = () => {
           ) : (
             <div className="flex items-center space-x-3">
               <span>Submit Application</span>
-              <span className="text-2xl">🚀</span>
+              <span className="text-xl">🚀</span>
             </div>
           )}
         </Button>
