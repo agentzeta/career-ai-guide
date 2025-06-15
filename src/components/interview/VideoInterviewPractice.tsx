@@ -40,29 +40,6 @@ const QUESTIONS = [
   "Finally, where do you see your career heading in the next few years, and how does this role align with those goals?"
 ];
 
-const FAQ_ITEMS = [
-  {
-    question: "How is my confidence score calculated?",
-    answer: "Your confidence score is based on multiple factors including speaking clarity, pace consistency, eye contact with the camera, use of professional language, and overall presentation quality. The AI analyzes your video for vocal patterns, body language, and communication effectiveness."
-  },
-  {
-    question: "What does the speaking quality assessment measure?",
-    answer: "Speaking quality includes four key areas: Clarity (how clearly you articulate), Pace (speaking speed and rhythm), Confidence (vocal strength and certainty), and Content Quality (structure and relevance of your answers)."
-  },
-  {
-    question: "How can I improve my interview performance?",
-    answer: "Focus on the areas for improvement highlighted in your analysis. Practice speaking at a steady pace, maintain eye contact with the camera, prepare specific examples using the STAR method (Situation, Task, Action, Result), and record yourself regularly to build confidence."
-  },
-  {
-    question: "Why should I practice with video interviews?",
-    answer: "Video interviews are increasingly common in remote hiring. Practicing helps you become comfortable with the camera, improve your on-screen presence, and identify areas like lighting, background, and positioning that affect your professional appearance."
-  },
-  {
-    question: "How accurate is the AI analysis?",
-    answer: "The AI analysis provides valuable insights based on proven interview best practices and communication patterns. While it's a helpful tool for improvement, remember that human interviewers may have different preferences, so use this as guidance alongside other preparation methods."
-  }
-];
-
 export default function VideoInterviewPractice({ onBack }: VideoInterviewPracticeProps) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [interviewStarted, setInterviewStarted] = useState(false);
@@ -167,7 +144,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     stopVideoStream();
   };
 
-  if (interviewCompleted && analysisResults) {
+  if (interviewCompleted) {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex items-center gap-4 mb-6">
@@ -201,7 +178,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
                 <p className="text-gray-600">Analyzing your interview performance...</p>
               </div>
-            ) : (
+            ) : analysisResults ? (
               <div className="space-y-6">
                 {/* Overall Score */}
                 <div className="bg-blue-50 rounded-lg p-6 text-center">
@@ -230,9 +207,6 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                     ))}
                   </div>
                 )}
-
-                {/* Interactive Q&A Section */}
-                <InterviewQAChat analysisResults={analysisResults} />
 
                 {/* Detailed Analysis */}
                 {analysisResults.analysis && (
@@ -288,6 +262,9 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                   </div>
                 )}
 
+                {/* Interactive Q&A Section - Now below the analysis */}
+                <InterviewQAChat analysisResults={analysisResults} />
+
                 <div className="flex gap-4 justify-center">
                   <Button onClick={startNewInterview} className="bg-blue-600 hover:bg-blue-700">
                     Practice Again
@@ -296,6 +273,13 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                     Back to Practice Modes
                   </Button>
                 </div>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-600">No analysis results available. Please try recording again.</p>
+                <Button onClick={startNewInterview} className="mt-4">
+                  Start New Interview
+                </Button>
               </div>
             )}
           </div>
