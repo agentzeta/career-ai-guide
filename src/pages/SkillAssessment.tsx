@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
-import AppLayout from '@/components/AppLayout';
 import AssessmentModeSelection from '@/components/assessment/AssessmentModeSelection';
 import AssessmentInterface from '@/components/assessment/AssessmentInterface';
 import AssessmentSetup from '@/components/assessment/AssessmentSetup';
+import Navigation from '@/components/Navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -44,56 +44,61 @@ const SkillAssessment = () => {
   }
 
   return (
-    <AppLayout>
-      {currentStep === 'mode-selection' && (
-        <AssessmentModeSelection
-          assessmentCriteria={assessmentCriteria}
-          mode={selectedMode}
-          setMode={setSelectedMode}
-          onBack={handleModeSelectionBack}
-          onStartAssessment={handleStartAssessment}
-        />
-      )}
+    <div className="min-h-screen bg-white">
+      <Navigation />
+      <main className="pt-20 pb-16">
+        <div className="max-w-7xl mx-auto px-4">
+          {currentStep === 'mode-selection' && (
+            <AssessmentModeSelection
+              assessmentCriteria={assessmentCriteria}
+              mode={selectedMode}
+              setMode={setSelectedMode}
+              onBack={handleModeSelectionBack}
+              onStartAssessment={handleStartAssessment}
+            />
+          )}
 
-      {currentStep === 'setup' && (
-        <>
-          <AssessmentSetup onSetupComplete={handleSetupComplete} />
-          
-          {/* Call to Action Section */}
-          <div className="max-w-4xl mx-auto mt-8">
-            <div className="text-center pt-8 border-t border-gray-200 bg-white rounded-lg shadow-sm p-8">
-              <h3 className="text-xl font-medium text-gray-900 mb-4">
-                Explore More Career Tools
-              </h3>
-              <div className="space-y-4">
-                <Button
-                  size="lg"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 w-full sm:w-auto"
-                  onClick={() => navigate('/interview')}
-                >
-                  Practice Interview Skills
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-                <p className="text-sm text-gray-500">Prepare for interviews with AI-powered practice sessions</p>
-              </div>
+          {currentStep === 'setup' && (
+            <>
+              <AssessmentSetup onSetupComplete={handleSetupComplete} />
+              
+              {/* Call to Action Section */}
+              <div className="max-w-4xl mx-auto mt-8">
+                <div className="text-center pt-8 border-t border-gray-200 bg-white rounded-lg shadow-sm p-8">
+                  <h3 className="text-xl font-medium text-gray-900 mb-4">
+                    Explore More Career Tools
+                  </h3>
+                  <div className="space-y-4">
+                    <Button
+                      size="lg"
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 w-full sm:w-auto"
+                      onClick={() => navigate('/interview')}
+                    >
+                      Practice Interview Skills
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                    <p className="text-sm text-gray-500">Prepare for interviews with AI-powered practice sessions</p>
+                  </div>
 
-              <div className="mt-6">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-purple-300 text-purple-600 hover:bg-purple-50 px-8 py-3 w-full sm:w-auto"
-                  onClick={() => navigate('/resume-builder')}
-                >
-                  Build Your Resume
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-                <p className="text-sm text-gray-500 mt-2">Create a professional resume that gets you hired</p>
+                  <div className="mt-6">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="border-purple-300 text-purple-600 hover:bg-purple-50 px-8 py-3 w-full sm:w-auto"
+                      onClick={() => navigate('/resume-builder')}
+                    >
+                      Build Your Resume
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                    <p className="text-sm text-gray-500 mt-2">Create a professional resume that gets you hired</p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </>
-      )}
-    </AppLayout>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
   );
 };
 

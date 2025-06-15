@@ -42,12 +42,12 @@ const Navigation = () => {
   };
 
   const navigation = [
-    { name: 'Learning Path', href: '/learning-path', icon: Target },
-    { name: 'Skills', href: '/skills', icon: Award },
+    { name: 'Create Learning Path', href: '/learning-path', icon: Target },
+    { name: 'Assess Your Skills', href: '/skills', icon: Award },
     { name: 'Interview', href: '/interview', icon: Video },
     { name: 'Resources', href: '/learning-resources', icon: BookOpen },
-    { name: 'Jobs', href: '/jobs', icon: Briefcase },
-    { name: 'Resume', href: '/resume-builder', icon: FileText },
+    { name: 'Browse Jobs & Apply', href: '/jobs', icon: Briefcase },
+    { name: 'Build Resume', href: '/resume-builder', icon: FileText },
   ];
 
   const isActive = (path: string) => location.pathname === path;

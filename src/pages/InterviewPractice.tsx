@@ -44,7 +44,7 @@ const InterviewPractice = () => {
     return (
       <div className="min-h-screen bg-white">
         <Navigation />
-        <main className="pt-4 pb-16">
+        <main className="pt-20 pb-16">
           <div className="max-w-4xl mx-auto px-4">
             <div className="mb-8">
               <Button 
@@ -79,7 +79,7 @@ const InterviewPractice = () => {
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
-      <main className="pt-4 pb-16">
+      <main className="pt-20 pb-16">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <h1 className="text-3xl font-light text-gray-900 mb-4">Interview Practice</h1>
