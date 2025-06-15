@@ -12,6 +12,8 @@ import JobAlerts from '@/components/jobs/JobAlerts';
 import CompanyInsights from '@/components/jobs/CompanyInsights';
 import PageTagline from '@/components/common/PageTagline';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card } from '@/components/ui/card';
+import { Sparkles } from 'lucide-react';
 import { mockJobs } from '@/data/mockJobs';
 import { Job } from '@/types/job';
 
@@ -141,6 +143,17 @@ const JobsBrowser = () => {
   return (
     <div className="space-y-6">
       <PageTagline />
+      
+      {/* Coming Soon Notice */}
+      <Card className="p-6 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <div className="flex items-center justify-center space-x-3">
+          <Sparkles className="w-6 h-6 text-blue-600" />
+          <p className="text-lg font-medium text-gray-900">
+            We are working on this page, and awesome features coming soon! 🚀
+          </p>
+          <Sparkles className="w-6 h-6 text-purple-600" />
+        </div>
+      </Card>
       
       <Tabs defaultValue="browse" className="w-full">
         <TabsList className="grid w-full grid-cols-5">
