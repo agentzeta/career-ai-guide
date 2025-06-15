@@ -67,7 +67,7 @@ const InterviewPractice = () => {
       duration: '20-30 min',
       difficulty: 'Advanced',
       icon: BarChart3,
-      color: 'bg-orange-50 border-orange-200 text-orange-700'
+      color: 'bg-emerald-50 border-emerald-200 text-emerald-700'
     }
   ];
 
@@ -109,11 +109,11 @@ const InterviewPractice = () => {
           </div>
 
           {/* Interview Mode Selection */}
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {interviewModes.map((mode) => {
               const Icon = mode.icon;
               return (
-                <Card key={mode.id} className="p-8 border border-slate-200 hover:border-slate-300 transition-all cursor-pointer group relative overflow-hidden shadow-sm hover:shadow-md">
+                <Card key={mode.id} className="p-8 border border-slate-200 hover:border-slate-300 transition-all cursor-pointer group relative overflow-hidden shadow-sm hover:shadow-md h-full">
                   {mode.badge && (
                     <div className="absolute top-6 right-6">
                       <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-sm">
@@ -124,18 +124,18 @@ const InterviewPractice = () => {
                     </div>
                   )}
                   
-                  <div className="space-y-8">
-                    <div className="flex items-center space-x-6">
-                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${mode.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                  <div className="space-y-8 h-full flex flex-col">
+                    <div className="flex items-start space-x-6">
+                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${mode.color} flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0`}>
                         <Icon className="w-8 h-8 text-white" />
                       </div>
-                      <div>
-                        <h3 className="text-2xl font-light text-slate-900">{mode.title}</h3>
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-light text-slate-900 mb-3">{mode.title}</h3>
                         <p className="text-slate-600 font-light leading-relaxed">{mode.description}</p>
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3 flex-1">
                       {mode.features.map((feature, index) => (
                         <Badge key={index} variant="secondary" className="justify-center py-2 bg-slate-100 text-slate-700 font-light">
                           {feature}
@@ -145,7 +145,7 @@ const InterviewPractice = () => {
                     
                     <Button 
                       onClick={() => setSelectedMode(mode.id as 'video' | 'chat')}
-                      className="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 font-light text-base"
+                      className="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 font-light text-base mt-auto"
                     >
                       <Play className="w-4 h-4 mr-2" />
                       Start {mode.title}

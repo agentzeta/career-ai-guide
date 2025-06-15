@@ -64,7 +64,10 @@ const LearningResources = () => {
     { name: 'Microsoft Learn', url: 'https://learn.microsoft.com', color: 'bg-blue-50 hover:bg-blue-100 border-blue-200', embeddable: true },
     { name: 'Anthropic', url: 'https://anthropic.com', color: 'bg-purple-50 hover:bg-purple-100 border-purple-200', embeddable: false },
     { name: 'Hugging Face', url: 'https://huggingface.co/learn', color: 'bg-yellow-50 hover:bg-yellow-100 border-yellow-200', embeddable: false },
-    { name: 'HarvardX', url: 'https://www.edx.org/school/harvardx', color: 'bg-red-50 hover:bg-red-100 border-red-200', embeddable: true }
+    { name: 'HarvardX', url: 'https://www.edx.org/school/harvardx', color: 'bg-red-50 hover:bg-red-100 border-red-200', embeddable: true },
+    { name: 'YouTube', url: 'https://youtube.com', color: 'bg-red-50 hover:bg-red-100 border-red-200', embeddable: true },
+    { name: 'Zapier', url: 'https://zapier.com/learn', color: 'bg-orange-50 hover:bg-orange-100 border-orange-200', embeddable: true },
+    { name: 'n8n', url: 'https://docs.n8n.io', color: 'bg-pink-50 hover:bg-pink-100 border-pink-200', embeddable: true }
   ];
 
   const handlePlatformClick = (platform: { name: string; url: string }) => {
@@ -76,9 +79,8 @@ const LearningResources = () => {
     if (platformConfig?.embeddable) {
       setEmbeddedPlatform(platform);
     } else {
-      // For platforms that don't allow embedding, show a message or disable click
-      console.log('Platform not embeddable:', platform.name);
-      // Optionally show a toast message here
+      // For platforms that don't allow embedding, open in new tab
+      window.open(platform.url, '_blank');
     }
   };
 
@@ -122,7 +124,7 @@ const LearningResources = () => {
 
       {/* Learning Resources Section */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-light text-gray-900">Browse Learning Resources</h2>
+        <h2 className="text-2xl font-light text-gray-900">Popular Learning Platforms</h2>
         <LearningResourcesContent 
           resourceLinks={resourceLinks}
           onPlatformClick={handlePlatformClick}
