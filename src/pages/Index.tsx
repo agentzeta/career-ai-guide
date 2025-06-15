@@ -2,6 +2,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import AppLayout from '@/components/AppLayout';
 import Header from '@/components/landing/Header';
 import HeroSection from '@/components/landing/HeroSection';
 import FeaturesGrid from '@/components/landing/FeaturesGrid';
@@ -29,7 +30,7 @@ const Index = () => {
     }
   };
 
-  // If user is logged in, show dashboard
+  // If user is logged in, show dashboard with AppLayout
   if (user) {
     const stats = [
       {
@@ -50,33 +51,31 @@ const Index = () => {
     ];
 
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-light text-gray-900 mb-2">
-              Welcome back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
-            </h1>
-            <p className="text-lg text-gray-600">Here's your career development overview</p>
-          </div>
-
-          {/* Marketing Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <Card key={index} className="text-center p-6 border border-gray-200 hover:shadow-md transition-shadow">
-                  <Icon className="w-8 h-8 text-blue-600 mx-auto mb-3" />
-                  <div className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</div>
-                  <div className="text-sm text-gray-600">{stat.label}</div>
-                </Card>
-              );
-            })}
-          </div>
-
-          <UserDashboard />
+      <AppLayout>
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-light text-gray-900 mb-2">
+            Welcome back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
+          </h1>
+          <p className="text-lg text-gray-600">Here's your career development overview</p>
         </div>
+
+        {/* Marketing Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={index} className="text-center p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                <Icon className="w-8 h-8 text-blue-600 mx-auto mb-3" />
+                <div className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</div>
+                <div className="text-sm text-gray-600">{stat.label}</div>
+              </Card>
+            );
+          })}
+        </div>
+
+        <UserDashboard />
         <PreviewButton />
-      </div>
+      </AppLayout>
     );
   }
 
