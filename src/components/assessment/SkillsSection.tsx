@@ -38,22 +38,23 @@ export default function SkillsSection({ selectedSkills, onSkillToggle, onAddCust
   };
 
   return (
-    <div>
-      <div className="flex items-center mb-4">
-        <Label className="text-base font-medium text-gray-900">
-          Additional skills and areas to assess (Select all that apply)
+    <div className="space-y-6">
+      <div>
+        <Label className="text-lg font-semibold text-gray-900 mb-3 block">
+          Additional skills and areas to assess
         </Label>
+        <p className="text-sm text-gray-600 mb-4">Select areas you'd like to include in your personalized assessment</p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {predefinedSkills.map((skill) => (
           <Badge
             key={skill}
             variant={selectedSkills.includes(skill) ? "default" : "outline"}
-            className={`cursor-pointer justify-center py-3 px-4 transition-all text-sm ${
+            className={`cursor-pointer justify-center py-4 px-6 transition-all text-sm font-medium rounded-xl border-2 min-h-[60px] flex items-center text-center ${
               selectedSkills.includes(skill)
-                ? 'bg-black text-white border-black'
-                : 'border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                ? 'bg-gradient-to-r from-purple-600 to-purple-700 text-white border-purple-600 shadow-lg transform scale-105'
+                : 'border-gray-200 text-gray-700 hover:border-purple-300 hover:bg-purple-50 hover:shadow-md hover:scale-102'
             }`}
             onClick={() => onSkillToggle(skill)}
           >
@@ -63,44 +64,43 @@ export default function SkillsSection({ selectedSkills, onSkillToggle, onAddCust
         
         <Badge
           variant="outline"
-          className="cursor-pointer justify-center py-3 px-4 transition-all text-sm border-dashed border-gray-400 text-gray-600 hover:border-gray-500 hover:bg-gray-50"
+          className="cursor-pointer justify-center py-4 px-6 transition-all text-sm font-medium rounded-xl border-2 border-dashed border-gray-300 text-gray-600 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-700 min-h-[60px] flex items-center"
           onClick={() => setShowSkillInput(true)}
         >
-          <Plus size={16} className="mr-2" />
-          Something else
+          <Plus size={18} className="mr-2" />
+          Add custom skill
         </Badge>
       </div>
       
       {showSkillInput && (
-        <div className="flex gap-2 mb-4">
-          <Input
-            placeholder="Type your custom skill area..."
-            value={customSkill}
-            onChange={(e) => setCustomSkill(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
-            className="flex-1"
-            autoFocus
-          />
-          <Button
-            onClick={handleAddCustomSkill}
-            disabled={!customSkill.trim()}
-            variant="outline"
-            size="sm"
-            className="px-3"
-          >
-            Add
-          </Button>
-          <Button
-            onClick={() => {
-              setShowSkillInput(false);
-              setCustomSkill("");
-            }}
-            variant="ghost"
-            size="sm"
-            className="px-3"
-          >
-            Cancel
-          </Button>
+        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+          <div className="flex gap-3">
+            <Input
+              placeholder="Describe your custom skill area..."
+              value={customSkill}
+              onChange={(e) => setCustomSkill(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+              className="flex-1 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+              autoFocus
+            />
+            <Button
+              onClick={handleAddCustomSkill}
+              disabled={!customSkill.trim()}
+              className="bg-purple-600 hover:bg-purple-700 text-white px-6"
+            >
+              Add
+            </Button>
+            <Button
+              onClick={() => {
+                setShowSkillInput(false);
+                setCustomSkill("");
+              }}
+              variant="outline"
+              className="px-6 border-gray-300 hover:bg-gray-50"
+            >
+              Cancel
+            </Button>
+          </div>
         </div>
       )}
     </div>
