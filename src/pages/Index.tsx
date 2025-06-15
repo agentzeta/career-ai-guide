@@ -120,14 +120,7 @@ const Index = () => {
 
     return (
       <AppLayout>
-        {/* Tagline */}
-        <div className="text-center mb-8">
-          <p className="text-lg font-light text-gray-600 italic">
-            "Ace your career one step at a time"
-          </p>
-        </div>
-
-        {/* Welcome Message */}
+        {/* Welcome Message - Moved to top */}
         <div className="text-center mb-8 bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-2xl border border-blue-100">
           <h1 className="text-4xl font-light text-gray-900 mb-3">
             Welcome Back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
@@ -135,7 +128,14 @@ const Index = () => {
           <p className="text-xl text-gray-600 font-light">Continue your career development journey</p>
         </div>
 
-        {/* Quick Actions Grid - Updated to accommodate 5 items */}
+        {/* Tagline */}
+        <div className="text-center mb-8">
+          <p className="text-lg font-light text-gray-600 italic">
+            "Ace your career one step at a time"
+          </p>
+        </div>
+
+        {/* Quick Actions Grid - 5 items */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
           {quickActions.map((action, index) => {
             const Icon = action.icon;
@@ -149,7 +149,7 @@ const Index = () => {
                   <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
                   <Button 
                     onClick={() => navigate(action.href)}
-                    className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg w-full group-hover:bg-gradient-to-r group-hover:from-gray-800 group-hover:to-gray-900"
+                    className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg w-full group-hover:bg-gradient-to-r group-hover:from-blue-500 group-hover:to-blue-600"
                   >
                     {action.buttonText}
                     <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -245,7 +244,7 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
           <Button
             onClick={handleNext}
             disabled={!canProceed()}
-            className="bg-slate-900 hover:bg-slate-800 text-white"
+            className="bg-blue-500 hover:bg-blue-600 text-white"
           >
             {currentStep === steps.length - 1 ? 'Start Assessment' : 'Next'}
           </Button>

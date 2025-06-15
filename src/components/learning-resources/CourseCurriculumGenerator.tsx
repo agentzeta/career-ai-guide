@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,13 +9,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Brain, CheckCircle, Clock, DollarSign, Target, Sparkles } from 'lucide-react';
+import MultiAgentCurriculumGenerator from './MultiAgentCurriculumGenerator';
 
 interface CourseCurriculumGeneratorProps {
   onCurriculumGenerated?: (curriculum: any) => void;
 }
 
 const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGeneratorProps) => {
-  const [step, setStep] = useState<'input' | 'preview' | 'approved'>('input');
+  const [step, setStep] = useState<'input' | 'preview' | 'multi-agent' | 'approved'>('input');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedCurriculum, setGeneratedCurriculum] = useState<any>(null);
   const [curriculumMode, setCurriculumMode] = useState<'skill-gap' | 'custom'>('skill-gap');
@@ -169,10 +171,14 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
     }
   };
 
-  const approveCurriculum = () => {
+  const startMultiAgentWorkflow = () => {
+    setStep('multi-agent');
+  };
+
+  const handleMultiAgentComplete = (fullCourse: any) => {
     setStep('approved');
     if (onCurriculumGenerated) {
-      onCurriculumGenerated(generatedCurriculum);
+      onCurriculumGenerated(fullCourse);
     }
   };
 
@@ -188,6 +194,15 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
     setCurriculumMode('skill-gap');
   };
 
+  if (step === 'multi-agent') {
+    return (
+      <MultiAgentCurriculumGenerator 
+        curriculum={generatedCurriculum}
+        onComplete={handleMultiAgentComplete}
+      />
+    );
+  }
+
   if (step === 'approved') {
     return (
       <Card className="p-8 bg-emerald-50 border-emerald-200 shadow-sm">
@@ -195,10 +210,10 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
           <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle className="w-8 h-8 text-emerald-600" />
           </div>
-          <h3 className="text-2xl font-light text-emerald-900">Curriculum Approved!</h3>
-          <p className="text-emerald-700 font-light">Your personalized course curriculum has been generated and approved.</p>
+          <h3 className="text-2xl font-light text-emerald-900">Full Course Ready!</h3>
+          <p className="text-emerald-700 font-light">Your complete course curriculum and content has been generated with multi-agent collaboration.</p>
           <Button onClick={startOver} variant="outline" className="border-emerald-300 text-emerald-700 hover:bg-emerald-100">
-            Generate Another Curriculum
+            Generate Another Course
           </Button>
         </div>
       </Card>
@@ -214,7 +229,7 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
           </div>
           <div>
             <h3 className="text-2xl font-light text-slate-900">Generated Course Curriculum</h3>
-            <p className="text-slate-600 font-light">Review and approve your personalized learning plan</p>
+            <p className="text-slate-600 font-light">Review and proceed with multi-agent enhancement</p>
           </div>
         </div>
 
@@ -241,9 +256,9 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
         </div>
 
         <div className="flex gap-4">
-          <Button onClick={approveCurriculum} className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1">
-            <CheckCircle className="w-4 h-4 mr-2" />
-            Approve Curriculum
+          <Button onClick={startMultiAgentWorkflow} className="bg-blue-500 hover:bg-blue-600 text-white flex-1">
+            <Brain className="w-4 h-4 mr-2" />
+            Enhance with Multi-Agent Workflow
           </Button>
           <Button onClick={startOver} variant="outline" className="flex-1 border-slate-300 text-slate-700 hover:bg-slate-50">
             Start Over
@@ -397,7 +412,7 @@ const CourseCurriculumGenerator = ({ onCurriculumGenerated }: CourseCurriculumGe
       <Button 
         onClick={generateCurriculum}
         disabled={isGenerating || (curriculumMode === 'custom' && !topic.trim())}
-        className="w-full bg-slate-900 hover:bg-slate-800 text-white py-3"
+        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3"
       >
         {isGenerating ? (
           <>
