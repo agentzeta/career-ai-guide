@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, Brain, Loader2 } from 'lucide-react';
+import { getAPIKey } from '@/utils/apiKeyManager';
 
 interface AISkillsSuggestionsProps {
   careerGoals: string[];
@@ -19,15 +19,6 @@ const AISkillsSuggestions = ({ careerGoals }: AISkillsSuggestionsProps) => {
       setSuggestedSkills([]);
     }
   }, [careerGoals]);
-
-  const getAPIKey = (provider: string) => {
-    const savedKeys = localStorage.getItem('user_api_keys');
-    if (savedKeys) {
-      const keys = JSON.parse(savedKeys);
-      return keys[provider];
-    }
-    return null;
-  };
 
   const generateSkills = async () => {
     setIsLoading(true);
