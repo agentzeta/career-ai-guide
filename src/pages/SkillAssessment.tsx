@@ -15,8 +15,7 @@ const SkillAssessment = () => {
   const [assessmentCriteria, setAssessmentCriteria] = useState<string[]>([]);
   const [selectedMode, setSelectedMode] = useState<'questionnaire' | 'chat' | 'video'>('questionnaire');
 
-  const handleSetupComplete = (criteria: string[]) => {
-    setAssessmentCriteria(criteria);
+  const handleSetupComplete = () => {
     setCurrentStep('mode-selection');
   };
 
@@ -63,7 +62,7 @@ const SkillAssessment = () => {
 
           {currentStep === 'setup' && (
             <>
-              <AssessmentSetup onSetupComplete={handleSetupComplete} />
+              <AssessmentSetup onStart={handleSetupComplete} />
               
               {/* Call to Action Section */}
               <div className="max-w-4xl mx-auto mt-8">
