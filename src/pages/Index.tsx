@@ -19,7 +19,9 @@ import {
   BookOpen,
   Video,
   ArrowRight,
-  Activity
+  Activity,
+  FileText,
+  Briefcase
 } from 'lucide-react';
 import PreviewButton from '@/components/ui/preview-button';
 
@@ -97,6 +99,22 @@ const Index = () => {
         icon: Video,
         href: "/interview",
         gradient: "from-purple-500 to-pink-500"
+      },
+      {
+        title: "Build Resume",
+        description: "Create ATS-optimized resumes with AI assistance",
+        buttonText: "Build Resume",
+        icon: FileText,
+        href: "/resume-builder",
+        gradient: "from-orange-500 to-red-500"
+      },
+      {
+        title: "Apply to Jobs",
+        description: "Discover and apply to personalized job opportunities",
+        buttonText: "Browse Jobs",
+        icon: Briefcase,
+        href: "/jobs",
+        gradient: "from-indigo-500 to-purple-500"
       }
     ];
 
@@ -117,8 +135,8 @@ const Index = () => {
           <p className="text-xl text-gray-600 font-light">Continue your career development journey</p>
         </div>
 
-        {/* Quick Actions Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {/* Quick Actions Grid - Updated to accommodate 5 items */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
           {quickActions.map((action, index) => {
             const Icon = action.icon;
             return (
