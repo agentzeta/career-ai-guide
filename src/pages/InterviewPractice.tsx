@@ -124,6 +124,19 @@ const InterviewPractice = () => {
             ))}
           </div>
 
+          {/* Video Demo Section */}
+          <div className="mb-12">
+            <Card className="border-0 shadow-sm bg-white p-6">
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-light text-gray-900 mb-2">See Our AI Interview in Action</h3>
+                <p className="text-gray-600">
+                  Watch a preview of how our AI-powered video interview works
+                </p>
+              </div>
+              <VideoInterviewDemo />
+            </Card>
+          </div>
+
           {/* Call to Action Section */}
           <div className="mb-12">
             <Card className="p-8 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0">

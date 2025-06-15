@@ -35,6 +35,16 @@ const JobsBrowser = () => {
         onTogglePersonalizedMatches={() => setShowPersonalizedMatches(!showPersonalizedMatches)}
       />
 
+      {/* Search Filters moved to top */}
+      <JobsSearchFilters
+        searchQuery={searchQuery}
+        selectedLocation={selectedLocation}
+        selectedJobType={selectedJobType}
+        onSearchChange={setSearchQuery}
+        onLocationChange={setSelectedLocation}
+        onJobTypeChange={setSelectedJobType}
+      />
+
       {/* AI-Powered Job Matching Section */}
       {showPersonalizedMatches && (
         <div className="mb-8">
@@ -45,15 +55,6 @@ const JobsBrowser = () => {
           />
         </div>
       )}
-
-      <JobsSearchFilters
-        searchQuery={searchQuery}
-        selectedLocation={selectedLocation}
-        selectedJobType={selectedJobType}
-        onSearchChange={setSearchQuery}
-        onLocationChange={setSelectedLocation}
-        onJobTypeChange={setSelectedJobType}
-      />
 
       <JobsResultsSummary
         jobCount={mockJobs.length}

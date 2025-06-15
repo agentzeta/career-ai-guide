@@ -8,7 +8,7 @@ import ResumeEditor from '@/components/resume/ResumeEditor';
 import CertificationsSection from '@/components/assessment/CertificationsSection';
 import PreviewButton from '@/components/ui/preview-button';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const ResumeBuilder = () => {
@@ -105,16 +105,33 @@ const ResumeBuilder = () => {
         
         {/* Call to Action - Only show when not in editor mode */}
         {currentStep !== 'editor' && (
-          <div className="text-center pt-8 border-t border-gray-200 mt-8">
-            <Button
-              size="lg"
-              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3"
-              onClick={() => navigate('/interview')}
-            >
-              Practice Interview Skills
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Button>
-            <p className="text-sm text-gray-500 mt-2">Prepare for interviews with AI-powered practice sessions</p>
+          <div className="space-y-6 pt-8 border-t border-gray-200 mt-8">
+            {/* Browse Jobs CTA */}
+            <div className="text-center">
+              <Button
+                size="lg"
+                className="bg-green-600 hover:bg-green-700 text-white px-8 py-3"
+                onClick={() => navigate('/jobs')}
+              >
+                <Search className="mr-2 w-4 h-4" />
+                Browse Roles to Apply
+              </Button>
+              <p className="text-sm text-gray-500 mt-2">Find and apply to jobs that match your skills</p>
+            </div>
+
+            {/* Interview Practice CTA */}
+            <div className="text-center">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-purple-300 text-purple-600 hover:bg-purple-50 px-8 py-3"
+                onClick={() => navigate('/interview')}
+              >
+                Practice Interview Skills
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+              <p className="text-sm text-gray-500 mt-2">Prepare for interviews with AI-powered practice sessions</p>
+            </div>
           </div>
         )}
 
