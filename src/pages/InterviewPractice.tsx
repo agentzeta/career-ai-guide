@@ -15,9 +15,7 @@ const InterviewPractice = () => {
 
   const handleModeSelect = (mode: 'video' | 'chat') => {
     setSelectedMode(mode);
-    if (mode === 'video') {
-      setShowDemo(false); // Go directly to real interview
-    }
+    setShowDemo(false);
   };
 
   const handleBackToModes = () => {

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock, TrendingUp } from 'lucide-react';
-import { useExternalData } from '@/hooks/useExternalData';
+import { supabase } from '@/integrations/supabase/client';
 
 interface NewsItem {
   title: string;
@@ -16,9 +16,7 @@ interface NewsItem {
 export default function SidebarNewsFeed() {
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const { getAvailableAPIs } = useExternalData();
 
-  // Generate dynamic AI news
   const generateAINews = (): NewsItem[] => {
     const newsTemplates = [
       {
@@ -63,29 +61,55 @@ export default function SidebarNewsFeed() {
         summary: "The AI search engine now provides instant, contextual answers with live web data integration.",
         category: "Search",
         trending: true
+      },
+      {
+        title: "Nvidia Unveils Next-Gen AI Chips for Data Centers",
+        summary: "New architecture delivers 3x performance improvement for large language model training.",
+        category: "Hardware"
+      },
+      {
+        title: "AI Coding Assistants Report 60% Developer Productivity Gains",
+        summary: "Enterprise survey shows significant time savings in software development workflows.",
+        category: "Productivity"
       }
     ];
 
-    // Shuffle and select random items
-    const shuffled = newsTemplates.sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, 5).map(item => ({
+    // Shuffle and select random items to avoid repetition
+    const shuffled = [...newsTemplates].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, 6).map((item, index) => ({
       ...item,
-      timestamp: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000).toISOString()
+      timestamp: new Date(Date.now() - (index * 30 + Math.random() * 120) * 60 * 1000).toISOString()
     }));
   };
 
-  useEffect(() => {
-    const updateNews = () => {
+  const fetchAINews = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke('external-data-integrator', {
+        body: { 
+          action: 'get_ai_news',
+          sources: ['ai_research', 'tech_news', 'startup_news']
+        }
+      });
+
+      if (data?.news && Array.isArray(data.news) && data.news.length > 0) {
+        setNewsItems(data.news);
+      } else {
+        // Fallback to generated news
+        setNewsItems(generateAINews());
+      }
+    } catch (error) {
+      console.error('Failed to fetch AI news:', error);
       setNewsItems(generateAINews());
+    } finally {
       setLoading(false);
-    };
+    }
+  };
 
-    // Initial load
-    updateNews();
+  useEffect(() => {
+    fetchAINews();
 
-    // Update every 30 seconds for real-time feel
-    const interval = setInterval(updateNews, 30000);
-
+    // Update every 2 minutes
+    const interval = setInterval(fetchAINews, 120000);
     return () => clearInterval(interval);
   }, []);
 
@@ -125,9 +149,9 @@ export default function SidebarNewsFeed() {
         <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
       </div>
       
-      <div className="space-y-4 max-h-80 overflow-y-auto scrolling-news">
+      <div className="space-y-4 max-h-80 overflow-y-auto">
         {newsItems.map((item, index) => (
-          <div key={index} className="border-b border-gray-100 pb-3 last:border-b-0">
+          <div key={`${item.title}-${index}`} className="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
             <div className="flex items-start justify-between gap-2 mb-2">
               <h4 className="text-sm font-medium text-gray-900 leading-tight line-clamp-2">
                 {item.title}
@@ -139,7 +163,7 @@ export default function SidebarNewsFeed() {
               )}
             </div>
             
-            <p className="text-xs text-gray-600 mb-2 line-clamp-2 leading-relaxed">
+            <p className="text-xs text-gray-600 mb-3 line-clamp-2 leading-relaxed">
               {item.summary}
             </p>
             

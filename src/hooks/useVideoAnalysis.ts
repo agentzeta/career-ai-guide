@@ -13,6 +13,9 @@ interface VideoAnalysisResponse {
     confidence: number;
     content_quality: number;
   };
+  recommendations?: string[];
+  strengths?: string[];
+  areas_for_improvement?: string[];
   metadata?: {
     generated_at: string;
     model_used: string;
@@ -23,16 +26,20 @@ export const useVideoAnalysis = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const analyzeVideo = async (videoFile: File): Promise<VideoAnalysisResponse> => {
+  const analyzeVideo = async (videoBlob: Blob): Promise<VideoAnalysisResponse> => {
     setLoading(true);
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('video', videoFile);
+      // Convert blob to base64
+      const arrayBuffer = await videoBlob.arrayBuffer();
+      const base64Video = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
 
       const { data, error: functionError } = await supabase.functions.invoke('video-analyzer', {
-        body: formData
+        body: { 
+          video: base64Video,
+          mimeType: videoBlob.type
+        }
       });
 
       if (functionError) {

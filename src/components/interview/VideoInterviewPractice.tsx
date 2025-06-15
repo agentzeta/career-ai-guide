@@ -3,12 +3,14 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Brain } from 'lucide-react';
 import { useVideoStream } from '@/hooks/useVideoStream';
 import { useVideoRecording } from '@/hooks/useVideoRecording';
+import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
 import VideoDisplay from './VideoDisplay';
 import QuestionDisplay from './QuestionDisplay';
 import InterviewStartScreen from './InterviewStartScreen';
+import { useToast } from '@/hooks/use-toast';
 
 interface VideoInterviewPracticeProps {
   onBack: () => void;
@@ -25,6 +27,9 @@ const QUESTIONS = [
 export default function VideoInterviewPractice({ onBack }: VideoInterviewPracticeProps) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [interviewStarted, setInterviewStarted] = useState(false);
+  const [interviewCompleted, setInterviewCompleted] = useState(false);
+  const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const { toast } = useToast();
   
   const {
     videoRef,
@@ -41,35 +46,35 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     recordedBlobs,
     initializeRecorder,
     startRecording,
-    stopRecording
+    stopRecording,
+    resetRecording
   } = useVideoRecording();
 
-  // Auto-start recording for first question
-  useEffect(() => {
-    if (interviewStarted && !isRecording && currentQuestion === 0) {
-      const timer = setTimeout(() => {
-        startRecording();
-      }, 1000);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [interviewStarted, isRecording, currentQuestion]);
+  const {
+    loading: analysisLoading,
+    analyzeVideo
+  } = useVideoAnalysis();
 
   const handleStartInterview = async () => {
     const stream = await startVideoStream();
     if (stream) {
       initializeRecorder(stream);
       setInterviewStarted(true);
+      resetRecording();
+      setAnalysisResults(null);
+      setInterviewCompleted(false);
     }
   };
 
   const nextQuestion = () => {
-    stopRecording();
+    if (isRecording) {
+      stopRecording();
+    }
     
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(prev => prev + 1);
       
-      // Wait a moment then start recording for next question
+      // Start recording for next question after a short delay
       setTimeout(() => {
         startRecording();
       }, 2000);
@@ -79,15 +84,196 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     }
   };
 
-  const endInterview = () => {
-    stopRecording();
-    stopVideoStream();
-    setInterviewStarted(false);
-    setCurrentQuestion(0);
+  const endInterview = async () => {
+    if (isRecording) {
+      stopRecording();
+    }
     
-    // Here you could analyze the recorded videos or show results
-    console.log('Interview completed. Recorded segments:', recordedBlobs.length);
+    setInterviewCompleted(true);
+    
+    // Wait a moment for the recording to finalize
+    setTimeout(async () => {
+      if (recordedBlobs.length > 0) {
+        toast({
+          title: "Processing Interview",
+          description: "Analyzing your performance with AI...",
+        });
+        
+        try {
+          // Analyze the most recent recording (latest question)
+          const latestRecording = recordedBlobs[recordedBlobs.length - 1];
+          const analysis = await analyzeVideo(latestRecording);
+          setAnalysisResults(analysis);
+          
+          toast({
+            title: "Analysis Complete",
+            description: "Your interview feedback is ready!",
+          });
+        } catch (error) {
+          console.error('Analysis failed:', error);
+          toast({
+            title: "Analysis Error",
+            description: "Failed to analyze the interview. Please try again.",
+            variant: "destructive"
+          });
+        }
+      }
+    }, 1000);
   };
+
+  const startNewInterview = () => {
+    setInterviewStarted(false);
+    setInterviewCompleted(false);
+    setCurrentQuestion(0);
+    setAnalysisResults(null);
+    resetRecording();
+    stopVideoStream();
+  };
+
+  // Auto-start recording for first question
+  useEffect(() => {
+    if (interviewStarted && !isRecording && !interviewCompleted && currentQuestion === 0) {
+      const timer = setTimeout(() => {
+        startRecording();
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [interviewStarted, isRecording, interviewCompleted, currentQuestion]);
+
+  if (interviewCompleted && analysisResults) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <Button 
+            variant="outline" 
+            onClick={onBack}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Practice Modes
+          </Button>
+          
+          <Badge variant="secondary" className="bg-green-100 text-green-800">
+            <CheckCircle className="w-4 h-4 mr-1" />
+            Interview Completed
+          </Badge>
+        </div>
+
+        <Card className="p-8">
+          <div className="space-y-6">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Brain className="w-8 h-8 text-blue-600" />
+              </div>
+              <h2 className="text-2xl font-light text-gray-900 mb-2">Interview Analysis</h2>
+              <p className="text-gray-600">AI-powered feedback on your performance</p>
+            </div>
+
+            {analysisLoading ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-600">Analyzing your interview performance...</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Overall Score */}
+                <div className="bg-blue-50 rounded-lg p-6 text-center">
+                  <h3 className="text-lg font-medium text-blue-900 mb-2">Overall Confidence Score</h3>
+                  <div className="text-3xl font-bold text-blue-600">{analysisResults.confidence_score || 75}%</div>
+                </div>
+
+                {/* Speaking Quality Breakdown */}
+                {analysisResults.speaking_quality && (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {Object.entries(analysisResults.speaking_quality).map(([key, value]) => (
+                      <div key={key} className="bg-gray-50 rounded-lg p-4">
+                        <h4 className="font-medium text-gray-900 capitalize mb-2">
+                          {key.replace('_', ' ')}
+                        </h4>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-blue-600 h-2 rounded-full" 
+                              style={{ width: `${(value as number) * 10}%` }}
+                            ></div>
+                          </div>
+                          <span className="text-sm font-medium">{value}/10</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Detailed Analysis */}
+                {analysisResults.analysis && (
+                  <div className="bg-gray-50 rounded-lg p-6">
+                    <h3 className="font-medium text-gray-900 mb-3">Detailed Analysis</h3>
+                    <p className="text-gray-700 leading-relaxed">{analysisResults.analysis}</p>
+                  </div>
+                )}
+
+                {/* Strengths and Areas for Improvement */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  {analysisResults.strengths && (
+                    <div className="bg-green-50 rounded-lg p-6">
+                      <h3 className="font-medium text-green-900 mb-3">Strengths</h3>
+                      <ul className="space-y-2">
+                        {analysisResults.strengths.map((strength: string, index: number) => (
+                          <li key={index} className="text-green-800 text-sm flex items-start gap-2">
+                            <CheckCircle className="w-4 h-4 mt-0.5 text-green-600" />
+                            {strength}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {analysisResults.areas_for_improvement && (
+                    <div className="bg-orange-50 rounded-lg p-6">
+                      <h3 className="font-medium text-orange-900 mb-3">Areas for Improvement</h3>
+                      <ul className="space-y-2">
+                        {analysisResults.areas_for_improvement.map((area: string, index: number) => (
+                          <li key={index} className="text-orange-800 text-sm flex items-start gap-2">
+                            <span className="w-4 h-4 mt-0.5 text-orange-600">•</span>
+                            {area}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* Recommendations */}
+                {analysisResults.recommendations && (
+                  <div className="bg-blue-50 rounded-lg p-6">
+                    <h3 className="font-medium text-blue-900 mb-3">Recommendations</h3>
+                    <ul className="space-y-2">
+                      {analysisResults.recommendations.map((rec: string, index: number) => (
+                        <li key={index} className="text-blue-800 text-sm flex items-start gap-2">
+                          <span className="w-4 h-4 mt-0.5 text-blue-600">→</span>
+                          {rec}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="flex gap-4 justify-center">
+                  <Button onClick={startNewInterview} className="bg-blue-600 hover:bg-blue-700">
+                    Practice Again
+                  </Button>
+                  <Button onClick={onBack} variant="outline">
+                    Back to Practice Modes
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-6">
