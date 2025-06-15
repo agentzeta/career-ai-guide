@@ -33,16 +33,62 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
-              <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/skills" element={<SkillAssessment />} />
-                <Route path="/learning-path" element={<LearningPath />} />
-                <Route path="/interview" element={<InterviewPractice />} />
-                <Route path="/resume-builder" element={<ResumeBuilder />} />
-                <Route path="/jobs" element={<JobsBrowser />} />
-                <Route path="/learning-resources" element={<LearningResources />} />
-                <Route path="/career-notebook" element={<CareerNotebook />} />
-              </Route>
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <Dashboard />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/skills" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <SkillAssessment />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/learning-path" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <LearningPath />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/interview" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <InterviewPractice />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/resume-builder" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <ResumeBuilder />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/jobs" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <JobsBrowser />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/learning-resources" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <LearningResources />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/career-notebook" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <CareerNotebook />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
