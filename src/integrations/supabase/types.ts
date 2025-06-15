@@ -9,6 +9,120 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      internship_applications: {
+        Row: {
+          achievements: string | null
+          college: string | null
+          country: string | null
+          cover_letter: string | null
+          created_at: string
+          current_location: string | null
+          custom_skills: string | null
+          email: string
+          expected_graduation: string | null
+          extracurriculars: string | null
+          full_name: string
+          github: string | null
+          hackathons: string | null
+          highest_education: string | null
+          hours_per_day: string | null
+          id: string
+          open_to_ai: boolean | null
+          open_to_other_opportunities: boolean | null
+          open_to_relocation: boolean | null
+          open_to_short_projects: boolean | null
+          open_to_web3: boolean | null
+          phone: string | null
+          preferred_industry: string | null
+          preferred_job_area: string | null
+          preferred_location: string | null
+          previous_internships: string | null
+          projects: string | null
+          projects_showcase_url: string | null
+          resume_url: string | null
+          selected_skills: string[] | null
+          special_circumstances: string | null
+          updated_at: string
+          user_id: string
+          will_work_pro_bono: string | null
+          work_preference: string | null
+        }
+        Insert: {
+          achievements?: string | null
+          college?: string | null
+          country?: string | null
+          cover_letter?: string | null
+          created_at?: string
+          current_location?: string | null
+          custom_skills?: string | null
+          email: string
+          expected_graduation?: string | null
+          extracurriculars?: string | null
+          full_name: string
+          github?: string | null
+          hackathons?: string | null
+          highest_education?: string | null
+          hours_per_day?: string | null
+          id?: string
+          open_to_ai?: boolean | null
+          open_to_other_opportunities?: boolean | null
+          open_to_relocation?: boolean | null
+          open_to_short_projects?: boolean | null
+          open_to_web3?: boolean | null
+          phone?: string | null
+          preferred_industry?: string | null
+          preferred_job_area?: string | null
+          preferred_location?: string | null
+          previous_internships?: string | null
+          projects?: string | null
+          projects_showcase_url?: string | null
+          resume_url?: string | null
+          selected_skills?: string[] | null
+          special_circumstances?: string | null
+          updated_at?: string
+          user_id: string
+          will_work_pro_bono?: string | null
+          work_preference?: string | null
+        }
+        Update: {
+          achievements?: string | null
+          college?: string | null
+          country?: string | null
+          cover_letter?: string | null
+          created_at?: string
+          current_location?: string | null
+          custom_skills?: string | null
+          email?: string
+          expected_graduation?: string | null
+          extracurriculars?: string | null
+          full_name?: string
+          github?: string | null
+          hackathons?: string | null
+          highest_education?: string | null
+          hours_per_day?: string | null
+          id?: string
+          open_to_ai?: boolean | null
+          open_to_other_opportunities?: boolean | null
+          open_to_relocation?: boolean | null
+          open_to_short_projects?: boolean | null
+          open_to_web3?: boolean | null
+          phone?: string | null
+          preferred_industry?: string | null
+          preferred_job_area?: string | null
+          preferred_location?: string | null
+          previous_internships?: string | null
+          projects?: string | null
+          projects_showcase_url?: string | null
+          resume_url?: string | null
+          selected_skills?: string[] | null
+          special_circumstances?: string | null
+          updated_at?: string
+          user_id?: string
+          will_work_pro_bono?: string | null
+          work_preference?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

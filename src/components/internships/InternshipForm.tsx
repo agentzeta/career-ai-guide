@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import EducationSection from './EducationSection';
 import CareerPreferencesSection from './CareerPreferencesSection';
 import SkillsSection from './SkillsSection';
 import ExperienceSection from './ExperienceSection';
+import PreviousInternshipsSection from './PreviousInternshipsSection';
 import AvailabilitySection from './AvailabilitySection';
 import PreferencesCheckboxes from './PreferencesCheckboxes';
 import FileUploadSection from './FileUploadSection';
@@ -34,11 +34,12 @@ const InternshipForm: React.FC = () => {
     openToAI: false,
     selectedSkills: [] as string[],
     customSkills: '',
-    projects: '',
-    achievements: '',
-    hackathons: '',
+    projectsList: [''],
+    achievementsList: [''],
+    hackathonsList: [''],
+    extracurricularsList: [''],
+    previousInternships: [] as Array<{company: string, role: string, duration: string}>,
     github: '',
-    extracurriculars: '',
     specialCircumstances: '',
     hoursPerDay: '',
     willWorkProBono: '',
@@ -50,9 +51,12 @@ const InternshipForm: React.FC = () => {
     termsAccepted: false
   });
 
-  const [uploadingResume, setUploadingResume] = useState(false);
-  const [uploadingProjects, setUploadingProjects] = useState(false);
+  const [uploading, setUploading] = useState({
+    resume: false,
+    projects: false
+  });
 
+  const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
 
   const industries = [
@@ -104,40 +108,42 @@ const InternshipForm: React.FC = () => {
     }));
   };
 
-  const uploadFile = async (file: File, bucket: string, fileName: string) => {
+  const uploadFile = async (file: File, bucket: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('User not authenticated');
+
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+
     const { data, error } = await supabase.storage
       .from(bucket)
       .upload(fileName, file, {
         cacheControl: '3600',
-        upsert: false
+        upsert: true
       });
 
-    if (error) {
-      throw new Error(`Upload failed: ${error.message}`);
-    }
+    if (error) throw error;
 
-    return data;
+    const { data: { publicUrl } } = supabase.storage
+      .from(bucket)
+      .getPublicUrl(fileName);
+
+    return publicUrl;
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'resume' | 'projects') => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (type === 'resume') {
-      setUploadingResume(true);
-    } else {
-      setUploadingProjects(true);
-    }
+    setUploading(prev => ({ ...prev, [type]: true }));
 
     try {
-      const fileName = `${Date.now()}-${file.name}`;
-      const bucket = type === 'resume' ? 'resumes' : 'project-showcases';
-      
-      await uploadFile(file, bucket, fileName);
+      const bucket = type === 'resume' ? 'internship-resumes' : 'internship-projects';
+      const url = await uploadFile(file, bucket);
       
       setFormData(prev => ({ 
         ...prev, 
-        [type === 'resume' ? 'resume' : 'projectsShowcase']: file 
+        [type === 'resume' ? 'resume' : 'projectsShowcase']: file
       }));
 
       toast({
@@ -152,11 +158,7 @@ const InternshipForm: React.FC = () => {
         variant: "destructive"
       });
     } finally {
-      if (type === 'resume') {
-        setUploadingResume(false);
-      } else {
-        setUploadingProjects(false);
-      }
+      setUploading(prev => ({ ...prev, [type]: false }));
     }
   };
 
@@ -181,24 +183,103 @@ const InternshipForm: React.FC = () => {
       return;
     }
 
-    toast({
-      title: "Application Submitted! 🎉",
-      description: "We've received your internship application and will match you with relevant opportunities.",
-      duration: 5000
-    });
+    setSubmitting(true);
 
-    // Reset form
-    setFormData({
-      fullName: '', email: '', phone: '', currentLocation: '', country: '',
-      highestEducation: '', college: '', expectedGraduation: '',
-      preferredIndustry: '', preferredJobArea: '', preferredLocation: '',
-      workPreference: '', openToRelocation: false, openToWeb3: false,
-      openToAI: false, selectedSkills: [], customSkills: '', projects: '',
-      achievements: '', hackathons: '', github: '', extracurriculars: '',
-      specialCircumstances: '', hoursPerDay: '', willWorkProBono: '',
-      openToOtherOpportunities: false, openToShortProjects: false,
-      resume: null, projectsShowcase: null, coverLetter: '', termsAccepted: false
-    });
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to submit your application.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Upload files and get URLs
+      let resumeUrl = '';
+      let projectsUrl = '';
+
+      if (formData.resume) {
+        resumeUrl = await uploadFile(formData.resume, 'internship-resumes');
+      }
+
+      if (formData.projectsShowcase) {
+        projectsUrl = await uploadFile(formData.projectsShowcase, 'internship-projects');
+      }
+
+      // Prepare data for database
+      const applicationData = {
+        user_id: user.id,
+        full_name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        current_location: formData.currentLocation,
+        country: formData.country,
+        highest_education: formData.highestEducation,
+        college: formData.college,
+        expected_graduation: formData.expectedGraduation,
+        preferred_industry: formData.preferredIndustry,
+        preferred_job_area: formData.preferredJobArea,
+        preferred_location: formData.preferredLocation,
+        work_preference: formData.workPreference,
+        open_to_relocation: formData.openToRelocation,
+        open_to_web3: formData.openToWeb3,
+        open_to_ai: formData.openToAI,
+        selected_skills: formData.selectedSkills,
+        custom_skills: formData.customSkills,
+        projects: formData.projectsList.filter(p => p.trim()).join('\n\n'),
+        achievements: formData.achievementsList.filter(a => a.trim()).join('\n\n'),
+        hackathons: formData.hackathonsList.filter(h => h.trim()).join('\n\n'),
+        extracurriculars: formData.extracurricularsList.filter(e => e.trim()).join('\n\n'),
+        previous_internships: JSON.stringify(formData.previousInternships.filter(i => i.company || i.role || i.duration)),
+        github: formData.github,
+        special_circumstances: formData.specialCircumstances,
+        hours_per_day: formData.hoursPerDay,
+        will_work_pro_bono: formData.willWorkProBono,
+        open_to_other_opportunities: formData.openToOtherOpportunities,
+        open_to_short_projects: formData.openToShortProjects,
+        resume_url: resumeUrl,
+        projects_showcase_url: projectsUrl,
+        cover_letter: formData.coverLetter
+      };
+
+      const { error } = await supabase
+        .from('internship_applications')
+        .insert([applicationData]);
+
+      if (error) throw error;
+
+      toast({
+        title: "Application Submitted! 🎉",
+        description: "We've received your internship application and will match you with relevant opportunities.",
+        duration: 5000
+      });
+
+      // Reset form
+      setFormData({
+        fullName: '', email: '', phone: '', currentLocation: '', country: '',
+        highestEducation: '', college: '', expectedGraduation: '',
+        preferredIndustry: '', preferredJobArea: '', preferredLocation: '',
+        workPreference: '', openToRelocation: false, openToWeb3: false,
+        openToAI: false, selectedSkills: [], customSkills: '',
+        projectsList: [''], achievementsList: [''], hackathonsList: [''],
+        extracurricularsList: [''], previousInternships: [], github: '',
+        specialCircumstances: '', hoursPerDay: '', willWorkProBono: '',
+        openToOtherOpportunities: false, openToShortProjects: false,
+        resume: null, projectsShowcase: null, coverLetter: '', termsAccepted: false
+      });
+
+    } catch (error) {
+      console.error('Submission error:', error);
+      toast({
+        title: "Submission Failed",
+        description: "Failed to submit application. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -242,6 +323,11 @@ const InternshipForm: React.FC = () => {
           onInputChange={handleInputChange} 
         />
 
+        <PreviousInternshipsSection 
+          formData={formData} 
+          onInputChange={handleInputChange} 
+        />
+
         <AvailabilitySection 
           formData={formData} 
           onInputChange={handleInputChange} 
@@ -256,8 +342,8 @@ const InternshipForm: React.FC = () => {
           formData={formData} 
           onInputChange={handleInputChange} 
           onFileUpload={handleFileUpload}
-          uploadingResume={uploadingResume}
-          uploadingProjects={uploadingProjects}
+          uploadingResume={uploading.resume}
+          uploadingProjects={uploading.projects}
         />
 
         {/* Terms and Conditions */}
@@ -279,9 +365,10 @@ const InternshipForm: React.FC = () => {
         <Button 
           type="submit" 
           size="lg" 
+          disabled={submitting}
           className="w-full bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-semibold py-4 text-lg"
         >
-          Submit Application 🚀
+          {submitting ? 'Submitting...' : 'Submit Application 🚀'}
         </Button>
       </form>
     </Card>
