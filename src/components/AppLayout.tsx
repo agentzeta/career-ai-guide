@@ -27,7 +27,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             
             <footer className="bg-gradient-to-r from-cyan-50 to-teal-50 border-t-2 border-cyan-200 py-4 px-6">
               <div className="max-w-7xl mx-auto text-center text-sm text-cyan-700">
-                © 2024 Your Talent. Empowering careers with AI intelligence.
+                © 2025 Your Talent. Ace your career one step at a time, with AI intelligence.
               </div>
             </footer>
           </div>
