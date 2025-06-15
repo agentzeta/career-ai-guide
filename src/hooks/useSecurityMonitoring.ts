@@ -1,6 +1,5 @@
 
 import { useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
 
 interface SecurityEvent {
   type: 'auth_attempt' | 'suspicious_activity' | 'rate_limit_exceeded' | 'validation_failure';
@@ -11,12 +10,9 @@ interface SecurityEvent {
 }
 
 export const useSecurityMonitoring = () => {
-  const { user } = useAuth();
-
   const logSecurityEvent = (event: SecurityEvent) => {
     console.log('Security Event:', {
       ...event,
-      userId: user?.id,
       userAgent: navigator.userAgent,
       timestamp: new Date().toISOString()
     });
