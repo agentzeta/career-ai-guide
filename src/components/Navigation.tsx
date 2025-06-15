@@ -7,12 +7,12 @@ import {
   Menu, 
   X,
   Home,
-  Target,
-  BookOpen,
-  Video,
   Award,
-  Briefcase,
+  Target,
+  Video,
   Wrench,
+  Briefcase,
+  BookOpen,
   Notebook,
   User,
   LogOut,
@@ -43,7 +43,9 @@ const Navigation = () => {
     }
   };
 
+  // Navigation items in the correct sequence
   const navigation = [
+    { name: 'Home', href: '/dashboard', icon: Home },
     { name: 'Assess Your Skills', href: '/skills', icon: Award },
     { name: 'Create Learning Path', href: '/learning-path', icon: Target },
     { name: 'Interview Practice', href: '/interview', icon: Video },
@@ -54,7 +56,13 @@ const Navigation = () => {
     { name: 'Community', href: '/community', icon: Users },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    // Handle dashboard route for Home
+    if (path === '/dashboard' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+      return true;
+    }
+    return location.pathname === path;
+  };
 
   const displayName = user?.user_metadata?.username || 
                       user?.user_metadata?.full_name || 
@@ -65,27 +73,11 @@ const Navigation = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo and Home Button */}
-          <div className="flex items-center space-x-4">
+          {/* Logo */}
+          <div className="flex items-center">
             <Link to="/dashboard" className="flex items-center space-x-2">
               <Brain className="text-blue-600" size={24} />
               <span className="text-xl font-light text-gray-900">CareerAI Pro</span>
-            </Link>
-            
-            {/* Prominent Home Button */}
-            <Link to="/dashboard">
-              <Button 
-                variant={isActive('/dashboard') ? 'default' : 'outline'}
-                size="sm"
-                className={`${
-                  isActive('/dashboard') 
-                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                    : 'border-gray-300 text-gray-700 hover:bg-blue-50 hover:border-blue-300'
-                }`}
-              >
-                <Home size={16} className="mr-2" />
-                Home
-              </Button>
             </Link>
           </div>
 
@@ -93,12 +85,13 @@ const Navigation = () => {
           <div className="hidden lg:flex items-center space-x-1">
             {navigation.map((item) => {
               const Icon = item.icon;
+              const active = isActive(item.href);
               return (
                 <Link
                   key={item.name}
                   to={item.href}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive(item.href)
+                    active
                       ? 'bg-blue-100 text-blue-800 border border-blue-200'
                       : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                   }`}
@@ -147,28 +140,15 @@ const Navigation = () => {
         {isOpen && (
           <div className="lg:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 border-t border-gray-200">
-              {/* Mobile Home Button */}
-              <Link
-                to="/dashboard"
-                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                  isActive('/dashboard')
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                <Home size={18} />
-                <span>Home</span>
-              </Link>
-              
               {navigation.map((item) => {
                 const Icon = item.icon;
+                const active = isActive(item.href);
                 return (
                   <Link
                     key={item.name}
                     to={item.href}
                     className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                      isActive(item.href)
+                      active
                         ? 'bg-blue-100 text-blue-800'
                         : 'text-gray-600 hover:text-blue-700 hover:bg-blue-50'
                     }`}
