@@ -42,6 +42,17 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     };
   }, [hasStream]);
 
+  // Auto-start recording for first question
+  useEffect(() => {
+    if (interviewStarted && !isRecording && currentQuestion === 0) {
+      const timer = setTimeout(() => {
+        startRecording();
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [interviewStarted, isRecording, currentQuestion]);
+
   const startVideoStream = async () => {
     try {
       setError(null);
@@ -262,11 +273,6 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                 )}
               </div>
             </Card>
-
-            {/* Auto-start recording for first question */}
-            {interviewStarted && !isRecording && currentQuestion === 0 && (
-              setTimeout(() => startRecording(), 1000)
-            )}
           </div>
         )}
       </Card>
