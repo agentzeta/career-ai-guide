@@ -56,14 +56,12 @@ const SkillAssessment = () => {
 
   return (
     <AppLayout>
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <AssessmentSetup onSetupComplete={handleSetupComplete} />
-        </div>
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <AssessmentSetup onSetupComplete={handleSetupComplete} />
         
         {/* Call to Action Section */}
-        <div className="max-w-4xl mx-auto px-4 pb-16">
-          <div className="text-center pt-8 border-t border-gray-200 bg-white rounded-lg shadow-sm mt-8 p-8">
+        <div className="max-w-4xl mx-auto mt-8">
+          <div className="text-center pt-8 border-t border-gray-200 bg-white rounded-lg shadow-sm p-8">
             <h3 className="text-xl font-medium text-gray-900 mb-4">
               Explore More Career Tools
             </h3>
