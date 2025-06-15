@@ -110,6 +110,13 @@ function App() {
                       </AppLayout>
                     </ProtectedRoute>
                   } />
+                  <Route path="/interview" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <InterviewPractice />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
                   <Route path="/interview-practice" element={
                     <ProtectedRoute>
                       <AppLayout>
