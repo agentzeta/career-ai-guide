@@ -2,7 +2,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, RefreshCw, Brain } from "lucide-react";
 
 interface AISkillsSuggestionsProps {
   selectedGoals: string[];
@@ -23,6 +23,7 @@ export default function AISkillsSuggestions({
   onSkillToggle,
   onRefreshSuggestions
 }: AISkillsSuggestionsProps) {
+  // Always show the section if goals are selected
   if (selectedGoals.length === 0) return null;
 
   return (
@@ -30,11 +31,11 @@ export default function AISkillsSuggestions({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <div className="p-3 bg-emerald-100 rounded-lg mr-4">
-            <Sparkles className="w-6 h-6 text-emerald-600" />
+            <Brain className="w-6 h-6 text-emerald-600" />
           </div>
           <div>
             <h3 className="text-xl font-semibold text-emerald-900 mb-1">
-              AI-Generated Skills
+              🤖 AI-Generated Skills
             </h3>
             <p className="text-sm text-emerald-700">Skills recommended based on your career goals</p>
           </div>
@@ -63,7 +64,7 @@ export default function AISkillsSuggestions({
       ) : showAISkills && suggestedSkills.length > 0 ? (
         <div>
           <div className="mb-4 p-4 bg-white rounded-lg border border-emerald-200">
-            <h4 className="text-md font-medium text-emerald-900 mb-2">Recommended Skills for Your Goals:</h4>
+            <h4 className="text-md font-medium text-emerald-900 mb-2">🎯 Recommended Skills for Your Goals:</h4>
             <p className="text-sm text-emerald-700">Click on skills below to add them to your assessment</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

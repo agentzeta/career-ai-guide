@@ -52,6 +52,11 @@ const Navigation = () => {
 
   const isActive = (path: string) => location.pathname === path;
 
+  const displayName = user?.user_metadata?.username || 
+                      user?.user_metadata?.full_name || 
+                      user?.email?.split('@')[0] || 
+                      'User';
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -107,7 +112,7 @@ const Navigation = () => {
               <div className="flex items-center space-x-2">
                 <User size={16} className="text-gray-600" />
                 <span className="text-sm text-gray-600">
-                  {user.user_metadata?.username || user.user_metadata?.full_name || user.email}
+                  {displayName}
                 </span>
               </div>
             )}
@@ -173,7 +178,7 @@ const Navigation = () => {
               <div className="border-t border-gray-200 pt-2 mt-2">
                 {user && (
                   <div className="px-3 py-2 text-sm text-gray-600">
-                    {user.user_metadata?.username || user.user_metadata?.full_name || user.email}
+                    {displayName}
                   </div>
                 )}
                 <Button

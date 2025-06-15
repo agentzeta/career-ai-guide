@@ -31,6 +31,7 @@ export default function LearningResources() {
   const [isMaximized, setIsMaximized] = useState(false);
 
   const handlePlatformClick = (platform: {name: string, url: string}) => {
+    // Always open in embedded dialog
     setEmbeddedPlatform(platform);
     setIsMaximized(false);
   };

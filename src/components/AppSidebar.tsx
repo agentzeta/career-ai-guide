@@ -35,12 +35,12 @@ const navigationItems = [
     icon: Home,
   },
   {
-    title: "Skills Assessment",
+    title: "Assess Your Skills",
     url: "/skills",
     icon: Award,
   },
   {
-    title: "Learning Path",
+    title: "Create Learning Path",
     url: "/learning-path",
     icon: Target,
   },
@@ -50,12 +50,12 @@ const navigationItems = [
     icon: Video,
   },
   {
-    title: "Apply to Roles",
+    title: "Build Resume",
     url: "/resume-builder",
     icon: FileText,
   },
   {
-    title: "Job Browser",
+    title: "Browse Jobs & Apply",
     url: "/jobs",
     icon: Briefcase,
   },
@@ -88,6 +88,11 @@ export function AppSidebar() {
   };
 
   const isActive = (path: string) => location.pathname === path;
+
+  const displayName = user?.user_metadata?.username || 
+                      user?.user_metadata?.full_name || 
+                      user?.email?.split('@')[0] || 
+                      'User';
 
   return (
     <Sidebar>
@@ -129,7 +134,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <div className="flex items-center space-x-2 px-2 py-1 text-sm text-blue-600">
                     <User size={14} />
-                    <span className="truncate">{user.email}</span>
+                    <span className="truncate">{displayName}</span>
                   </div>
                 </SidebarMenuItem>
               )}
