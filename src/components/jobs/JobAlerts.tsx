@@ -69,13 +69,22 @@ const JobAlerts: React.FC = () => {
   ]);
 
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newAlert, setNewAlert] = useState({
+  const [newAlert, setNewAlert] = useState<{
+    title: string;
+    keywords: string;
+    location: string;
+    salaryMin: number;
+    jobType: string;
+    frequency: 'daily' | 'weekly' | 'instant';
+    emailEnabled: boolean;
+    pushEnabled: boolean;
+  }>({
     title: '',
     keywords: '',
     location: '',
     salaryMin: 50000,
     jobType: 'Full-time',
-    frequency: 'daily' as const,
+    frequency: 'daily',
     emailEnabled: true,
     pushEnabled: false
   });
@@ -156,8 +165,8 @@ const JobAlerts: React.FC = () => {
     <div className="space-y-6">
       <Card className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Bell className="w-6 h-6 text-cyan-600" />
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Bell className="w-5 h-5 text-cyan-600" />
             Job Alerts & Notifications
           </h2>
           <Button onClick={() => setShowCreateForm(true)} className="bg-cyan-600 hover:bg-cyan-700">

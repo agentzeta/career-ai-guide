@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
@@ -90,7 +91,7 @@ const ResumeBuilder = () => {
       title: 'Resume Builder',
       description: 'Create professional resumes with AI-powered templates and content suggestions',
       icon: FileText,
-      features: ['ATS-Optimized Templates', 'AI Content Suggestions', 'Real-time Preview', 'Multiple Formats'],
+      features: ['Free Templates', 'AI-Powered', 'ATS-Optimized', 'Real-time Preview'],
       color: 'from-cyan-300 to-cyan-400',
       bgColor: 'from-cyan-50 to-cyan-100',
       borderColor: 'border-cyan-200',
@@ -197,8 +198,8 @@ const ResumeBuilder = () => {
       
       {/* Header Section */}
       <div className="text-center space-y-4">
-        <h1 className="text-4xl font-light text-gray-900">Resume & Career Tools</h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+        <h1 className="text-3xl font-light text-gray-900">Resume & Career Tools</h1>
+        <p className="text-lg text-gray-600 max-w-3xl mx-auto">
           Build, analyze, and optimize your professional documents with AI-powered tools designed to get you hired.
         </p>
       </div>
@@ -226,7 +227,7 @@ const ResumeBuilder = () => {
                     <Icon className="w-8 h-8 text-white" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-2xl font-semibold text-gray-900">{tool.title}</h3>
+                    <h3 className="text-xl font-semibold text-gray-900">{tool.title}</h3>
                     <p className="text-gray-600">{tool.description}</p>
                   </div>
                 </div>
@@ -273,7 +274,7 @@ const ResumeBuilder = () => {
       <Card className="p-8 border border-gray-200 shadow-sm bg-gradient-to-br from-blue-50 to-sky-100">
         <div className="space-y-6">
           <div className="text-center">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Miscellaneous Information</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">Miscellaneous Information</h2>
             <p className="text-gray-600">Add additional details to enhance your professional profile</p>
           </div>
           
@@ -386,28 +387,28 @@ const ResumeBuilder = () => {
         </div>
       </Card>
 
-      {/* Quick Stats */}
+      {/* Why Choose Our Resume Builder Section */}
       <div className="bg-gradient-to-r from-cyan-50 to-teal-50 rounded-2xl p-8 border border-cyan-200">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Why Choose Our Tools?</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Why Choose Our Resume Builder?</h2>
           <p className="text-gray-600">Trusted by thousands of job seekers worldwide</p>
         </div>
         
         <div className="grid md:grid-cols-4 gap-6">
           {[
-            { label: 'Resumes Created', value: '50,000+', icon: FileText },
-            { label: 'ATS Pass Rate', value: '95%', icon: Target },
-            { label: 'Interview Rate', value: '85%', icon: Star },
-            { label: 'Templates Available', value: '12+', icon: Download }
-          ].map((stat, index) => {
-            const Icon = stat.icon;
+            { label: 'Free Templates', icon: FileText, description: 'Professional designs ready to use' },
+            { label: 'AI-Powered', icon: Zap, description: 'Smart content suggestions' },
+            { label: 'ATS-Optimized', icon: Target, description: 'Pass applicant tracking systems' },
+            { label: 'Easy Export', icon: Download, description: 'Multiple format options' }
+          ].map((feature, index) => {
+            const Icon = feature.icon;
             return (
               <div key={index} className="text-center">
                 <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Icon className="w-6 h-6 text-cyan-600" />
                 </div>
-                <div className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</div>
-                <div className="text-sm text-gray-600">{stat.label}</div>
+                <div className="text-lg font-bold text-gray-900 mb-1">{feature.label}</div>
+                <div className="text-sm text-gray-600">{feature.description}</div>
               </div>
             );
           })}
@@ -421,7 +422,7 @@ const ResumeBuilder = () => {
       <Card className="p-6 bg-gradient-to-r from-cyan-50 to-teal-50 border-cyan-200">
         <div className="text-center space-y-4">
           <BookOpen className="w-12 h-12 text-cyan-600 mx-auto" />
-          <h3 className="text-xl font-semibold text-gray-900">My Career Notebook</h3>
+          <h3 className="text-lg font-semibold text-gray-900">My Career Notebook</h3>
           <p className="text-gray-600 max-w-md mx-auto">
             Access all your saved resumes, cover letters, and career documents in one place
           </p>

@@ -31,7 +31,7 @@ export const UserMenu: React.FC = () => {
                       'User';
 
   return (
-    <div className="hidden lg:flex flex-col items-end space-y-1 flex-shrink-0 absolute top-2 right-4">
+    <div className="hidden lg:flex flex-col items-end space-y-1 absolute top-1 right-0 z-10">
       {user && (
         <div className="flex items-center space-x-2 px-2 py-1 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-lg border border-cyan-200">
           <User size={12} className="text-cyan-600" />
