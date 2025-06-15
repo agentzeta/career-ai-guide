@@ -1,7 +1,6 @@
 
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import BlankSlateSection from '@/components/assessment/BlankSlateSection';
 import AssessmentModeSelection from '@/components/assessment/AssessmentModeSelection';
 import AssessmentInterface from '@/components/assessment/AssessmentInterface';
 import AssessmentSetup from '@/components/assessment/AssessmentSetup';
@@ -30,7 +29,6 @@ const SkillAssessment = () => {
 
   const handleAssessmentComplete = (responses: any) => {
     console.log('Assessment completed:', responses);
-    // TODO: Handle assessment completion
     setCurrentStep('setup');
   };
 
