@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Building2, Globe, Home, Briefcase, Brain, Sparkles, GraduationCap, Code, Trophy, Upload, Github, Clock, Heart, Zap } from 'lucide-react';
+import { MapPin, Building2, Globe, Home, Briefcase, Brain, Sparkles, GraduationCap, Code, Trophy, Upload, Github, Clock, Heart, Zap, DollarSign, Compass } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import AskAIHelp from '@/components/common/AskAIHelp';
@@ -220,25 +220,40 @@ const Internships: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats with improved styling */}
-      <div className="grid md:grid-cols-4 gap-6">
-        {[
-          { number: '5,000+', label: 'Active Internships', icon: Briefcase, color: 'cyan' },
-          { number: '2,500+', label: 'Partner Companies', icon: Building2, color: 'teal' },
-          { number: '85%', label: 'Match Success Rate', icon: Trophy, color: 'blue' },
-          { number: '72%', label: 'Convert to Full-time', icon: Sparkles, color: 'purple' }
-        ].map((stat, index) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={index} className="p-6 text-center bg-gradient-to-br from-white to-gray-50 border-0 shadow-md hover:shadow-lg transition-shadow">
-              <div className={`w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-${stat.color}-100 to-${stat.color}-200 flex items-center justify-center`}>
-                <Icon className={`w-6 h-6 text-${stat.color}-600`} />
-              </div>
-              <div className={`text-3xl font-bold text-${stat.color}-600 mb-1`}>{stat.number}</div>
-              <div className="text-sm text-gray-600">{stat.label}</div>
-            </Card>
-          );
-        })}
+      {/* Motivational Section */}
+      <div className="grid md:grid-cols-3 gap-8">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 mx-auto bg-gradient-to-r from-blue-100 to-blue-200 rounded-full flex items-center justify-center">
+            <GraduationCap className="w-8 h-8 text-blue-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-gray-900">Gain Experience While Studying</h3>
+          <p className="text-gray-600">
+            Build real-world skills and experience that complement your academic learning. 
+            Work on meaningful projects that enhance your resume and prepare you for your career.
+          </p>
+        </div>
+
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 mx-auto bg-gradient-to-r from-green-100 to-green-200 rounded-full flex items-center justify-center">
+            <DollarSign className="w-8 h-8 text-green-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-gray-900">Earn Extra Income</h3>
+          <p className="text-gray-600">
+            Turn your skills into earning opportunities. Many internships offer competitive compensation 
+            to help support your studies and reduce financial stress.
+          </p>
+        </div>
+
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 mx-auto bg-gradient-to-r from-purple-100 to-purple-200 rounded-full flex items-center justify-center">
+            <Compass className="w-8 h-8 text-purple-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-gray-900">Expand Your Horizons</h3>
+          <p className="text-gray-600">
+            Discover new industries, technologies, and career paths. Network with professionals 
+            and explore opportunities you might never have considered before.
+          </p>
+        </div>
       </div>
 
       {/* Application Form with improved styling */}
