@@ -128,41 +128,6 @@ const ResumeBuilder = () => {
     }
   ];
 
-  const handleNext = () => {
-    if (currentStep === 'welcome') {
-      setCurrentStep('templates');
-    } else if (currentStep === 'templates' && selectedTemplate) {
-      setCurrentStep('editor');
-    }
-  };
-
-  const handleTemplateSelect = (templateId: string) => {
-    setSelectedTemplate(templateId);
-  };
-
-  const handleToolSelect = (tool: string) => {
-    setSelectedTool(tool);
-    setCurrentStep('tools');
-  };
-
-  const handleSave = (data: any) => {
-    console.log('Saving resume data:', data);
-    // Save to career notebook
-  };
-
-  const handleSaveToNotebook = (type: 'resume' | 'cover-letter' | 'portfolio') => {
-    console.log(`Saving ${type} to career notebook`);
-    // Implementation to save to career notebook
-  };
-
-  const handleExport = (format: string) => {
-    console.log('Exporting resume as:', format);
-  };
-
-  const handleMiscellaneousChange = (field: string, value: string) => {
-    setMiscellaneousData(prev => ({ ...prev, [field]: value }));
-  };
-
   if (currentStep === 'editor' && selectedTemplate) {
     return (
       <ResumeEditor
