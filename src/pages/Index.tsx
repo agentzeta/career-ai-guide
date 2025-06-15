@@ -21,6 +21,14 @@ const Index = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const handleGetStarted = () => {
+    if (user) {
+      navigate('/dashboard');
+    } else {
+      navigate('/auth');
+    }
+  };
+
   // If user is logged in, show dashboard
   if (user) {
     const stats = [
@@ -46,7 +54,7 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-light text-gray-900 mb-2">
-              Welcome back, {user.user_metadata?.full_name || user.user_metadata?.username || 'User'}!
+              Welcome back, {user.user_metadata?.username || user.user_metadata?.full_name || 'User'}!
             </h1>
             <p className="text-lg text-gray-600">Here's your career development overview</p>
           </div>
@@ -79,9 +87,9 @@ const Index = () => {
      
       <div className="relative z-10">
         <Header />
-        <HeroSection />
+        <HeroSection onGetStarted={handleGetStarted} />
         <FeaturesGrid />
-        <CTASection />
+        <CTASection onGetStarted={handleGetStarted} />
       </div>
       
       <PreviewButton />

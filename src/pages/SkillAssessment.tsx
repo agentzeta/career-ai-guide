@@ -7,8 +7,42 @@ import AISkillsSuggestions from '@/components/assessment/AISkillsSuggestions';
 import PreviewButton from '@/components/ui/preview-button';
 
 const SkillAssessment = () => {
-  const [selectedMode, setSelectedMode] = useState<'questionnaire' | 'ai-chat' | 'video-interview' | null>(null);
+  const [selectedMode, setSelectedMode] = useState<'questionnaire' | 'chat' | 'video' | null>(null);
   const [certifications, setCertifications] = useState<string[]>([]);
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
+  const [isGeneratingSkills, setIsGeneratingSkills] = useState(false);
+  const [showAISkills, setShowAISkills] = useState(false);
+
+  const handleSkillToggle = (skill: string) => {
+    setSelectedSkills(prev => 
+      prev.includes(skill) 
+        ? prev.filter(s => s !== skill)
+        : [...prev, skill]
+    );
+  };
+
+  const handleRefreshSuggestions = () => {
+    setIsGeneratingSkills(true);
+    setShowAISkills(true);
+    
+    // Simulate AI skill generation
+    setTimeout(() => {
+      const mockSkills = [
+        'React Development',
+        'TypeScript',
+        'Node.js',
+        'Database Design',
+        'API Integration',
+        'UI/UX Design',
+        'Project Management',
+        'Team Leadership'
+      ];
+      setSuggestedSkills(mockSkills);
+      setIsGeneratingSkills(false);
+    }, 2000);
+  };
 
   if (selectedMode) {
     return (
@@ -31,9 +65,17 @@ const SkillAssessment = () => {
         </p>
       </div>
 
-      <AssessmentModeSelector onModeSelect={setSelectedMode} />
+      <AssessmentModeSelector mode={selectedMode || 'questionnaire'} setMode={setSelectedMode} />
       
-      <AISkillsSuggestions />
+      <AISkillsSuggestions 
+        selectedGoals={selectedGoals}
+        selectedSkills={selectedSkills}
+        suggestedSkills={suggestedSkills}
+        isGeneratingSkills={isGeneratingSkills}
+        showAISkills={showAISkills}
+        onSkillToggle={handleSkillToggle}
+        onRefreshSuggestions={handleRefreshSuggestions}
+      />
       
       <CertificationsSection
         certifications={certifications}
