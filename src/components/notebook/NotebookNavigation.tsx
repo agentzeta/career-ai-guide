@@ -1,19 +1,21 @@
 
 import React from 'react';
 
+type TabType = 'overview' | 'links' | 'notes' | 'interviews' | 'reminders' | 'calendar';
+
 interface NotebookNavigationProps {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
+  activeTab: TabType;
+  onTabChange: (tab: TabType) => void;
 }
 
 export default function NotebookNavigation({ activeTab, onTabChange }: NotebookNavigationProps) {
   const tabs = [
-    { key: 'overview', label: 'Overview', color: 'from-slate-500 to-slate-600' },
-    { key: 'links', label: 'Links', color: 'from-blue-500 to-blue-600' },
-    { key: 'notes', label: 'Notes', color: 'from-green-500 to-green-600' },
-    { key: 'interviews', label: 'Interviews', color: 'from-purple-500 to-purple-600' },
-    { key: 'reminders', label: 'Reminders', color: 'from-orange-500 to-orange-600' },
-    { key: 'calendar', label: 'Calendar', color: 'from-rose-500 to-rose-600' }
+    { key: 'overview' as const, label: 'Overview', color: 'from-slate-500 to-slate-600' },
+    { key: 'links' as const, label: 'Links', color: 'from-blue-500 to-blue-600' },
+    { key: 'notes' as const, label: 'Notes', color: 'from-green-500 to-green-600' },
+    { key: 'interviews' as const, label: 'Interviews', color: 'from-purple-500 to-purple-600' },
+    { key: 'reminders' as const, label: 'Reminders', color: 'from-orange-500 to-orange-600' },
+    { key: 'calendar' as const, label: 'Calendar', color: 'from-rose-500 to-rose-600' }
   ];
 
   return (
