@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Square, Download, RotateCcw, Video } from 'lucide-react';
+import { Play, Square, Save, RotateCcw, Video } from 'lucide-react';
 
 interface VideoRecordingDisplayProps {
   stream: MediaStream | null;
@@ -9,7 +9,7 @@ interface VideoRecordingDisplayProps {
   recordedBlobs: Blob[];
   onStartRecording: () => void;
   onStopRecording: () => void;
-  onDownloadRecording: (blob: Blob) => void;
+  onSaveRecording: (blob: Blob) => void;
   onRestart: () => void;
 }
 
@@ -19,7 +19,7 @@ export default function VideoRecordingDisplay({
   recordedBlobs,
   onStartRecording,
   onStopRecording,
-  onDownloadRecording,
+  onSaveRecording,
   onRestart
 }: VideoRecordingDisplayProps) {
   return (
@@ -95,25 +95,28 @@ export default function VideoRecordingDisplay({
         </Button>
       </div>
 
-      {/* Recorded Videos */}
+      {/* Recorded Videos - Show Save Option */}
       {recordedBlobs.length > 0 && (
         <div className="mt-6 pt-6 border-t border-gray-700">
-          <h4 className="text-sm font-medium mb-3">Recorded Videos</h4>
+          <h4 className="text-sm font-medium mb-3">Recording Complete</h4>
           <div className="space-y-2">
             {recordedBlobs.map((blob, index) => (
               <div key={index} className="flex items-center justify-between bg-gray-800 p-3 rounded">
                 <span className="text-sm">Recording {index + 1} ({(blob.size / 1024 / 1024).toFixed(2)} MB)</span>
                 <Button
-                  onClick={() => onDownloadRecording(blob)}
+                  onClick={() => onSaveRecording(blob)}
                   size="sm"
                   className="bg-green-600 hover:bg-green-700 text-white"
                 >
-                  <Download className="w-4 h-4 mr-1" />
-                  Download
+                  <Save className="w-4 h-4 mr-1" />
+                  Save & Analyze
                 </Button>
               </div>
             ))}
           </div>
+          <p className="text-xs text-gray-400 mt-2">
+            Click "Save & Analyze" to save your recording and get AI feedback, or "Restart" to record again.
+          </p>
         </div>
       )}
     </div>

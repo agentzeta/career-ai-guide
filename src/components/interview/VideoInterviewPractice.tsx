@@ -55,8 +55,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     startRecording,
     stopRecording,
     stopVideoStream,
-    resetRecording,
-    downloadRecording
+    resetRecording
   } = useVideoRecording();
 
   const {
@@ -83,12 +82,36 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
     stopRecording();
   };
 
+  const handleSaveRecording = async (blob: Blob) => {
+    setInterviewCompleted(true);
+    
+    toast({
+      title: "Processing Interview",
+      description: "Analyzing your performance with AI...",
+    });
+    
+    try {
+      const analysis = await analyzeVideo(blob);
+      setAnalysisResults(analysis as AnalysisResults);
+      
+      toast({
+        title: "Analysis Complete",
+        description: "Your interview feedback is ready!",
+      });
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      toast({
+        title: "Analysis Error",
+        description: "Failed to analyze the interview. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleRestart = () => {
     stopRecording();
-    stopVideoStream();
     resetRecording();
-    setInterviewStarted(false);
-    setCurrentQuestion(0);
+    // Don't stop the video stream, just reset the recording
   };
 
   const nextQuestion = () => {
@@ -104,46 +127,11 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
         startRecording();
       }, 2000);
     } else {
-      // Interview complete
-      endInterview();
-    }
-  };
-
-  const endInterview = async () => {
-    if (isRecording) {
-      stopRecording();
-    }
-    
-    setInterviewCompleted(true);
-    
-    // Wait a moment for the recording to finalize
-    setTimeout(async () => {
-      if (recordedBlobs.length > 0) {
-        toast({
-          title: "Processing Interview",
-          description: "Analyzing your performance with AI...",
-        });
-        
-        try {
-          // Analyze the most recent recording (latest question)
-          const latestRecording = recordedBlobs[recordedBlobs.length - 1];
-          const analysis = await analyzeVideo(latestRecording);
-          setAnalysisResults(analysis as AnalysisResults);
-          
-          toast({
-            title: "Analysis Complete",
-            description: "Your interview feedback is ready!",
-          });
-        } catch (error) {
-          console.error('Analysis failed:', error);
-          toast({
-            title: "Analysis Error",
-            description: "Failed to analyze the interview. Please try again.",
-            variant: "destructive"
-          });
-        }
+      // Interview complete - stop recording but don't auto-analyze
+      if (isRecording) {
+        stopRecording();
       }
-    }, 1000);
+    }
   };
 
   const startNewInterview = () => {
@@ -342,7 +330,7 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
               recordedBlobs={recordedBlobs}
               onStartRecording={handleStartRecording}
               onStopRecording={handleStopRecording}
-              onDownloadRecording={downloadRecording}
+              onSaveRecording={handleSaveRecording}
               onRestart={handleRestart}
             />
 
