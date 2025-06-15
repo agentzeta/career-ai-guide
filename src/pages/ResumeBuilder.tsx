@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
@@ -9,6 +10,9 @@ import PageTagline from '@/components/common/PageTagline';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   FileText, 
   Mail, 
@@ -17,15 +21,34 @@ import {
   Download,
   Star,
   Zap,
-  Target
+  Target,
+  Save,
+  BookOpen,
+  Award,
+  Trophy,
+  Github,
+  Globe,
+  ExternalLink
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 type Step = 'welcome' | 'templates' | 'editor' | 'tools';
 
 const ResumeBuilder = () => {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState<Step>('welcome');
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
+  const [miscellaneousData, setMiscellaneousData] = useState({
+    certifications: '',
+    contestsChallenges: '',
+    githubLink: '',
+    awardsRecognitions: '',
+    mediumLink: '',
+    substackLink: '',
+    linkedinProfile: '',
+    portfolio: ''
+  });
 
   const handleNext = () => {
     if (currentStep === 'welcome') {
@@ -46,10 +69,20 @@ const ResumeBuilder = () => {
 
   const handleSave = (data: any) => {
     console.log('Saving resume data:', data);
+    // Save to career notebook
+  };
+
+  const handleSaveToNotebook = (type: 'resume' | 'cover-letter' | 'portfolio') => {
+    console.log(`Saving ${type} to career notebook`);
+    // Implementation to save to career notebook
   };
 
   const handleExport = (format: string) => {
     console.log('Exporting resume as:', format);
+  };
+
+  const handleMiscellaneousChange = (field: string, value: string) => {
+    setMiscellaneousData(prev => ({ ...prev, [field]: value }));
   };
 
   const resumeTools = [
@@ -59,8 +92,9 @@ const ResumeBuilder = () => {
       description: 'Create professional resumes with AI-powered templates and content suggestions',
       icon: FileText,
       features: ['ATS-Optimized Templates', 'AI Content Suggestions', 'Real-time Preview', 'Multiple Formats'],
-      color: 'from-blue-500 to-purple-600',
-      badge: 'Most Popular'
+      color: 'from-blue-300 to-purple-300',
+      badge: 'Most Popular',
+      badgeColor: 'bg-blue-200 text-blue-700'
     },
     {
       id: 'cover-letter',
@@ -68,8 +102,9 @@ const ResumeBuilder = () => {
       description: 'Generate compelling cover letters tailored to specific job applications',
       icon: Mail,
       features: ['Job-Specific Content', 'AI Writing Assistant', 'Professional Templates', 'Quick Generation'],
-      color: 'from-green-500 to-blue-500',
-      badge: 'AI-Powered'
+      color: 'from-green-300 to-blue-300',
+      badge: 'AI-Powered',
+      badgeColor: 'bg-green-200 text-green-700'
     },
     {
       id: 'resume-analyzer',
@@ -77,8 +112,9 @@ const ResumeBuilder = () => {
       description: 'Get detailed feedback and optimization suggestions for your existing resume',
       icon: Scan,
       features: ['ATS Compatibility Check', 'Content Analysis', 'Improvement Suggestions', 'Score Rating'],
-      color: 'from-orange-500 to-red-500',
-      badge: 'Free Analysis'
+      color: 'from-orange-300 to-red-300',
+      badge: 'Free Analysis',
+      badgeColor: 'bg-orange-200 text-orange-700'
     },
     {
       id: 'portfolio',
@@ -86,8 +122,9 @@ const ResumeBuilder = () => {
       description: 'Create a digital portfolio to complement your resume with project highlights',
       icon: Briefcase,
       features: ['Project Gallery', 'Skills Showcase', 'Achievement Timeline', 'Social Integration'],
-      color: 'from-purple-500 to-pink-500',
-      badge: 'Coming Soon'
+      color: 'from-purple-300 to-pink-300',
+      badge: 'Coming Soon',
+      badgeColor: 'bg-purple-200 text-purple-700'
     }
   ];
 
@@ -129,6 +166,14 @@ const ResumeBuilder = () => {
           >
             ← Back to Tools
           </Button>
+          
+          <Button
+            onClick={() => handleSaveToNotebook(selectedTool as 'resume' | 'cover-letter' | 'portfolio')}
+            className="bg-green-600 hover:bg-green-700 text-white"
+          >
+            <Save className="w-4 h-4 mr-2" />
+            Save to Career Notebook
+          </Button>
         </div>
         
         {selectedTool === 'cover-letter' && <CoverLetterBuilder />}
@@ -158,7 +203,7 @@ const ResumeBuilder = () => {
             <Card key={tool.id} className="p-8 border-2 border-gray-200 hover:border-blue-300 transition-all cursor-pointer group relative overflow-hidden">
               {tool.badge && (
                 <div className="absolute top-4 right-4">
-                  <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                  <Badge className={tool.badgeColor}>
                     {tool.badge === 'Most Popular' && <Star className="w-3 h-3 mr-1" />}
                     {tool.badge === 'AI-Powered' && <Zap className="w-3 h-3 mr-1" />}
                     {tool.badge === 'Free Analysis' && <Target className="w-3 h-3 mr-1" />}
@@ -216,6 +261,123 @@ const ResumeBuilder = () => {
         })}
       </div>
 
+      {/* Miscellaneous Section */}
+      <Card className="p-8 border border-gray-200 shadow-sm">
+        <div className="space-y-6">
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Miscellaneous Information</h2>
+            <p className="text-gray-600">Add additional details to enhance your professional profile</p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="certifications" className="text-sm font-medium text-gray-700">
+                  Certifications
+                </Label>
+                <Textarea
+                  id="certifications"
+                  placeholder="AWS Solutions Architect, Google Cloud Professional..."
+                  value={miscellaneousData.certifications}
+                  onChange={(e) => handleMiscellaneousChange('certifications', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="contests" className="text-sm font-medium text-gray-700">
+                  Contests & Challenges
+                </Label>
+                <Textarea
+                  id="contests"
+                  placeholder="Kaggle competitions, hackathons, coding challenges..."
+                  value={miscellaneousData.contestsChallenges}
+                  onChange={(e) => handleMiscellaneousChange('contestsChallenges', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="awards" className="text-sm font-medium text-gray-700">
+                  Awards & Recognitions
+                </Label>
+                <Textarea
+                  id="awards"
+                  placeholder="Employee of the month, academic honors..."
+                  value={miscellaneousData.awardsRecognitions}
+                  onChange={(e) => handleMiscellaneousChange('awardsRecognitions', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="github" className="text-sm font-medium text-gray-700">
+                  GitHub Profile
+                </Label>
+                <Input
+                  id="github"
+                  placeholder="https://github.com/username"
+                  value={miscellaneousData.githubLink}
+                  onChange={(e) => handleMiscellaneousChange('githubLink', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="medium" className="text-sm font-medium text-gray-700">
+                  Medium Profile
+                </Label>
+                <Input
+                  id="medium"
+                  placeholder="https://medium.com/@username"
+                  value={miscellaneousData.mediumLink}
+                  onChange={(e) => handleMiscellaneousChange('mediumLink', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="substack" className="text-sm font-medium text-gray-700">
+                  Substack Profile
+                </Label>
+                <Input
+                  id="substack"
+                  placeholder="https://username.substack.com"
+                  value={miscellaneousData.substackLink}
+                  onChange={(e) => handleMiscellaneousChange('substackLink', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="portfolio" className="text-sm font-medium text-gray-700">
+                  Portfolio Website
+                </Label>
+                <Input
+                  id="portfolio"
+                  placeholder="https://yourportfolio.com"
+                  value={miscellaneousData.portfolio}
+                  onChange={(e) => handleMiscellaneousChange('portfolio', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <Button
+              onClick={() => handleSaveToNotebook('resume')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Add to Resume Draft
+            </Button>
+          </div>
+        </div>
+      </Card>
+
       {/* Quick Stats */}
       <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 border border-blue-200">
         <div className="text-center mb-8">
@@ -246,6 +408,24 @@ const ResumeBuilder = () => {
 
       {/* Getting Started Section */}
       <ResumeBuilderWelcome onNext={handleNext} />
+
+      {/* Career Notebook Link */}
+      <Card className="p-6 bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+        <div className="text-center space-y-4">
+          <BookOpen className="w-12 h-12 text-emerald-600 mx-auto" />
+          <h3 className="text-xl font-semibold text-gray-900">My Career Notebook</h3>
+          <p className="text-gray-600 max-w-md mx-auto">
+            Access all your saved resumes, cover letters, and career documents in one place
+          </p>
+          <Button
+            onClick={() => navigate('/career-notebook')}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            <ExternalLink className="w-4 h-4 mr-2" />
+            Open Career Notebook
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 };

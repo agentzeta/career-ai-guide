@@ -15,7 +15,9 @@ import {
   Play,
   Mic,
   Camera,
-  Headphones
+  Headphones,
+  Star,
+  Zap
 } from 'lucide-react';
 
 const InterviewPractice = () => {
@@ -28,7 +30,8 @@ const InterviewPractice = () => {
       description: 'Practice with AI-powered video interviews that analyze your body language, speech patterns, and responses',
       icon: Video,
       features: ['Real-time feedback', 'Body language analysis', 'Speech pattern evaluation', 'Confidence scoring'],
-      color: 'from-blue-500 to-purple-600'
+      color: 'from-blue-500 to-purple-600',
+      badge: 'Most Popular'
     },
     {
       id: 'chat',
@@ -36,7 +39,8 @@ const InterviewPractice = () => {
       description: 'Interactive text-based interview practice with instant feedback and detailed analysis',
       icon: MessageCircle,
       features: ['Instant responses', 'Grammar analysis', 'Content evaluation', 'Question variety'],
-      color: 'from-green-500 to-blue-500'
+      color: 'from-green-500 to-blue-500',
+      badge: 'AI-Powered'
     }
   ];
 
@@ -109,7 +113,17 @@ const InterviewPractice = () => {
             {interviewModes.map((mode) => {
               const Icon = mode.icon;
               return (
-                <Card key={mode.id} className="p-8 border-2 border-gray-200 hover:border-blue-300 transition-all cursor-pointer group">
+                <Card key={mode.id} className="p-8 border-2 border-gray-200 hover:border-blue-300 transition-all cursor-pointer group relative overflow-hidden">
+                  {mode.badge && (
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                        {mode.badge === 'Most Popular' && <Star className="w-3 h-3 mr-1" />}
+                        {mode.badge === 'AI-Powered' && <Zap className="w-3 h-3 mr-1" />}
+                        {mode.badge}
+                      </Badge>
+                    </div>
+                  )}
+                  
                   <div className="space-y-6">
                     <div className="flex items-center space-x-4">
                       <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${mode.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
@@ -200,6 +214,15 @@ const InterviewPractice = () => {
               </div>
             </div>
           </Card>
+
+          {/* Demo Video Section */}
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-light text-gray-900 mb-2">See It In Action</h2>
+              <p className="text-gray-600">Watch how our AI-powered interview practice works</p>
+            </div>
+            <VideoInterviewDemo />
+          </div>
         </>
       ) : (
         <>

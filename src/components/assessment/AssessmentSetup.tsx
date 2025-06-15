@@ -226,12 +226,6 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             onAddCustomGoal={handleAddCustomGoal}
           />
 
-          <SkillsSection
-            selectedSkills={selectedSkills}
-            onSkillToggle={handleSkillToggle}
-            onAddCustomSkill={handleAddCustomSkill}
-          />
-
           <AISkillsSuggestions
             selectedGoals={selectedGoals}
             selectedSkills={selectedSkills}
@@ -240,6 +234,12 @@ Example format: ["Advanced JavaScript and React proficiency with state managemen
             showAISkills={showAISkills}
             onSkillToggle={handleSkillToggle}
             onRefreshSuggestions={generateSkillSuggestions}
+          />
+
+          <SkillsSection
+            selectedSkills={selectedSkills}
+            onSkillToggle={handleSkillToggle}
+            onAddCustomSkill={handleAddCustomSkill}
           />
 
           <TechnicalSkillsSection
