@@ -37,8 +37,8 @@ export const DesktopNavigation: React.FC = () => {
   };
 
   return (
-    <div className="hidden lg:flex items-center justify-center flex-1 mx-8">
-      <div className="flex items-center space-x-6">
+    <div className="hidden lg:flex items-center justify-center flex-1 mx-4">
+      <div className="flex items-center space-x-2 overflow-x-auto">
         {navigation.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
@@ -46,13 +46,13 @@ export const DesktopNavigation: React.FC = () => {
             <Link
               key={item.name}
               to={item.href}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                 active
                   ? 'bg-gradient-to-r from-cyan-100 to-teal-100 text-cyan-800 border-2 border-cyan-300 shadow-md'
                   : 'text-cyan-600 hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 hover:border-2 hover:border-cyan-200 border-2 border-transparent'
               }`}
             >
-              <Icon size={16} />
+              <Icon size={14} />
               <span className="lowercase">{item.name}</span>
             </Link>
           );
