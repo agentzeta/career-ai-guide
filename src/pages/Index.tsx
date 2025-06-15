@@ -138,23 +138,23 @@ const Index = () => {
         {/* Quick Actions Grid - 5 boxes in a single row */}
         <div className="mb-8">
           <h2 className="text-2xl font-light text-gray-800 mb-6 text-center">Quick Actions</h2>
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-5 gap-4">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
-                <Card key={index} className="p-4 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200">
+                <Card key={index} className="p-6 border border-gray-100 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-200">
                   <div className="text-center">
-                    <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className="w-6 h-6 text-gray-600" />
+                    <div className={`w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className="w-8 h-8 text-gray-600" />
                     </div>
-                    <h3 className="text-sm font-semibold text-gray-800 mb-2">{action.title}</h3>
-                    <p className="text-gray-500 mb-3 text-xs leading-relaxed">{action.description}</p>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-3">{action.title}</h3>
+                    <p className="text-gray-500 mb-4 text-sm leading-relaxed">{action.description}</p>
                     <Button 
                       onClick={() => navigate(action.href)}
-                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1 rounded-lg w-full transition-colors border border-blue-100 text-xs"
+                      className="w-full transition-colors text-sm"
                     >
                       {action.buttonText}
-                      <ArrowRight className="ml-1 w-3 h-3 group-hover:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                     </Button>
                   </div>
                 </Card>
@@ -211,7 +211,7 @@ const Index = () => {
           <Button 
             onClick={() => navigate('/skills')}
             size="lg"
-            className="bg-blue-100 text-blue-800 hover:bg-blue-150 px-8 py-3 font-medium border border-blue-200"
+            className="px-8 py-3 font-medium"
           >
             Start Skills Assessment
             <ArrowRight className="ml-2 w-5 h-5" />
