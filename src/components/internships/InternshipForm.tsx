@@ -9,7 +9,7 @@ import SkillsSection from './SkillsSection';
 import ExperienceSection from './ExperienceSection';
 import PreviousInternshipsSection from './PreviousInternshipsSection';
 import AvailabilitySection from './AvailabilitySection';
-import PreferencesCheckboxes from './Pre(ferenceesCheckboxes';
+import PreferencesCheckboxes from './PreferencesCheckboxes';
 import FileUploadSection from './FileUploadSection';
 import InternshipFormHeader from './InternshipFormHeader';
 import { useInternshipForm } from './useInternshipForm';
