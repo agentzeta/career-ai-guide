@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
@@ -17,17 +16,12 @@ import {
   FileText, 
   Mail, 
   Scan, 
-  Briefcase, 
-  Download,
+  Briefcase,
   Star,
   Zap,
   Target,
   Save,
   BookOpen,
-  Award,
-  Trophy,
-  Github,
-  Globe,
   ExternalLink
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -198,7 +192,7 @@ const ResumeBuilder = () => {
       
       {/* Header Section */}
       <div className="text-center space-y-4">
-        <h1 className="text-3xl font-light text-gray-900">Resume & Career Tools</h1>
+        <h1 className="text-2xl font-light text-gray-900">Resume & Career Tools</h1>
         <p className="text-lg text-gray-600 max-w-3xl mx-auto">
           Build, analyze, and optimize your professional documents with AI-powered tools designed to get you hired.
         </p>
@@ -386,34 +380,6 @@ const ResumeBuilder = () => {
           </div>
         </div>
       </Card>
-
-      {/* Why Choose Our Resume Builder Section */}
-      <div className="bg-gradient-to-r from-cyan-50 to-teal-50 rounded-2xl p-8 border border-cyan-200">
-        <div className="text-center mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Why Choose Our Resume Builder?</h2>
-          <p className="text-gray-600">Trusted by thousands of job seekers worldwide</p>
-        </div>
-        
-        <div className="grid md:grid-cols-4 gap-6">
-          {[
-            { label: 'Free Templates', icon: FileText, description: 'Professional designs ready to use' },
-            { label: 'AI-Powered', icon: Zap, description: 'Smart content suggestions' },
-            { label: 'ATS-Optimized', icon: Target, description: 'Pass applicant tracking systems' },
-            { label: 'Easy Export', icon: Download, description: 'Multiple format options' }
-          ].map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <div key={index} className="text-center">
-                <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Icon className="w-6 h-6 text-cyan-600" />
-                </div>
-                <div className="text-lg font-bold text-gray-900 mb-1">{feature.label}</div>
-                <div className="text-sm text-gray-600">{feature.description}</div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
 
       {/* Getting Started Section */}
       <ResumeBuilderWelcome onNext={handleNext} />
