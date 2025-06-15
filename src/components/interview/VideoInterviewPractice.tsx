@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Brain, Video } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Brain, Video, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { useVideoRecording } from '@/hooks/useVideoRecording';
 import { useVideoAnalysis } from '@/hooks/useVideoAnalysis';
 import VideoRecordingDisplay from './VideoRecordingDisplay';
@@ -39,11 +39,35 @@ const QUESTIONS = [
   "Finally, where do you see your career heading in the next few years, and how does this role align with those goals?"
 ];
 
+const FAQ_ITEMS = [
+  {
+    question: "How is my confidence score calculated?",
+    answer: "Your confidence score is based on multiple factors including speaking clarity, pace consistency, eye contact with the camera, use of professional language, and overall presentation quality. The AI analyzes your video for vocal patterns, body language, and communication effectiveness."
+  },
+  {
+    question: "What does the speaking quality assessment measure?",
+    answer: "Speaking quality includes four key areas: Clarity (how clearly you articulate), Pace (speaking speed and rhythm), Confidence (vocal strength and certainty), and Content Quality (structure and relevance of your answers)."
+  },
+  {
+    question: "How can I improve my interview performance?",
+    answer: "Focus on the areas for improvement highlighted in your analysis. Practice speaking at a steady pace, maintain eye contact with the camera, prepare specific examples using the STAR method (Situation, Task, Action, Result), and record yourself regularly to build confidence."
+  },
+  {
+    question: "Why should I practice with video interviews?",
+    answer: "Video interviews are increasingly common in remote hiring. Practicing helps you become comfortable with the camera, improve your on-screen presence, and identify areas like lighting, background, and positioning that affect your professional appearance."
+  },
+  {
+    question: "How accurate is the AI analysis?",
+    answer: "The AI analysis provides valuable insights based on proven interview best practices and communication patterns. While it's a helpful tool for improvement, remember that human interviewers may have different preferences, so use this as guidance alongside other preparation methods."
+  }
+];
+
 export default function VideoInterviewPractice({ onBack }: VideoInterviewPracticeProps) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [interviewStarted, setInterviewStarted] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisResults | null>(null);
+  const [showQA, setShowQA] = useState(false);
   const { toast } = useToast();
   
   const {
@@ -206,6 +230,35 @@ export default function VideoInterviewPractice({ onBack }: VideoInterviewPractic
                     ))}
                   </div>
                 )}
+
+                {/* Q&A Section */}
+                <div className="border border-gray-200 rounded-lg">
+                  <button
+                    onClick={() => setShowQA(!showQA)}
+                    className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <MessageCircle className="w-5 h-5 text-blue-600" />
+                      <h3 className="font-medium text-gray-900">Questions & Answers</h3>
+                    </div>
+                    {showQA ? (
+                      <ChevronUp className="w-5 h-5 text-gray-500" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-gray-500" />
+                    )}
+                  </button>
+                  
+                  {showQA && (
+                    <div className="border-t border-gray-200 p-4 space-y-4">
+                      {FAQ_ITEMS.map((item, index) => (
+                        <div key={index} className="border-b border-gray-100 last:border-b-0 pb-4 last:pb-0">
+                          <h4 className="font-medium text-gray-900 mb-2">{item.question}</h4>
+                          <p className="text-gray-700 text-sm leading-relaxed">{item.answer}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {/* Detailed Analysis */}
                 {analysisResults.analysis && (
