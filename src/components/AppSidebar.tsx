@@ -71,6 +71,11 @@ const navigationItems = [
     url: "/career-notebook",
     icon: Notebook,
   },
+  {
+    title: "Community",
+    url: "/community",
+    icon: Users,
+  },
 ];
 
 export function AppSidebar() {
@@ -94,7 +99,13 @@ export function AppSidebar() {
     }
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    // Handle dashboard route for Home
+    if (path === '/dashboard' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+      return true;
+    }
+    return location.pathname === path;
+  };
 
   const displayName = user?.user_metadata?.username || 
                       user?.user_metadata?.full_name || 
@@ -120,7 +131,7 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                      <Link to={item.url} className={`${isActive(item.url) ? 'text-white bg-blue-600 font-medium' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
+                      <Link to={item.url} className={`${isActive(item.url) ? 'text-white bg-blue-200 font-medium' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
                         <Icon size={16} />
                         <span>{item.title}</span>
                       </Link>

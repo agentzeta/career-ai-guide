@@ -82,7 +82,7 @@ const Index = () => {
         buttonText: "Get Started",
         icon: Award,
         href: "/skills",
-        gradient: "from-blue-400 to-blue-500"
+        gradient: "from-blue-100 to-blue-200"
       },
       {
         title: "Create Learning Path", 
@@ -90,7 +90,7 @@ const Index = () => {
         buttonText: "Start Learning",
         icon: Target,
         href: "/learning-path",
-        gradient: "from-emerald-400 to-emerald-500"
+        gradient: "from-emerald-100 to-emerald-200"
       },
       {
         title: "Interview Practice",
@@ -98,7 +98,7 @@ const Index = () => {
         buttonText: "Practice Now",
         icon: Video,
         href: "/interview",
-        gradient: "from-purple-400 to-purple-500"
+        gradient: "from-purple-100 to-purple-200"
       },
       {
         title: "Build Resume",
@@ -106,7 +106,7 @@ const Index = () => {
         buttonText: "Build Resume",
         icon: FileText,
         href: "/resume-builder",
-        gradient: "from-orange-400 to-orange-500"
+        gradient: "from-orange-100 to-orange-200"
       },
       {
         title: "Browse Jobs & Apply",
@@ -114,7 +114,7 @@ const Index = () => {
         buttonText: "Browse Jobs",
         icon: Briefcase,
         href: "/jobs",
-        gradient: "from-indigo-400 to-indigo-500"
+        gradient: "from-indigo-100 to-indigo-200"
       }
     ];
 
@@ -135,7 +135,7 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Quick Actions Grid - 5 boxes properly aligned */}
+        {/* Quick Actions Grid - 5 boxes prominently displayed */}
         <div className="mb-8">
           <h2 className="text-2xl font-light text-gray-900 mb-6 text-center">Quick Actions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -145,13 +145,13 @@ const Index = () => {
                 <Card key={index} className="p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group cursor-pointer hover:border-blue-300">
                   <div className="text-center">
                     <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-r ${action.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className="w-8 h-8 text-white" />
+                      <Icon className="w-8 h-8 text-gray-700" />
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
                     <p className="text-gray-600 mb-4 text-sm leading-relaxed">{action.description}</p>
                     <Button 
                       onClick={() => navigate(action.href)}
-                      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full transition-colors"
+                      className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-4 py-2 rounded-lg w-full transition-colors border border-blue-200"
                     >
                       {action.buttonText}
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
@@ -203,15 +203,15 @@ const Index = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-center text-white mb-8">
+        <div className="bg-gradient-to-r from-blue-100 to-purple-100 rounded-2xl p-8 text-center text-blue-900 mb-8 border border-blue-200">
           <h3 className="text-2xl font-light mb-4">Ready to advance your career?</h3>
-          <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-blue-800 mb-6 max-w-2xl mx-auto">
             Take the first step towards your dream job with AI-powered career guidance.
           </p>
           <Button 
             onClick={() => navigate('/skills')}
             size="lg"
-            className="bg-white text-blue-600 hover:bg-blue-50 px-8 py-3 font-medium"
+            className="bg-blue-200 text-blue-900 hover:bg-blue-300 px-8 py-3 font-medium border border-blue-300"
           >
             Start Skills Assessment
             <ArrowRight className="ml-2 w-5 h-5" />

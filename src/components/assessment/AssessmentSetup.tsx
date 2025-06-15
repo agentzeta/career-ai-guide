@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -200,16 +201,16 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
             <div key={step.id} className="flex items-center">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
                 isCompleted 
-                  ? 'bg-emerald-500 border-emerald-500 text-white' 
+                  ? 'bg-emerald-100 border-emerald-200 text-emerald-700' 
                   : isCurrent 
-                    ? `bg-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-500 border-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-500 text-white`
+                    ? `bg-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-100 border-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-200 text-${section === 1 ? 'blue' : section === 2 ? 'purple' : 'orange'}-700`
                     : 'border-slate-300 text-slate-400'
               }`}>
                 <Icon className="w-5 h-5" />
               </div>
               {index < steps.length - 1 && (
                 <div className={`w-8 h-0.5 mx-2 ${
-                  isCompleted ? 'bg-emerald-500' : 'bg-slate-300'
+                  isCompleted ? 'bg-emerald-200' : 'bg-slate-300'
                 }`} />
               )}
             </div>
@@ -230,13 +231,13 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
 
         {renderStepContent()}
 
-        {/* Navigation Buttons - Updated to use light blue */}
+        {/* Navigation Buttons - Updated to use very light blue */}
         <div className="flex justify-between mt-8">
           <Button
             variant="outline"
             onClick={handlePrevious}
             disabled={currentStep === 0}
-            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            className="border-blue-200 text-blue-700 hover:bg-blue-50"
           >
             Previous
           </Button>
@@ -244,7 +245,7 @@ const AssessmentSetup = ({ onStart }: AssessmentSetupProps) => {
           <Button
             onClick={handleNext}
             disabled={!canProceed()}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-6"
+            className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-6 border border-blue-200"
           >
             {currentStep === steps.length - 1 ? 'Start Assessment' : 'Next'}
           </Button>
