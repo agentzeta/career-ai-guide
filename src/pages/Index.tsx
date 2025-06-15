@@ -33,13 +33,15 @@ const Index = () => {
   if (user) {
     return (
       <AppLayout>
-        <WelcomeHeader />
-        <PageTagline />
-        <QuickActionsGrid />
-        <UserStatsSection />
-        <RecentActivitySection />
-        <MarketingStatsSection />
-        <CallToActionSection />
+        <div className="space-y-8">
+          <WelcomeHeader />
+          <PageTagline />
+          <QuickActionsGrid />
+          <UserStatsSection />
+          <RecentActivitySection />
+          <MarketingStatsSection />
+          <CallToActionSection />
+        </div>
         <PreviewButton />
       </AppLayout>
     );

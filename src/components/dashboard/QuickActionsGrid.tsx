@@ -37,7 +37,7 @@ export function QuickActionsGrid() {
       description: "Practice with AI-powered interview simulations", 
       buttonText: "Practice Now",
       icon: Video,
-      href: "/interview",
+      href: "/interview-practice",
       gradient: "from-purple-50 to-purple-100"
     },
     {
@@ -45,7 +45,7 @@ export function QuickActionsGrid() {
       description: "Create ATS-optimized resumes with AI assistance",
       buttonText: "Build Resume",
       icon: FileText,
-      href: "/resume-builder",
+      href: "/resume",
       gradient: "from-orange-50 to-orange-100"
     },
     {

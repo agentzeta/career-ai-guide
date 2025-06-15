@@ -23,6 +23,7 @@ const InterviewPractice = lazy(() => import("./pages/InterviewPractice"));
 const JobsBrowser = lazy(() => import("./pages/JobsBrowser"));
 const CareerNotebook = lazy(() => import("./pages/CareerNotebook"));
 const Community = lazy(() => import("./pages/Community"));
+const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -134,6 +135,13 @@ function App() {
                     <ProtectedRoute>
                       <AppLayout>
                         <Community />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/settings" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Settings />
                       </AppLayout>
                     </ProtectedRoute>
                   } />
