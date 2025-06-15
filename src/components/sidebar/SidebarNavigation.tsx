@@ -20,6 +20,7 @@ import {
   Notebook,
   Users,
   Settings,
+  GraduationCap,
 } from 'lucide-react';
 
 const navigationItems = [
@@ -52,6 +53,11 @@ const navigationItems = [
     title: "browse jobs & apply",
     url: "/jobs",
     icon: Briefcase,
+  },
+  {
+    title: "internships",
+    url: "/internships",
+    icon: GraduationCap,
   },
   {
     title: "learning resources",

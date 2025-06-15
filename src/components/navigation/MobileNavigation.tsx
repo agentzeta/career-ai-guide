@@ -13,7 +13,8 @@ import {
   Notebook,
   Users,
   User,
-  LogOut
+  LogOut,
+  GraduationCap
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +26,7 @@ const navigation = [
   { name: 'interview practice', href: '/interview', icon: Video },
   { name: 'career tools', href: '/resume-builder', icon: Wrench },
   { name: 'browse jobs & apply', href: '/jobs', icon: Briefcase },
+  { name: 'internships', href: '/internships', icon: GraduationCap },
   { name: 'learning resources', href: '/learning-resources', icon: BookOpen },
   { name: 'my career notebook', href: '/career-notebook', icon: Notebook },
   { name: 'community', href: '/community', icon: Users },

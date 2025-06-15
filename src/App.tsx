@@ -21,6 +21,7 @@ const LearningPath = lazy(() => import("./pages/LearningPath"));
 const LearningResources = lazy(() => import("./pages/LearningResources"));
 const InterviewPractice = lazy(() => import("./pages/InterviewPractice"));
 const JobsBrowser = lazy(() => import("./pages/JobsBrowser"));
+const Internships = lazy(() => import("./pages/Internships"));
 const CareerNotebook = lazy(() => import("./pages/CareerNotebook"));
 const Community = lazy(() => import("./pages/Community"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -135,6 +136,13 @@ function App() {
                     <ProtectedRoute>
                       <AppLayout>
                         <JobsBrowser />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/internships" element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Internships />
                       </AppLayout>
                     </ProtectedRoute>
                   } />

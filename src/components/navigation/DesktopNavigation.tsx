@@ -11,6 +11,7 @@ import {
   BookOpen,
   Notebook,
   Users,
+  GraduationCap,
 } from 'lucide-react';
 
 const navigation = [
@@ -20,6 +21,7 @@ const navigation = [
   { name: 'interview practice', href: '/interview', icon: Video },
   { name: 'career tools', href: '/resume-builder', icon: Wrench },
   { name: 'browse jobs & apply', href: '/jobs', icon: Briefcase },
+  { name: 'internships', href: '/internships', icon: GraduationCap },
   { name: 'learning resources', href: '/learning-resources', icon: BookOpen },
   { name: 'my career notebook', href: '/career-notebook', icon: Notebook },
   { name: 'community', href: '/community', icon: Users },
