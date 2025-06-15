@@ -6,46 +6,46 @@ import { Camera, Mic, Headphones, Clock } from 'lucide-react';
 const quickTips = [
   {
     icon: Camera,
-    title: 'Camera Setup',
-    tip: 'Position camera at eye level, ensure good lighting'
+    title: 'Camera',
+    tip: 'Eye level, good lighting'
   },
   {
     icon: Mic,
-    title: 'Audio Quality',
-    tip: 'Use a quiet space with minimal background noise'
+    title: 'Audio',
+    tip: 'Quiet space, clear sound'
   },
   {
     icon: Headphones,
-    title: 'Technical Check',
-    tip: 'Test your equipment before starting the practice'
+    title: 'Tech Check',
+    tip: 'Test equipment first'
   },
   {
     icon: Clock,
-    title: 'Time Management',
-    tip: 'Practice answering questions within 2-3 minutes'
+    title: 'Timing',
+    tip: '2-3 minute answers'
   }
 ];
 
 export default function QuickTips() {
   return (
-    <Card className="p-10 bg-slate-50 border-slate-200 shadow-sm">
-      <div className="space-y-8">
+    <Card className="p-6 bg-slate-50 border-slate-200 shadow-sm">
+      <div className="space-y-6">
         <div className="text-center">
-          <h2 className="text-3xl font-light text-slate-900 mb-4">Quick Setup Tips</h2>
-          <p className="text-slate-600 font-light">Optimize your practice session for the best experience</p>
+          <h2 className="text-2xl font-light text-slate-900 mb-2">Quick Setup Tips</h2>
+          <p className="text-slate-600 font-light text-sm">Optimize your practice session</p>
         </div>
         
-        <div className="grid md:grid-cols-4 gap-8">
+        <div className="grid md:grid-cols-4 gap-6">
           {quickTips.map((tip, index) => {
             const Icon = tip.icon;
             return (
-              <div key={index} className="text-center space-y-4">
-                <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
-                  <Icon className="w-6 h-6 text-slate-600" />
+              <div key={index} className="text-center space-y-3">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
+                  <Icon className="w-5 h-5 text-slate-600" />
                 </div>
                 <div>
-                  <h4 className="font-medium text-slate-900 mb-2">{tip.title}</h4>
-                  <p className="text-sm text-slate-600 font-light leading-relaxed">{tip.tip}</p>
+                  <h4 className="font-medium text-slate-900 mb-1 text-sm">{tip.title}</h4>
+                  <p className="text-xs text-slate-600 font-light">{tip.tip}</p>
                 </div>
               </div>
             );
