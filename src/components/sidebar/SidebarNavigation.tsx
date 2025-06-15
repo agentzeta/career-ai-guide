@@ -87,17 +87,28 @@ export function SidebarNavigation() {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-blue-700">Navigation</SidebarGroupLabel>
-      <SidebarGroupContent>
+      <SidebarGroupLabel className="text-blue-700 px-2 py-1">Navigation</SidebarGroupLabel>
+      <SidebarGroupContent className="overflow-hidden">
         <SidebarMenu>
           {navigationItems.map((item) => {
             const Icon = item.icon;
             return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                  <Link to={item.url} className={`${isActive(item.url) ? 'text-white bg-blue-200 font-medium' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}`}>
-                    <Icon size={16} />
-                    <span>{item.title}</span>
+              <SidebarMenuItem key={item.title} className="w-full">
+                <SidebarMenuButton 
+                  asChild 
+                  isActive={isActive(item.url)}
+                  className="w-full min-w-0 overflow-hidden"
+                >
+                  <Link 
+                    to={item.url} 
+                    className={`flex items-center gap-3 w-full min-w-0 px-3 py-2 rounded-lg transition-colors ${
+                      isActive(item.url) 
+                        ? 'text-white bg-blue-600 font-medium' 
+                        : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'
+                    }`}
+                  >
+                    <Icon size={16} className="flex-shrink-0" />
+                    <span className="truncate text-sm">{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

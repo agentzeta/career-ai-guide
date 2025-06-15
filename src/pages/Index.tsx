@@ -28,7 +28,7 @@ const Index = () => {
     }
   };
 
-  // If user is logged in, show dashboard with AppLayout
+  // If user is logged in, show dashboard content with AppLayout
   if (user) {
     return (
       <AppLayout>
