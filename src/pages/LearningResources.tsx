@@ -1,5 +1,5 @@
-
 import React, { useState } from 'react';
+import LearningResourcesHeader from '@/components/learning-resources/LearningResourcesHeader';
 import LearningResourcesContent from '@/components/learning-resources/LearningResourcesContent';
 import PlatformDialog from '@/components/learning-resources/PlatformDialog';
 import LearningPathDisplay from '@/components/learning-resources/LearningPathDisplay';
@@ -138,16 +138,10 @@ The platforms listed above offer different approaches to building and deploying 
   return (
     <div className="space-y-8">
       <PageTagline />
+      <LearningResourcesHeader />
       
       {/* Your Learning Path Section */}
       <div className="space-y-6">
-        <div className="text-center">
-          <h1 className="text-3xl font-light text-gray-800 mb-2">Learning Resources</h1>
-          <p className="text-lg text-gray-600">
-            AI-curated resources perfectly matched to your learning path
-          </p>
-        </div>
-
         <div className="space-y-4">
           <h2 className="text-2xl font-light text-gray-800">Your Learning Path</h2>
           <LearningPathDisplay learningPath={mockLearningPath} />

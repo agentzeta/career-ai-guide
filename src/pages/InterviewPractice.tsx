@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import InterviewPracticeHeader from '@/components/interview/InterviewPracticeHeader';
 import VideoInterviewDemo from '@/components/interview/VideoInterviewDemo';
 import VideoInterviewPractice from '@/components/interview/VideoInterviewPractice';
 import ChatInterviewPractice from '@/components/interview/ChatInterviewPractice';
@@ -26,17 +27,10 @@ const InterviewPractice = () => {
   return (
     <div className="space-y-12">
       <PageTagline />
+      <InterviewPracticeHeader />
       
       {!selectedMode ? (
         <>
-          {/* Header Section */}
-          <div className="text-center space-y-6">
-            <h1 className="text-5xl font-light text-slate-900">Interview Practice</h1>
-            <p className="text-xl text-slate-600 font-light max-w-3xl mx-auto leading-relaxed">
-              Master your interview skills with AI-powered practice sessions. Get real-time feedback and build confidence.
-            </p>
-          </div>
-
           {/* Interview Mode Selection */}
           <InterviewModeSelection onModeSelect={handleModeSelect} />
 

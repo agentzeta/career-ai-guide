@@ -1,5 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
+import LearningPathHeader from '@/components/learning-path/LearningPathHeader';
 import LearningPathEmptyState from '@/components/learning-path/LearningPathEmptyState';
 import ProgressTracker from '@/components/learning-path/ProgressTracker';
 import LearningPathModule from '@/components/learning-path/LearningPathModule';
@@ -200,19 +200,12 @@ const LearningPath = () => {
   return (
     <div className="space-y-12">
       <PageTagline />
+      <LearningPathHeader />
       
       {!hasCompletedAssessment ? (
         <LearningPathEmptyState onTakeAssessment={handleTakeAssessment} />
       ) : (
         <div className="space-y-12">
-          {/* Header */}
-          <div className="text-center space-y-6">
-            <h1 className="text-5xl font-light text-slate-900">Your Learning Journey</h1>
-            <p className="text-xl text-slate-600 font-light max-w-3xl mx-auto leading-relaxed">
-              Personalized learning path based on your assessment results and career goals
-            </p>
-          </div>
-
           <AssessmentResults 
             assessmentResults={mockAssessmentResults}
             onCreatePath={handleCreatePath}
