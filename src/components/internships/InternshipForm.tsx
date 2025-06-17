@@ -27,12 +27,16 @@ const InternshipForm: React.FC = () => {
     handleSubmit
   } = useInternshipForm();
 
+  const canSubmit = formData.termsAccepted && formData.applicationTermsAccepted;
+
   return (
     <Card className="p-12 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 border-0 shadow-2xl rounded-3xl backdrop-blur-sm">
       <form onSubmit={handleSubmit} className="space-y-16">
         <InternshipFormHeader 
           termsAccepted={formData.termsAccepted}
           onTermsChange={(checked) => handleInputChange('termsAccepted', checked)}
+          applicationTermsAccepted={formData.applicationTermsAccepted || false}
+          onApplicationTermsChange={(checked) => handleInputChange('applicationTermsAccepted', checked)}
         />
 
         {/* Resume Builder Link */}
@@ -109,8 +113,12 @@ const InternshipForm: React.FC = () => {
         <Button 
           type="submit" 
           size="lg" 
-          disabled={submitting}
-          className="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-800 text-white font-semibold py-7 text-lg rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02] border-0"
+          disabled={submitting || !canSubmit}
+          className={`w-full font-semibold py-7 text-lg rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02] border-0 ${
+            canSubmit 
+              ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-800 text-white' 
+              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+          }`}
         >
           {submitting ? (
             <div className="flex items-center space-x-3">
@@ -119,7 +127,7 @@ const InternshipForm: React.FC = () => {
             </div>
           ) : (
             <div className="flex items-center space-x-3">
-              <span>Submit Application</span>
+              <span>{canSubmit ? 'Submit Application' : 'Please accept all terms to submit'}</span>
               <span className="text-xl">🚀</span>
             </div>
           )}

@@ -42,16 +42,21 @@ export function SidebarUserSection() {
         <SidebarMenu>
           {user && (
             <SidebarMenuItem>
-              <div className="flex items-center space-x-2 px-2 py-1 text-sm text-blue-600">
-                <User size={14} />
-                <span className="truncate">{displayName}</span>
+              <div className="flex items-center gap-3 w-full min-w-0 px-3 py-2 rounded-lg text-cyan-600 bg-white font-medium">
+                <User size={16} className="flex-shrink-0" />
+                <span className="truncate text-sm lowercase">{displayName}</span>
               </div>
             </SidebarMenuItem>
           )}
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={handleSignOut} className="text-blue-600 hover:text-blue-800 hover:bg-blue-50">
-              <LogOut size={16} />
-              <span>Sign Out</span>
+            <SidebarMenuButton 
+              onClick={handleSignOut} 
+              className="w-full min-w-0 overflow-hidden"
+            >
+              <div className="flex items-center gap-3 w-full min-w-0 px-3 py-2 rounded-lg transition-colors text-cyan-600 bg-white hover:text-teal-700 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 font-medium">
+                <LogOut size={16} className="flex-shrink-0" />
+                <span className="truncate text-sm lowercase">sign out</span>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

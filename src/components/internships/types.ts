@@ -32,6 +32,7 @@ export interface InternshipFormData {
   projectsShowcase: File | null;
   coverLetter: string;
   termsAccepted: boolean;
+  applicationTermsAccepted?: boolean;
 }
 
 export interface UploadState {

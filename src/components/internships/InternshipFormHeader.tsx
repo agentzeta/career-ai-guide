@@ -6,11 +6,15 @@ import { Label } from '@/components/ui/label';
 interface InternshipFormHeaderProps {
   termsAccepted: boolean;
   onTermsChange: (checked: boolean) => void;
+  applicationTermsAccepted: boolean;
+  onApplicationTermsChange: (checked: boolean) => void;
 }
 
 const InternshipFormHeader: React.FC<InternshipFormHeaderProps> = ({
   termsAccepted,
-  onTermsChange
+  onTermsChange,
+  applicationTermsAccepted,
+  onApplicationTermsChange
 }) => {
   return (
     <>
@@ -40,6 +44,21 @@ const InternshipFormHeader: React.FC<InternshipFormHeaderProps> = ({
           <Label htmlFor="termsAccepted" className="text-sm leading-relaxed text-gray-700">
             I agree to the Terms and Conditions and Privacy Policy. I consent to sharing my information 
             with Your Talent and partner companies for internship matching purposes. *
+          </Label>
+        </div>
+
+        <div className="flex items-start space-x-3">
+          <Checkbox
+            id="applicationTermsAccepted"
+            checked={applicationTermsAccepted}
+            onCheckedChange={(checked) => onApplicationTermsChange(!!checked)}
+            required
+            className="mt-1"
+          />
+          <Label htmlFor="applicationTermsAccepted" className="text-sm leading-relaxed text-gray-700">
+            I agree that the facts I have stated here on this page are true to the best of my knowledge. 
+            Your Talent are not responsible for statements made in my application. Falsification and 
+            misrepresentation may invite unpleasant consequences and I take responsibility for the same. *
           </Label>
         </div>
       </div>
