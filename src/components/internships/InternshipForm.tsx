@@ -2,6 +2,8 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { ExternalLink } from 'lucide-react';
 import PersonalInfoSection from './PersonalInfoSection';
 import EducationSection from './EducationSection';
@@ -32,12 +34,7 @@ const InternshipForm: React.FC = () => {
   return (
     <Card className="p-12 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 border-0 shadow-2xl rounded-3xl backdrop-blur-sm">
       <form onSubmit={handleSubmit} className="space-y-16">
-        <InternshipFormHeader 
-          termsAccepted={formData.termsAccepted}
-          onTermsChange={(checked) => handleInputChange('termsAccepted', checked)}
-          applicationTermsAccepted={formData.applicationTermsAccepted || false}
-          onApplicationTermsChange={(checked) => handleInputChange('applicationTermsAccepted', checked)}
-        />
+        <InternshipFormHeader />
 
         {/* Resume Builder Link */}
         <div className="bg-blue-50/50 border border-blue-200/50 rounded-xl p-6 text-center">
@@ -109,6 +106,38 @@ const InternshipForm: React.FC = () => {
           uploadingResume={uploading.resume}
           uploadingProjects={uploading.projects}
         />
+
+        {/* Terms and Conditions - Moved here from header */}
+        <div className="space-y-6 p-6 bg-white/70 rounded-2xl border border-gray-200">
+          <div className="flex items-start space-x-3">
+            <Checkbox
+              id="termsAccepted"
+              checked={formData.termsAccepted}
+              onCheckedChange={(checked) => handleInputChange('termsAccepted', !!checked)}
+              required
+              className="mt-1"
+            />
+            <Label htmlFor="termsAccepted" className="text-sm leading-relaxed text-gray-700">
+              I agree to the Terms and Conditions and Privacy Policy. I consent to sharing my information 
+              with Your Talent and partner companies for internship matching purposes. *
+            </Label>
+          </div>
+
+          <div className="flex items-start space-x-3">
+            <Checkbox
+              id="applicationTermsAccepted"
+              checked={formData.applicationTermsAccepted || false}
+              onCheckedChange={(checked) => handleInputChange('applicationTermsAccepted', !!checked)}
+              required
+              className="mt-1"
+            />
+            <Label htmlFor="applicationTermsAccepted" className="text-sm leading-relaxed text-gray-700">
+              I agree that the facts I have stated here on this page are true to the best of my knowledge. 
+              Your Talent are not responsible for statements made in my application. Falsification and 
+              misrepresentation may invite unpleasant consequences and I take responsibility for the same. *
+            </Label>
+          </div>
+        </div>
 
         <Button 
           type="submit" 
