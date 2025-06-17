@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,11 @@ interface ChannelMessage {
   isAdmin?: boolean;
 }
 
-const CommunityChannel = () => {
+interface CommunityChannelProps {
+  isAdminMode?: boolean;
+}
+
+const CommunityChannel = ({ isAdminMode = false }: CommunityChannelProps) => {
   const [messages, setMessages] = useState<ChannelMessage[]>([
     {
       id: '1',
@@ -107,21 +110,30 @@ const CommunityChannel = () => {
           <div className="flex items-center space-x-2">
             <Shield className="w-5 h-5 text-blue-600" />
             <h2 className="text-lg font-medium text-slate-900">Admin Channel</h2>
+            <Badge className="bg-green-100 text-green-700 border-green-200">Official</Badge>
+            {isAdminMode && (
+              <Badge className="bg-red-100 text-red-700 border-red-200">
+                <Shield className="w-3 h-3 mr-1" />
+                Admin Mode
+              </Badge>
+            )}
           </div>
-          <Button
-            onClick={() => setShowAddForm(!showAddForm)}
-            size="sm"
-            className="bg-blue-500 hover:bg-blue-600 text-white"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            Add Post
-          </Button>
+          {isAdminMode && (
+            <Button
+              onClick={() => setShowAddForm(!showAddForm)}
+              size="sm"
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              Add Post
+            </Button>
+          )}
         </div>
         <p className="text-sm text-slate-600 mt-1">Resources & announcements</p>
       </div>
 
-      {/* Add Message Form */}
-      {showAddForm && (
+      {/* Add Message Form - Only show in admin mode */}
+      {showAddForm && isAdminMode && (
         <div className="p-4 border-b border-slate-200 bg-slate-50">
           <div className="space-y-3">
             <input
@@ -170,53 +182,57 @@ const CommunityChannel = () => {
       )}
 
       {/* Messages List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
-          <Card key={message.id} className="p-4 border border-slate-200 hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-start mb-2">
-              <div className="flex items-center space-x-2">
-                <Badge className={getTypeColor(message.type)}>
-                  {getTypeIcon(message.type)}
-                  <span className="ml-1 capitalize">{message.type}</span>
-                </Badge>
-                {message.isAdmin && (
-                  <Badge variant="outline" className="text-xs">
-                    <Shield className="w-3 h-3 mr-1" />
-                    Admin
+      <div className="flex-1 overflow-y-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+          {messages.map((message) => (
+            <Card key={message.id} className="p-4 border border-slate-200 hover:shadow-md transition-shadow">
+              <div className="flex justify-between items-start mb-2">
+                <div className="flex items-center space-x-2">
+                  <Badge className={getTypeColor(message.type)}>
+                    {getTypeIcon(message.type)}
+                    <span className="ml-1 capitalize">{message.type}</span>
                   </Badge>
+                  {message.isAdmin && (
+                    <Badge variant="outline" className="text-xs">
+                      <Shield className="w-3 h-3 mr-1" />
+                      Admin
+                    </Badge>
+                  )}
+                </div>
+                {isAdminMode && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteMessage(message.id)}
+                    className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 )}
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDeleteMessage(message.id)}
-                className="text-red-500 hover:text-red-700 hover:bg-red-50"
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-            
-            <h3 className="font-medium text-slate-900 mb-2">{message.title}</h3>
-            <p className="text-sm text-slate-600 mb-3">{message.content}</p>
-            
-            {message.url && (
-              <a
-                href={message.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800"
-              >
-                <ExternalLink className="w-4 h-4 mr-1" />
-                View Resource
-              </a>
-            )}
-            
-            <div className="flex items-center text-xs text-slate-400 mt-3">
-              <Calendar className="w-3 h-3 mr-1" />
-              {message.timestamp.toLocaleDateString()}
-            </div>
-          </Card>
-        ))}
+              
+              <h3 className="font-medium text-slate-900 mb-2 text-sm">{message.title}</h3>
+              <p className="text-xs text-slate-600 mb-3 leading-relaxed">{message.content}</p>
+              
+              {message.url && (
+                <a
+                  href={message.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 mb-2"
+                >
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  View Resource
+                </a>
+              )}
+              
+              <div className="flex items-center text-xs text-slate-400 mt-2">
+                <Calendar className="w-3 h-3 mr-1" />
+                {message.timestamp.toLocaleDateString()}
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );

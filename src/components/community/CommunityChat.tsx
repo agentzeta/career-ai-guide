@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,10 @@ import {
   ExternalLink,
   FileText,
   Calendar,
-  User
+  User,
+  Trash2,
+  Shield,
+  Ban
 } from 'lucide-react';
 
 interface CommunityPost {
@@ -27,7 +29,11 @@ interface CommunityPost {
   tags?: string[];
 }
 
-const CommunityChat = () => {
+interface CommunityChatProps {
+  isAdminMode?: boolean;
+}
+
+const CommunityChat = ({ isAdminMode = false }: CommunityChatProps) => {
   const [posts, setPosts] = useState<CommunityPost[]>([
     {
       id: '1',
@@ -88,6 +94,14 @@ const CommunityChat = () => {
     ));
   };
 
+  const handleDeletePost = (id: string) => {
+    setPosts(posts.filter(post => post.id !== id));
+  };
+
+  const handleBlockUser = (author: string) => {
+    alert(`User ${author} has been blocked by admin.`);
+  };
+
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'journey': return <Calendar className="w-4 h-4" />;
@@ -110,9 +124,17 @@ const CommunityChat = () => {
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="p-4 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50">
-        <div className="flex items-center space-x-2">
-          <Users className="w-5 h-5 text-emerald-600" />
-          <h2 className="text-lg font-medium text-slate-900">Community Discussion</h2>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Users className="w-5 h-5 text-emerald-600" />
+            <h2 className="text-lg font-medium text-slate-900">Community Discussion</h2>
+            {isAdminMode && (
+              <Badge className="bg-red-100 text-red-700 border-red-200">
+                <Shield className="w-3 h-3 mr-1" />
+                Admin Mode
+              </Badge>
+            )}
+          </div>
         </div>
         <p className="text-sm text-slate-600 mt-1">Share your journey & connect with others</p>
       </div>
@@ -165,15 +187,39 @@ const CommunityChat = () => {
               </div>
               
               <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="font-medium text-slate-900">{post.author}</span>
-                  <Badge className={getTypeColor(post.type)}>
-                    {getTypeIcon(post.type)}
-                    <span className="ml-1 capitalize">{post.type}</span>
-                  </Badge>
-                  <span className="text-xs text-slate-400">
-                    {post.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-medium text-slate-900">{post.author}</span>
+                    <Badge className={getTypeColor(post.type)}>
+                      {getTypeIcon(post.type)}
+                      <span className="ml-1 capitalize">{post.type}</span>
+                    </Badge>
+                    <span className="text-xs text-slate-400">
+                      {post.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  
+                  {/* Admin Actions */}
+                  {isAdminMode && (
+                    <div className="flex space-x-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeletePost(post.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleBlockUser(post.author)}
+                        className="text-orange-500 hover:text-orange-700 hover:bg-orange-50 h-8 w-8 p-0"
+                      >
+                        <Ban className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 
                 <p className="text-slate-700 mb-3 leading-relaxed">{post.content}</p>
