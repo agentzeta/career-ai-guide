@@ -1,6 +1,5 @@
 
 import React, { useState } from 'react';
-import AppLayout from '@/components/AppLayout';
 import JobsSearchFilters from '@/components/jobs/JobsSearchFilters';
 import JobsList from '@/components/jobs/JobsList';
 import ApplicationTracker from '@/components/jobs/ApplicationTracker';
@@ -24,42 +23,40 @@ const JobsBrowser = () => {
   };
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <PageTagline />
-        <JobsBrowserHeader />
-        
-        {/* Job Matching Tools */}
-        <div className="grid md:grid-cols-2 gap-6">
-          <PersonalizedJobMatcher />
-          <JobAlerts />
-        </div>
+    <div className="space-y-6">
+      <PageTagline />
+      <JobsBrowserHeader />
+      
+      {/* Job Matching Tools */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <PersonalizedJobMatcher />
+        <JobAlerts />
+      </div>
 
-        {/* Search Interface */}
-        <JobsSearchFilters 
-          searchQuery={searchQuery}
-          selectedLocation={selectedLocation}
-          selectedJobType={selectedJobType}
-          onSearchChange={setSearchQuery}
-          onLocationChange={setSelectedLocation}
-          onJobTypeChange={setSelectedJobType}
-        />
-        
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            <JobsList 
-              jobs={mockJobs}
-              onJobApply={handleJobApply}
-              onJobSave={handleJobSave}
-            />
-          </div>
-          <div>
-            <ApplicationTracker />
-          </div>
+      {/* Search Interface */}
+      <JobsSearchFilters 
+        searchQuery={searchQuery}
+        selectedLocation={selectedLocation}
+        selectedJobType={selectedJobType}
+        onSearchChange={setSearchQuery}
+        onLocationChange={setSelectedLocation}
+        onJobTypeChange={setSelectedJobType}
+      />
+      
+      {/* Main Content Grid */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <JobsList 
+            jobs={mockJobs}
+            onJobApply={handleJobApply}
+            onJobSave={handleJobSave}
+          />
+        </div>
+        <div>
+          <ApplicationTracker />
         </div>
       </div>
-    </AppLayout>
+    </div>
   );
 };
 
