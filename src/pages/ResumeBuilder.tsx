@@ -9,16 +9,36 @@ import AIResumeAnalyzer from '@/components/resume/AIResumeAnalyzer';
 import CoverLetterBuilder from '@/components/resume/CoverLetterBuilder';
 import PageTagline from '@/components/common/PageTagline';
 import CareerToolsHeader from '@/components/resume/CareerToolsHeader';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import SubNavigation from '@/components/common/SubNavigation';
+import CallToAction from '@/components/common/CallToAction';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FileText, Search, Briefcase, Palette } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-type ResumeBuilderStep = 'welcome' | 'questionnaire' | 'templates' | 'editor' | 'analyzer' | 'portfolio' | 'coverLetter';
+type CareerToolsStep = 'overview' | 'resume-builder' | 'cover-letter' | 'analyzer' | 'portfolio';
+type ResumeBuilderStep = 'welcome' | 'questionnaire' | 'templates' | 'editor';
 
 const ResumeBuilder = () => {
+  const navigate = useNavigate();
+  const [currentTool, setCurrentTool] = useState<CareerToolsStep>('overview');
   const [currentStep, setCurrentStep] = useState<ResumeBuilderStep>('welcome');
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [resumeData, setResumeData] = useState<any>(null);
+
+  const careerToolsItems = [
+    { id: 'overview', label: 'Overview', completed: false },
+    { id: 'resume-builder', label: 'Resume Builder', completed: false },
+    { id: 'cover-letter', label: 'Cover Letter Builder', completed: false },
+    { id: 'analyzer', label: 'Resume Analyzer', completed: false },
+    { id: 'portfolio', label: 'Portfolio Showcase', completed: false }
+  ];
+
+  const breadcrumbItems = [
+    { label: 'Home', path: '/' },
+    { label: 'Career Tools', current: true }
+  ];
 
   const handleNext = () => {
     if (currentStep === 'welcome') {
@@ -47,67 +67,108 @@ const ResumeBuilder = () => {
     console.log('Exporting resume as:', format);
   };
 
-  if (currentStep === 'questionnaire') {
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />
-      </div>
-    );
-  }
+  const handleBackToTools = () => {
+    setCurrentTool('overview');
+    setCurrentStep('welcome');
+  };
 
-  if (currentStep === 'templates') {
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <ResumeBuilderTemplates
-          selectedTemplate={selectedTemplate}
-          onTemplateSelect={handleTemplateSelect}
-          onBack={() => setCurrentStep('questionnaire')}
-          onContinue={handleNext}
+  // Resume Builder Sub-flows
+  if (currentTool === 'resume-builder') {
+    if (currentStep === 'questionnaire') {
+      return (
+        <div className="space-y-6">
+          <PageTagline />
+          <CareerToolsHeader />
+          <BreadcrumbNav 
+            items={[...breadcrumbItems, { label: 'Resume Builder', current: true }]}
+            onStepBack={handleBackToTools}
+          />
+          <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />
+        </div>
+      );
+    }
+
+    if (currentStep === 'templates') {
+      return (
+        <div className="space-y-6">
+          <PageTagline />
+          <CareerToolsHeader />
+          <BreadcrumbNav 
+            items={[...breadcrumbItems, { label: 'Resume Builder', path: '' }, { label: 'Templates', current: true }]}
+            onStepBack={() => setCurrentStep('questionnaire')}
+          />
+          <ResumeBuilderTemplates
+            selectedTemplate={selectedTemplate}
+            onTemplateSelect={handleTemplateSelect}
+            onBack={() => setCurrentStep('questionnaire')}
+            onContinue={handleNext}
+          />
+        </div>
+      );
+    }
+
+    if (currentStep === 'editor') {
+      return (
+        <ResumeEditor
+          initialData={resumeData}
+          templateId={selectedTemplate || 'modern'}
+          onSave={handleSave}
+          onExport={handleExport}
         />
-      </div>
-    );
-  }
+      );
+    }
 
-  if (currentStep === 'editor') {
-    return (
-      <ResumeEditor
-        initialData={resumeData}
-        templateId={selectedTemplate || 'modern'}
-        onSave={handleSave}
-        onExport={handleExport}
-      />
-    );
-  }
-
-  if (currentStep === 'analyzer') {
+    // Resume Builder Welcome
     return (
       <div className="space-y-6">
         <PageTagline />
         <CareerToolsHeader />
+        <BreadcrumbNav 
+          items={[...breadcrumbItems, { label: 'Resume Builder', current: true }]}
+          onStepBack={handleBackToTools}
+        />
+        <ResumeBuilderWelcome onNext={handleNext} />
+      </div>
+    );
+  }
+
+  if (currentTool === 'analyzer') {
+    return (
+      <div className="space-y-6">
+        <PageTagline />
+        <CareerToolsHeader />
+        <BreadcrumbNav 
+          items={[...breadcrumbItems, { label: 'Resume Analyzer', current: true }]}
+          onStepBack={handleBackToTools}
+        />
         <AIResumeAnalyzer />
       </div>
     );
   }
 
-  if (currentStep === 'portfolio') {
+  if (currentTool === 'portfolio') {
     return (
       <div className="space-y-6">
         <PageTagline />
         <CareerToolsHeader />
+        <BreadcrumbNav 
+          items={[...breadcrumbItems, { label: 'Portfolio Showcase', current: true }]}
+          onStepBack={handleBackToTools}
+        />
         <PortfolioShowcase />
       </div>
     );
   }
 
-  if (currentStep === 'coverLetter') {
+  if (currentTool === 'cover-letter') {
     return (
       <div className="space-y-6">
         <PageTagline />
         <CareerToolsHeader />
+        <BreadcrumbNav 
+          items={[...breadcrumbItems, { label: 'Cover Letter Builder', current: true }]}
+          onStepBack={handleBackToTools}
+        />
         <CoverLetterBuilder />
       </div>
     );
@@ -118,9 +179,17 @@ const ResumeBuilder = () => {
       <PageTagline />
       <CareerToolsHeader />
       
+      <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
+      
+      <SubNavigation 
+        items={careerToolsItems}
+        activeItem={currentTool}
+        onItemSelect={(itemId) => setCurrentTool(itemId as CareerToolsStep)}
+      />
+
       {/* Career Tools Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentStep('questionnaire')}>
+        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('resume-builder')}>
           <div className="text-center space-y-4">
             <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-blue-200 transition-colors">
               <FileText className="w-8 h-8 text-blue-600" />
@@ -133,7 +202,7 @@ const ResumeBuilder = () => {
           </div>
         </Card>
 
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentStep('coverLetter')}>
+        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('cover-letter')}>
           <div className="text-center space-y-4">
             <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-green-200 transition-colors">
               <Briefcase className="w-8 h-8 text-green-600" />
@@ -146,7 +215,7 @@ const ResumeBuilder = () => {
           </div>
         </Card>
 
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentStep('analyzer')}>
+        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('analyzer')}>
           <div className="text-center space-y-4">
             <div className="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-purple-200 transition-colors">
               <Search className="w-8 h-8 text-purple-600" />
@@ -159,7 +228,7 @@ const ResumeBuilder = () => {
           </div>
         </Card>
 
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentStep('portfolio')}>
+        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('portfolio')}>
           <div className="text-center space-y-4">
             <div className="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-orange-200 transition-colors">
               <Palette className="w-8 h-8 text-orange-600" />
@@ -173,7 +242,19 @@ const ResumeBuilder = () => {
         </Card>
       </div>
 
-      <ResumeBuilderWelcome onNext={handleNext} />
+      {/* Call to Action */}
+      <CallToAction
+        title="Ready to Advance Your Career?"
+        description="Choose from our comprehensive career tools to build professional resumes, craft compelling cover letters, and showcase your portfolio."
+        primaryAction={{
+          label: "Start with Resume Builder",
+          onClick: () => setCurrentTool('resume-builder')
+        }}
+        secondaryAction={{
+          label: "View All Tools",
+          onClick: () => setCurrentTool('overview')
+        }}
+      />
     </div>
   );
 };

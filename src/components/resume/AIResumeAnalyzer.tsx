@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, ChevronDown, ChevronUp, CheckCircle, AlertCircle, Info } from 'lucide-react';
 
 interface AIResumeAnalyzerProps {
-  resumeData: any;
+  resumeData?: any;
   onSuggestionApply?: (field: string, value: string) => void;
 }
 

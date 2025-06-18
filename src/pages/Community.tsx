@@ -7,15 +7,26 @@ import CommunityHeader from '@/components/community/CommunityHeader';
 import CommunityChat from '@/components/community/CommunityChat';
 import CommunityChannel from '@/components/community/CommunityChannel';
 import PageTagline from '@/components/common/PageTagline';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import CallToAction from '@/components/common/CallToAction';
+import { useNavigate } from 'react-router-dom';
 
 const Community = () => {
+  const navigate = useNavigate();
   // Mock admin mode state - in real app this would come from auth context
   const [isAdminMode] = useState(false);
+
+  const breadcrumbItems = [
+    { label: 'Home', path: '/' },
+    { label: 'Community', current: true }
+  ];
 
   return (
     <div className="space-y-6">
       <PageTagline />
       <CommunityHeader />
+
+      <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
 
       <div className="space-y-6">
         {/* Main Community Chat - Full Width */}
@@ -47,6 +58,20 @@ const Community = () => {
           </div>
         </Card>
       </div>
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Join Our Growing Community"
+        description="Connect with peers, share experiences, and get support from fellow professionals on their career journey."
+        primaryAction={{
+          label: "Share Your Story",
+          onClick: () => console.log('Opening story sharing')
+        }}
+        secondaryAction={{
+          label: "View Community Guidelines",
+          onClick: () => console.log('Opening guidelines')
+        }}
+      />
     </div>
   );
 };
