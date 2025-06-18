@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import AppLayout from '@/components/AppLayout';
 import InterviewPracticeHeader from '@/components/interview/InterviewPracticeHeader';
 import VideoInterviewDemo from '@/components/interview/VideoInterviewDemo';
 import VideoInterviewPractice from '@/components/interview/VideoInterviewPractice';
@@ -25,53 +26,55 @@ const InterviewPractice = () => {
   };
 
   return (
-    <div className="space-y-12">
-      <PageTagline />
-      <InterviewPracticeHeader />
-      
-      {!selectedMode ? (
-        <>
-          {/* Interview Mode Selection */}
-          <InterviewModeSelection onModeSelect={handleModeSelect} />
+    <AppLayout>
+      <div className="space-y-12">
+        <PageTagline />
+        <InterviewPracticeHeader />
+        
+        {!selectedMode ? (
+          <>
+            {/* Interview Mode Selection */}
+            <InterviewModeSelection onModeSelect={handleModeSelect} />
 
-          {/* Practice Topics */}
-          <PracticeTopics />
+            {/* Practice Topics */}
+            <PracticeTopics />
 
-          {/* Quick Tips */}
-          <QuickTips />
+            {/* Quick Tips */}
+            <QuickTips />
 
-          {/* Demo Video Section */}
-          <div className="space-y-8">
-            <div className="text-center">
-              <h2 className="text-3xl font-light text-slate-900 mb-4">See It In Action</h2>
-              <p className="text-slate-600 font-light">Watch how our AI-powered interview practice works</p>
-              <Button 
-                variant="outline" 
-                onClick={() => setShowDemo(true)}
-                className="mt-4 border-2 border-purple-300 text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:text-purple-700 shadow-md transition-all"
-              >
-                View Demo
-              </Button>
+            {/* Demo Video Section */}
+            <div className="space-y-8">
+              <div className="text-center">
+                <h2 className="text-3xl font-light text-slate-900 mb-4">See It In Action</h2>
+                <p className="text-slate-600 font-light">Watch how our AI-powered interview practice works</p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowDemo(true)}
+                  className="mt-4 border-2 border-purple-300 text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:text-purple-700 shadow-md transition-all"
+                >
+                  View Demo
+                </Button>
+              </div>
+              
+              {showDemo && (
+                <VideoInterviewDemo onBack={() => setShowDemo(false)} />
+              )}
             </div>
-            
-            {showDemo && (
-              <VideoInterviewDemo onBack={() => setShowDemo(false)} />
+          </>
+        ) : (
+          <>
+            {/* Interview Interface */}
+            {selectedMode === 'video' && (
+              <VideoInterviewPractice onBack={handleBackToModes} />
             )}
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Interview Interface */}
-          {selectedMode === 'video' && (
-            <VideoInterviewPractice onBack={handleBackToModes} />
-          )}
-          
-          {selectedMode === 'chat' && (
-            <ChatInterviewPractice onBack={handleBackToModes} />
-          )}
-        </>
-      )}
-    </div>
+            
+            {selectedMode === 'chat' && (
+              <ChatInterviewPractice onBack={handleBackToModes} />
+            )}
+          </>
+        )}
+      </div>
+    </AppLayout>
   );
 };
 

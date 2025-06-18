@@ -6,12 +6,21 @@ import PageTagline from '@/components/common/PageTagline';
 import SkillsAssessmentHeader from '@/components/skills/SkillsAssessmentHeader';
 
 const SkillAssessment = () => {
+  const handleAssessmentComplete = (responses: any) => {
+    console.log('Assessment completed:', responses);
+    // Handle assessment completion
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
         <PageTagline />
         <SkillsAssessmentHeader />
-        <AssessmentInterface />
+        <AssessmentInterface 
+          mode="questionnaire"
+          assessmentCriteria={['Technical Skills', 'Communication', 'Leadership', 'Problem Solving']}
+          onComplete={handleAssessmentComplete}
+        />
       </div>
     </AppLayout>
   );
