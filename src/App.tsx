@@ -65,7 +65,7 @@ function App() {
             </SecurityWrapper>
           </AuthProvider>
         </SecurityProvider>
-      </BrowserRouter>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }

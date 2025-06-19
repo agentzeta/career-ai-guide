@@ -1,28 +1,60 @@
 
-import React, { useState } from 'react';
-import { Logo } from './navigation/Logo';
-import { DesktopNavigation } from './navigation/DesktopNavigation';
-import { UserMenu } from './navigation/UserMenu';
-import { MobileNavigation } from './navigation/MobileNavigation';
-import { MobileMenuButton } from './navigation/MobileMenuButton';
+import React from 'react';
+import { Bell, Search, User, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { DarkModeToggle } from './common/DarkModeToggle';
 
 const Navigation = () => {
-  const [isOpen, setIsOpen] = useState(false);
-
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-cyan-200 shadow-lg">
-      <div className="max-w-full mx-auto px-4 lg:px-6">
-        <div className="flex justify-between items-center h-16 relative">
-          <Logo />
-          <DesktopNavigation />
-          <div className="flex-shrink-0 w-32"> {/* Reserve space for user menu */}
-            <UserMenu />
+    <header className="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-sm border-b border-gray-200 dark:bg-gray-900/80 dark:border-gray-700 z-30">
+      <div className="flex items-center justify-between h-full px-6">
+        <div className="flex items-center space-x-4">
+          <SidebarTrigger className="lg:hidden" />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input 
+              placeholder="Search..." 
+              className="pl-10 w-64 bg-gray-50 dark:bg-gray-800 border-0"
+            />
           </div>
-          <MobileMenuButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
         </div>
-        <MobileNavigation isOpen={isOpen} onClose={() => setIsOpen(false)} />
+        
+        <div className="flex items-center space-x-3">
+          <DarkModeToggle />
+          <Button variant="ghost" size="sm" className="relative">
+            <Bell className="w-4 h-4" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                  <User className="w-4 h-4 text-white" />
+                </div>
+                <ChevronDown className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Help & Support</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Sign Out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-    </nav>
+    </header>
   );
 };
 
