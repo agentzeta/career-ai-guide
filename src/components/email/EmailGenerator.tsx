@@ -2,420 +2,325 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { 
   Mail, 
-  Sparkles, 
-  Copy, 
   Send, 
-  RefreshCw, 
-  Edit3,
-  Building2,
-  User,
-  Briefcase,
-  MessageSquare
+  Save, 
+  Eye, 
+  Users, 
+  Calendar,
+  Upload,
+  Download,
+  Plus,
+  X
 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-interface EmailData {
-  type: 'application' | 'cold_outreach' | 'follow_up' | 'networking';
-  recipientName: string;
-  recipientTitle: string;
-  companyName: string;
-  jobTitle?: string;
-  tone: 'professional' | 'friendly' | 'direct' | 'enthusiastic';
-  purpose: string;
-  additionalContext: string;
+interface EmailTemplate {
+  id: string;
+  name: string;
   subject: string;
-  body: string;
+  html_content: string;
+  template_type: string;
 }
 
-const EmailGenerator: React.FC = () => {
-  const [step, setStep] = useState<'setup' | 'generate' | 'edit'>('setup');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [emailData, setEmailData] = useState<EmailData>({
-    type: 'application',
-    recipientName: '',
-    recipientTitle: '',
-    companyName: '',
-    jobTitle: '',
-    tone: 'professional',
-    purpose: '',
-    additionalContext: '',
-    subject: '',
-    body: ''
-  });
+interface MailingList {
+  id: string;
+  name: string;
+  subscriber_count: number;
+}
 
+const EmailGenerator = () => {
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<'compose' | 'templates' | 'lists'>('compose');
+  const [emailData, setEmailData] = useState({
+    subject: '',
+    content: '',
+    selectedTemplate: '',
+    selectedList: '',
+    scheduledAt: ''
+  });
+  const [templates, setTemplates] = useState<EmailTemplate[]>([]);
+  const [mailingLists, setMailingLists] = useState<MailingList[]>([]);
 
-  const emailTypes = [
-    {
-      id: 'application' as const,
-      title: 'Job Application',
-      description: 'Apply for a specific job opening',
-      icon: Briefcase
-    },
-    {
-      id: 'cold_outreach' as const,
-      title: 'Cold Outreach',
-      description: 'Reach out to companies without specific openings',
-      icon: Mail
-    },
-    {
-      id: 'follow_up' as const,
-      title: 'Follow Up',
-      description: 'Follow up on previous applications or conversations',
-      icon: MessageSquare
-    },
-    {
-      id: 'networking' as const,
-      title: 'Networking',
-      description: 'Connect with industry professionals',
-      icon: User
+  const handleSendCampaign = async () => {
+    try {
+      const { error } = await supabase
+        .from('email_campaigns')
+        .insert({
+          name: `Campaign - ${emailData.subject}`,
+          subject: emailData.subject,
+          html_content: emailData.content,
+          mailing_list_id: emailData.selectedList,
+          scheduled_at: emailData.scheduledAt || null,
+          status: emailData.scheduledAt ? 'scheduled' : 'draft'
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Campaign Created",
+        description: emailData.scheduledAt ? "Email campaign scheduled successfully!" : "Email campaign saved as draft."
+      });
+    } catch (error) {
+      console.error('Error creating campaign:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create email campaign.",
+        variant: "destructive"
+      });
     }
-  ];
-
-  const tones = [
-    { id: 'professional' as const, label: 'Professional', description: 'Formal and business-like' },
-    { id: 'friendly' as const, label: 'Friendly', description: 'Warm and approachable' },
-    { id: 'direct' as const, label: 'Direct', description: 'Straight to the point' },
-    { id: 'enthusiastic' as const, label: 'Enthusiastic', description: 'Energetic and passionate' }
-  ];
-
-  const generateEmail = async () => {
-    setIsGenerating(true);
-    
-    // Simulate AI generation
-    setTimeout(() => {
-      let subject = '';
-      let body = '';
-
-      switch (emailData.type) {
-        case 'application':
-          subject = `Application for ${emailData.jobTitle} Position at ${emailData.companyName}`;
-          body = `Dear ${emailData.recipientName || 'Hiring Manager'},
-
-I am writing to express my strong interest in the ${emailData.jobTitle} position at ${emailData.companyName}. Having researched your company's innovative approach and commitment to excellence, I am excited about the opportunity to contribute to your team.
-
-${emailData.purpose}
-
-My background includes relevant experience that aligns well with the requirements of this role. I am particularly drawn to ${emailData.companyName} because of your reputation for fostering growth and innovation in the industry.
-
-${emailData.additionalContext}
-
-I would welcome the opportunity to discuss how my skills and enthusiasm can contribute to ${emailData.companyName}'s continued success. I have attached my resume for your review and look forward to hearing from you.
-
-Thank you for considering my application.
-
-Best regards,
-[Your Name]`;
-          break;
-
-        case 'cold_outreach':
-          subject = `Exploring Opportunities at ${emailData.companyName}`;
-          body = `Dear ${emailData.recipientName},
-
-I hope this email finds you well. I'm reaching out because I'm genuinely impressed by ${emailData.companyName}'s work and would love to explore potential opportunities to contribute to your team.
-
-${emailData.purpose}
-
-I believe my background and skills could bring value to ${emailData.companyName}, particularly in areas where you might be looking to grow your team. I'd appreciate the opportunity to learn more about your current priorities and discuss how I might be able to help.
-
-${emailData.additionalContext}
-
-Would you be open to a brief conversation? I'm happy to work around your schedule.
-
-Thank you for your time and consideration.
-
-Best regards,
-[Your Name]`;
-          break;
-
-        case 'follow_up':
-          subject = `Following up on our conversation about ${emailData.jobTitle || 'opportunities'} at ${emailData.companyName}`;
-          body = `Dear ${emailData.recipientName},
-
-I hope you're doing well. I wanted to follow up on our previous conversation about ${emailData.purpose}.
-
-${emailData.additionalContext}
-
-I remain very interested in the opportunity to join ${emailData.companyName} and contribute to your team's success. If there are any additional materials or information you need from me, please let me know.
-
-I'd be happy to answer any questions or provide clarification on any aspect of my background.
-
-Thank you again for your time and consideration.
-
-Best regards,
-[Your Name]`;
-          break;
-
-        case 'networking':
-          subject = `Connecting with a fellow professional at ${emailData.companyName}`;
-          body = `Dear ${emailData.recipientName},
-
-I hope this message finds you well. I came across your profile and was impressed by your work at ${emailData.companyName}. ${emailData.purpose}
-
-I'd love to connect and learn more about your experience in the industry. As someone who is passionate about professional growth and networking, I believe we could have a valuable conversation.
-
-${emailData.additionalContext}
-
-Would you be open to a brief coffee chat or virtual meeting? I'm happy to work around your schedule.
-
-Thank you for considering my request to connect.
-
-Best regards,
-[Your Name]`;
-          break;
-      }
-
-      setEmailData(prev => ({ ...prev, subject, body }));
-      setStep('edit');
-      setIsGenerating(false);
-    }, 2000);
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: "Copied!",
-      description: "Email content copied to clipboard"
-    });
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Handle CSV/XLS file upload for mailing list
+      console.log('Processing file:', file.name);
+      toast({
+        title: "File Uploaded",
+        description: `Processing ${file.name} for mailing list import.`
+      });
+    }
   };
 
-  if (step === 'setup') {
-    return (
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <Sparkles className="w-12 h-12 text-blue-600 mr-3" />
-            <h2 className="text-3xl font-light text-gray-900">AI Email Generator</h2>
-          </div>
-          <p className="text-lg text-gray-600">Create professional emails for job applications, networking, and outreach</p>
-        </div>
-
-        <Card className="p-8">
-          <div className="space-y-8">
-            {/* Email Type Selection */}
-            <div>
-              <h3 className="text-lg font-medium text-gray-900 mb-4">What type of email do you want to send?</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {emailTypes.map((type) => (
-                  <Card
-                    key={type.id}
-                    className={`p-4 cursor-pointer transition-all ${
-                      emailData.type === type.id 
-                        ? 'border-blue-500 bg-blue-50' 
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                    onClick={() => setEmailData(prev => ({ ...prev, type: type.id }))}
-                  >
-                    <div className="flex items-center">
-                      <type.icon className={`w-6 h-6 mr-3 ${emailData.type === type.id ? 'text-blue-600' : 'text-gray-400'}`} />
-                      <div>
-                        <h4 className="font-medium text-gray-900">{type.title}</h4>
-                        <p className="text-sm text-gray-600">{type.description}</p>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </div>
-
-            {/* Recipient Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Recipient Name</label>
-                <input
-                  type="text"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="e.g., Sarah Johnson"
-                  value={emailData.recipientName}
-                  onChange={(e) => setEmailData(prev => ({ ...prev, recipientName: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Recipient Title</label>
-                <input
-                  type="text"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="e.g., Hiring Manager"
-                  value={emailData.recipientTitle}
-                  onChange={(e) => setEmailData(prev => ({ ...prev, recipientTitle: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
-                <input
-                  type="text"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="e.g., TechCorp Inc."
-                  value={emailData.companyName}
-                  onChange={(e) => setEmailData(prev => ({ ...prev, companyName: e.target.value }))}
-                />
-              </div>
-              
-              {(emailData.type === 'application' || emailData.type === 'follow_up') && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Job Title</label>
-                  <input
-                    type="text"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="e.g., Senior Software Engineer"
-                    value={emailData.jobTitle}
-                    onChange={(e) => setEmailData(prev => ({ ...prev, jobTitle: e.target.value }))}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Purpose */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Purpose/Goal</label>
-              <textarea
-                className="w-full h-24 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Briefly describe what you want to achieve with this email..."
-                value={emailData.purpose}
-                onChange={(e) => setEmailData(prev => ({ ...prev, purpose: e.target.value }))}
-              />
-            </div>
-
-            {/* Additional Context */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Additional Context</label>
-              <textarea
-                className="w-full h-24 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Any additional information you'd like to include..."
-                value={emailData.additionalContext}
-                onChange={(e) => setEmailData(prev => ({ ...prev, additionalContext: e.target.value }))}
-              />
-            </div>
-
-            {/* Tone Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Email Tone</label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {tones.map((tone) => (
-                  <Button
-                    key={tone.id}
-                    variant={emailData.tone === tone.id ? 'default' : 'outline'}
-                    onClick={() => setEmailData(prev => ({ ...prev, tone: tone.id }))}
-                    className="h-auto p-3 flex flex-col items-center"
-                  >
-                    <span className="font-medium">{tone.label}</span>
-                    <span className="text-xs text-gray-500 mt-1">{tone.description}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-gray-200">
-              <Button
-                onClick={generateEmail}
-                disabled={!emailData.companyName || !emailData.purpose || isGenerating}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
-              >
-                {isGenerating ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    Generating Your Email...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Generate AI Email
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  if (step === 'edit') {
-    return (
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-light text-gray-900">Edit Your Email</h2>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setStep('setup')}>
-              <Edit3 className="w-4 h-4 mr-2" />
-              Edit Details
-            </Button>
-            <Button variant="outline" onClick={() => copyToClipboard(`${emailData.subject}\n\n${emailData.body}`)}>
-              <Copy className="w-4 h-4 mr-2" />
-              Copy All
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Send className="w-4 h-4 mr-2" />
-              Open in Email Client
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Editor */}
-          <div className="space-y-6">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-medium text-gray-900">Subject Line</h3>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(emailData.subject)}>
-                  <Copy className="w-4 h-4" />
-                </Button>
-              </div>
-              <input
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={emailData.subject}
-                onChange={(e) => setEmailData(prev => ({ ...prev, subject: e.target.value }))}
-              />
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-medium text-gray-900">Email Body</h3>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(emailData.body)}>
-                  <Copy className="w-4 h-4" />
-                </Button>
-              </div>
-              <textarea
-                className="w-full h-96 border border-gray-300 rounded-lg p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
-                value={emailData.body}
-                onChange={(e) => setEmailData(prev => ({ ...prev, body: e.target.value }))}
-              />
-            </Card>
-          </div>
-
-          {/* Preview */}
+  const renderComposeTab = () => (
+    <div className="space-y-6">
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="space-y-4">
           <div>
-            <Card className="p-8 bg-white shadow-lg">
-              <div className="border-b border-gray-200 pb-4 mb-6">
-                <div className="text-sm text-gray-600 mb-2">
-                  <span className="font-medium">To:</span> {emailData.recipientName} &lt;{emailData.recipientTitle}@{emailData.companyName.toLowerCase().replace(/\s+/g, '')}.com&gt;
-                </div>
-                <div className="text-sm text-gray-600 mb-2">
-                  <span className="font-medium">From:</span> Your Name &lt;your.email@example.com&gt;
-                </div>
-                <div className="font-medium text-gray-900">
-                  <span className="text-gray-600">Subject:</span> {emailData.subject}
-                </div>
-              </div>
-              
-              <div className="whitespace-pre-line text-gray-800 leading-relaxed">
-                {emailData.body}
-              </div>
-            </Card>
+            <label className="block text-sm font-medium mb-2">Email Subject</label>
+            <Input
+              placeholder="Enter email subject..."
+              value={emailData.subject}
+              onChange={(e) => setEmailData({...emailData, subject: e.target.value})}
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium mb-2">Select Template</label>
+            <select
+              value={emailData.selectedTemplate}
+              onChange={(e) => setEmailData({...emailData, selectedTemplate: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Choose a template...</option>
+              <option value="newsletter">Newsletter Template</option>
+              <option value="announcement">Announcement Template</option>
+              <option value="course">Course Launch Template</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Mailing List</label>
+            <select
+              value={emailData.selectedList}
+              onChange={(e) => setEmailData({...emailData, selectedList: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select mailing list...</option>
+              <option value="newsletter">Newsletter Subscribers (1,234)</option>
+              <option value="career">Career Updates (892)</option>
+              <option value="courses">Course Announcements (567)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Schedule Send (Optional)</label>
+            <Input
+              type="datetime-local"
+              value={emailData.scheduledAt}
+              onChange={(e) => setEmailData({...emailData, scheduledAt: e.target.value})}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">Email Content</label>
+            <Textarea
+              placeholder="Compose your email content here..."
+              value={emailData.content}
+              onChange={(e) => setEmailData({...emailData, content: e.target.value})}
+              className="min-h-[300px]"
+            />
           </div>
         </div>
       </div>
-    );
-  }
 
-  return null;
+      <div className="flex gap-4">
+        <Button onClick={handleSendCampaign} className="bg-blue-600 hover:bg-blue-700">
+          <Send className="w-4 h-4 mr-2" />
+          {emailData.scheduledAt ? 'Schedule Campaign' : 'Send Now'}
+        </Button>
+        <Button variant="outline">
+          <Save className="w-4 h-4 mr-2" />
+          Save Draft
+        </Button>
+        <Button variant="outline">
+          <Eye className="w-4 h-4 mr-2" />
+          Preview
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderTemplatesTab = () => (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Email Templates</h3>
+        <Button>
+          <Plus className="w-4 h-4 mr-2" />
+          Create Template
+        </Button>
+      </div>
+
+      <div className="grid gap-4">
+        {[
+          { name: 'Newsletter Template', type: 'Newsletter', usage: 12, lastUsed: '2 days ago' },
+          { name: 'Course Announcement', type: 'Course', usage: 8, lastUsed: '1 week ago' },
+          { name: 'Event Invitation', type: 'Event', usage: 15, lastUsed: '3 days ago' },
+          { name: 'Welcome Email', type: 'General', usage: 45, lastUsed: '1 day ago' }
+        ].map((template, index) => (
+          <Card key={index} className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">{template.name}</h4>
+                <p className="text-sm text-gray-600">
+                  {template.type} • Used {template.usage} times • Last used {template.lastUsed}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline">Use Template</Button>
+                <Button size="sm" variant="outline">Edit</Button>
+                <Button size="sm" variant="outline">
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderListsTab = () => (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Mailing Lists</h3>
+        <div className="flex gap-2">
+          <Button variant="outline">
+            <Upload className="w-4 h-4 mr-2" />
+            Import Contacts
+            <input
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              onChange={handleFileUpload}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
+          </Button>
+          <Button>
+            <Plus className="w-4 h-4 mr-2" />
+            Create List
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid gap-4">
+        {[
+          { name: 'Newsletter Subscribers', count: 1234, growth: '+12%', active: '89%' },
+          { name: 'Career Updates', count: 892, growth: '+8%', active: '92%' },
+          { name: 'Course Announcements', count: 567, growth: '+15%', active: '85%' },
+          { name: 'Event Notifications', count: 445, growth: '+22%', active: '94%' }
+        ].map((list, index) => (
+          <Card key={index} className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">{list.name}</h4>
+                <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
+                  <span>{list.count} subscribers</span>
+                  <Badge variant="secondary" className="text-green-600">{list.growth}</Badge>
+                  <span>{list.active} active</span>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+                <Button size="sm" variant="outline">Manage</Button>
+                <Button size="sm" variant="outline">
+                  <Mail className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="p-6">
+        <h4 className="font-medium mb-4">Upload Contacts</h4>
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+          <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-600 mb-2">Drop your CSV or Excel file here, or click to browse</p>
+          <p className="text-sm text-gray-500 mb-4">
+            Supported formats: .csv, .xlsx, .xls (Max 10MB)
+          </p>
+          <Button variant="outline">
+            Choose File
+            <input
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              onChange={handleFileUpload}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
+          </Button>
+        </div>
+        <div className="mt-4 text-sm text-gray-600">
+          <p><strong>Required columns:</strong> Email Address</p>
+          <p><strong>Optional columns:</strong> First Name, Last Name, Company</p>
+        </div>
+      </Card>
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Email Marketing System</h2>
+        <div className="flex gap-2">
+          <Button
+            variant={activeTab === 'compose' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('compose')}
+          >
+            <Mail className="w-4 h-4 mr-2" />
+            Compose
+          </Button>
+          <Button
+            variant={activeTab === 'templates' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('templates')}
+          >
+            Templates
+          </Button>
+          <Button
+            variant={activeTab === 'lists' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('lists')}
+          >
+            <Users className="w-4 h-4 mr-2" />
+            Lists
+          </Button>
+        </div>
+      </div>
+
+      {activeTab === 'compose' && renderComposeTab()}
+      {activeTab === 'templates' && renderTemplatesTab()}
+      {activeTab === 'lists' && renderListsTab()}
+    </div>
+  );
 };
 
 export default EmailGenerator;
