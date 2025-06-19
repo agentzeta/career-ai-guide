@@ -59,6 +59,16 @@ const Community = () => {
     }
   ];
 
+  const getPostTypeColor = (type: string) => {
+    switch (type) {
+      case 'general': return 'bg-gray-50 text-gray-700 border-gray-200';
+      case 'learning-journey': return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'notion-notes': return 'bg-purple-50 text-purple-700 border-purple-200';
+      case 'question': return 'bg-orange-50 text-orange-700 border-orange-200';
+      default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    }
+  };
+
   const handleAddPost = () => {
     console.log('Adding post:', newPost);
     // Reset form after adding
@@ -94,7 +104,11 @@ const Community = () => {
               
               <div className="space-y-4">
                 {mockPosts.map((post) => (
-                  <CommunityPost key={post.id} post={post} />
+                  <CommunityPost 
+                    key={post.id} 
+                    post={post} 
+                    getPostTypeColor={getPostTypeColor}
+                  />
                 ))}
               </div>
             </div>

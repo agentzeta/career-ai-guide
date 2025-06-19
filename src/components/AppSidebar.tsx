@@ -1,3 +1,4 @@
+
 import { Calendar, Home, FileText, Users, Briefcase, MessageSquare, BookOpen, Brain, User, Settings, PenTool, Video, Target, GraduationCap, Star, Newspaper, Archive, Shield } from "lucide-react"
 
 import {
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 import { useNavigate } from "react-router-dom"
 import { SidebarUserSection } from "./sidebar/SidebarUserSection"
-import { SidebarNewsFeed } from "./sidebar/SidebarNewsFeed"
+import SidebarNewsFeed from "./sidebar/SidebarNewsFeed"
 import { SidebarNewsletter } from "./sidebar/SidebarNewsletter"
 
 const items = [
