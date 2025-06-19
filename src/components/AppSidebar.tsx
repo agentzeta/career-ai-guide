@@ -16,9 +16,9 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { useNavigate } from "react-router-dom"
-import SidebarUserSection from "./sidebar/SidebarUserSection"
-import SidebarNewsFeed from "./sidebar/SidebarNewsFeed"
-import SidebarNewsletter from "./sidebar/SidebarNewsletter"
+import { SidebarUserSection } from "./sidebar/SidebarUserSection"
+import { SidebarNewsFeed } from "./sidebar/SidebarNewsFeed"
+import { SidebarNewsletter } from "./sidebar/SidebarNewsletter"
 
 const items = [
   {

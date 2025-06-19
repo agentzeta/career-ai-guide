@@ -13,6 +13,14 @@ import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 
 const Community = () => {
   const [activeChannel, setActiveChannel] = useState('general');
+  
+  // Add state for community post form
+  const [newPost, setNewPost] = useState({
+    type: 'general' as 'general' | 'learning-journey' | 'notion-notes' | 'question',
+    content: '',
+    notionLink: '',
+    tags: ''
+  });
 
   const breadcrumbItems = [
     { label: 'Home', path: '/' },
@@ -28,26 +36,39 @@ const Community = () => {
 
   const mockPosts = [
     {
-      id: '1',
+      id: 1,
+      type: 'general',
       author: 'Sarah Johnson',
       avatar: '/placeholder.svg',
       content: 'Just landed my dream job at a tech startup! The interview tips from this community were invaluable. Thank you everyone!',
       timestamp: '2 hours ago',
       likes: 24,
-      comments: 8,
+      replies: 8,
       tags: ['success-story', 'tech', 'startup']
     },
     {
-      id: '2',
+      id: 2,
+      type: 'question',
       author: 'Mike Chen',
       avatar: '/placeholder.svg',
       content: 'Has anyone here transitioned from marketing to UX design? Looking for advice on building a portfolio.',
       timestamp: '4 hours ago',
       likes: 12,
-      comments: 15,
+      replies: 15,
       tags: ['career-change', 'ux-design', 'portfolio']
     }
   ];
+
+  const handleAddPost = () => {
+    console.log('Adding post:', newPost);
+    // Reset form after adding
+    setNewPost({
+      type: 'general',
+      content: '',
+      notionLink: '',
+      tags: ''
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -65,7 +86,11 @@ const Community = () => {
         <TabsContent value="discussions" className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2 space-y-6">
-              <CommunityPostForm />
+              <CommunityPostForm 
+                newPost={newPost}
+                setNewPost={setNewPost}
+                onAddPost={handleAddPost}
+              />
               
               <div className="space-y-4">
                 {mockPosts.map((post) => (
@@ -142,7 +167,7 @@ const Community = () => {
           
           {activeChannel && (
             <Card className="p-6">
-              <CommunityChat channelId={activeChannel} />
+              <CommunityChat />
             </Card>
           )}
         </TabsContent>

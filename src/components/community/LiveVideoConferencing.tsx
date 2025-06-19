@@ -62,7 +62,15 @@ const LiveVideoConferencing = () => {
         .order('scheduled_at', { ascending: true });
 
       if (error) throw error;
-      setEvents(data || []);
+      
+      // Type cast the data to match our interface
+      const typedEvents = (data || []).map(event => ({
+        ...event,
+        event_type: event.event_type as 'webinar' | 'conference' | 'workshop' | 'meetup',
+        status: event.status as 'scheduled' | 'live' | 'completed' | 'cancelled'
+      }));
+      
+      setEvents(typedEvents);
     } catch (error) {
       console.error('Error fetching events:', error);
       toast({
@@ -90,7 +98,14 @@ const LiveVideoConferencing = () => {
 
       if (error) throw error;
 
-      setEvents([...events, data]);
+      // Type cast the returned data
+      const typedEvent = {
+        ...data,
+        event_type: data.event_type as 'webinar' | 'conference' | 'workshop' | 'meetup',
+        status: data.status as 'scheduled' | 'live' | 'completed' | 'cancelled'
+      };
+
+      setEvents([...events, typedEvent]);
       setShowCreateForm(false);
       setNewEvent({
         title: '',

@@ -15,7 +15,7 @@ import {
   Filter,
   FileText,
   Video,
-  Tool
+  Settings
 } from 'lucide-react';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import SubNavigation from '@/components/common/SubNavigation';
@@ -79,7 +79,16 @@ const Resources = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setResources(data || []);
+      
+      // Type cast the data to match our interface
+      const typedResources = (data || []).map(resource => ({
+        ...resource,
+        type: resource.type as 'guide' | 'template' | 'course' | 'video' | 'article' | 'tool',
+        category: resource.category as 'ai-agents' | 'career' | 'interview' | 'resume' | 'learning' | 'skills',
+        difficulty_level: resource.difficulty_level as 'beginner' | 'intermediate' | 'advanced' | undefined
+      }));
+      
+      setResources(typedResources);
     } catch (error) {
       console.error('Error fetching resources:', error);
     } finally {
@@ -104,7 +113,7 @@ const Resources = () => {
       case 'video': return <Video className="w-5 h-5" />;
       case 'guide': return <BookOpen className="w-5 h-5" />;
       case 'template': return <FileText className="w-5 h-5" />;
-      case 'tool': return <Tool className="w-5 h-5" />;
+      case 'tool': return <Settings className="w-5 h-5" />;
       default: return <BookOpen className="w-5 h-5" />;
     }
   };
