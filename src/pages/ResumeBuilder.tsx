@@ -1,282 +1,209 @@
+
 import React, { useState } from 'react';
-import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
-import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
-import ResumeQuestionnaire from '@/components/resume/ResumeQuestionnaire';
-import ResumeEditor from '@/components/resume/ResumeEditor';
-import PortfolioShowcase from '@/components/resume/PortfolioShowcase';
-import CoverLetterBuilder from '@/components/resume/CoverLetterBuilder';
-import MultiAgentResumeSystem from '@/components/resume/MultiAgentResumeSystem';
-import ResumeExporter from '@/components/resume/ResumeExporter';
-import PageTagline from '@/components/common/PageTagline';
-import CareerToolsHeader from '@/components/resume/CareerToolsHeader';
-import BreadcrumbNav from '@/components/common/BreadcrumbNav';
-import SubNavigation from '@/components/common/SubNavigation';
-import CallToAction from '@/components/common/CallToAction';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Search, Briefcase, Palette, Bot } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-
-type CareerToolsStep = 'overview' | 'resume-builder' | 'cover-letter' | 'analyzer' | 'portfolio';
-type ResumeBuilderStep = 'welcome' | 'questionnaire' | 'templates' | 'editor';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FileText, Download, Eye, Wand2 } from 'lucide-react';
+import PersonalInfoSection from '@/components/resume/PersonalInfoSection';
+import ExperienceSection from '@/components/resume/ExperienceSection';
+import EducationSection from '@/components/resume/EducationSection';
+import SkillsSection from '@/components/resume/SkillsSection';
+import ProjectsSection from '@/components/resume/ProjectsSection';
+import CertificationsSection from '@/components/resume/CertificationsSection';
+import CoverLetterBuilder from '@/components/resume/CoverLetterBuilder';
+import ResumePreview from '@/components/resume/ResumePreview';
+import ResumeTemplates from '@/components/resume/ResumeTemplates';
+import AskAIHelp from '@/components/common/AskAIHelp';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import CallToAction from '@/components/common/CallToAction';
+import MultiAgentResumeSystem from '@/components/resume/MultiAgentResumeSystem';
+import ResumeExporter from '@/components/resume/ResumeExporter';
 
 const ResumeBuilder = () => {
-  const navigate = useNavigate();
-  const [currentTool, setCurrentTool] = useState<CareerToolsStep>('overview');
-  const [currentStep, setCurrentStep] = useState<ResumeBuilderStep>('welcome');
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [resumeData, setResumeData] = useState<any>(null);
-
-  const careerToolsItems = [
-    { id: 'overview', label: 'Overview', completed: false },
-    { id: 'resume-builder', label: 'AI Resume Builder', completed: false },
-    { id: 'cover-letter', label: 'Cover Letter Builder', completed: false },
-    { id: 'analyzer', label: 'AI Resume Analyzer', completed: false },
-    { id: 'portfolio', label: 'Portfolio Showcase', completed: false }
-  ];
+  const [activeTab, setActiveTab] = useState('personal');
+  const [resumeData, setResumeData] = useState({
+    personalInfo: {},
+    experience: [],
+    education: [],
+    skills: [],
+    projects: [],
+    certifications: []
+  });
 
   const breadcrumbItems = [
-    { label: 'Home', path: '/' },
-    { label: 'Career Tools', current: true }
+    { label: 'Home', path: '/dashboard' },
+    { label: 'Career Tools', path: '/career-tools' },
+    { label: 'Resume Builder', current: true }
   ];
 
-  const handleNext = () => {
-    if (currentStep === 'welcome') {
-      setCurrentStep('questionnaire');
-    } else if (currentStep === 'questionnaire') {
-      setCurrentStep('templates');
-    } else if (currentStep === 'templates') {
-      setCurrentStep('editor');
-    }
+  const updateResumeData = (section: string, data: any) => {
+    setResumeData(prev => ({
+      ...prev,
+      [section]: data
+    }));
   };
 
-  const handleQuestionnaireComplete = (data: any) => {
-    setResumeData(data);
-    setCurrentStep('templates');
-  };
-
-  const handleTemplateSelect = (templateId: string) => {
-    setSelectedTemplate(templateId);
-  };
-
-  const handleSave = (data: any) => {
-    console.log('Saving resume:', data);
-  };
-
-  const handleExport = (format: string) => {
-    console.log('Exporting resume as:', format);
-  };
-
-  const handleBackToTools = () => {
-    setCurrentTool('overview');
-    setCurrentStep('welcome');
-  };
-
-  const handleSuggestionApply = (suggestion: any) => {
-    console.log('Applying suggestion:', suggestion);
-    // TODO: Apply AI suggestion to resume data
-  };
-
-  // Resume Builder Sub-flows
-  if (currentTool === 'resume-builder') {
-    if (currentStep === 'questionnaire') {
-      return (
-        <div className="space-y-6">
-          <PageTagline />
-          <CareerToolsHeader />
-          <BreadcrumbNav 
-            items={[...breadcrumbItems, { label: 'AI Resume Builder', current: true }]}
-            onStepBack={handleBackToTools}
-          />
-          <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />
-        </div>
-      );
-    }
-
-    if (currentStep === 'templates') {
-      return (
-        <div className="space-y-6">
-          <PageTagline />
-          <CareerToolsHeader />
-          <BreadcrumbNav 
-            items={[...breadcrumbItems, { label: 'AI Resume Builder', path: '' }, { label: 'Templates', current: true }]}
-            onStepBack={() => setCurrentStep('questionnaire')}
-          />
-          <ResumeBuilderTemplates
-            selectedTemplate={selectedTemplate}
-            onTemplateSelect={handleTemplateSelect}
-            onBack={() => setCurrentStep('questionnaire')}
-            onContinue={handleNext}
-          />
-        </div>
-      );
-    }
-
-    if (currentStep === 'editor') {
-      return (
-        <div className="space-y-6">
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <ResumeEditor
-                initialData={resumeData}
-                templateId={selectedTemplate || 'modern'}
-                onSave={handleSave}
-                onExport={handleExport}
-              />
-            </div>
-            <div className="space-y-6">
-              <MultiAgentResumeSystem
-                resumeData={resumeData}
-                onSuggestionApply={handleSuggestionApply}
-              />
-              <ResumeExporter
-                resumeData={resumeData}
-                onExport={handleExport}
-              />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // Resume Builder Welcome
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'AI Resume Builder', current: true }]}
-          onStepBack={handleBackToTools}
-        />
-        <ResumeBuilderWelcome onNext={handleNext} />
-      </div>
-    );
-  }
-
-  if (currentTool === 'analyzer') {
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'AI Resume Analyzer', current: true }]}
-          onStepBack={handleBackToTools}
-        />
-        <MultiAgentResumeSystem
-          resumeData={resumeData}
-          onSuggestionApply={handleSuggestionApply}
-        />
-      </div>
-    );
-  }
-
-  if (currentTool === 'portfolio') {
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'Portfolio Showcase', current: true }]}
-          onStepBack={handleBackToTools}
-        />
-        <PortfolioShowcase />
-      </div>
-    );
-  }
-
-  if (currentTool === 'cover-letter') {
-    return (
-      <div className="space-y-6">
-        <PageTagline />
-        <CareerToolsHeader />
-        <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'Cover Letter Builder', current: true }]}
-          onStepBack={handleBackToTools}
-        />
-        <CoverLetterBuilder />
-      </div>
-    );
-  }
+  const tabs = [
+    { id: 'personal', label: 'Personal Info' },
+    { id: 'experience', label: 'Experience' },
+    { id: 'education', label: 'Education' },
+    { id: 'skills', label: 'Skills' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'certifications', label: 'Certifications' },
+    { id: 'preview', label: 'Preview' }
+  ];
 
   return (
-    <div className="space-y-6">
-      <PageTagline />
-      <CareerToolsHeader />
-      
+    <div className="space-y-8">
       <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
       
-      <SubNavigation 
-        items={careerToolsItems}
-        activeItem={currentTool}
-        onItemSelect={(itemId) => setCurrentTool(itemId as CareerToolsStep)}
-      />
-
-      {/* Career Tools Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('resume-builder')}>
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-blue-200 transition-colors">
-              <FileText className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">AI Resume Builder</h3>
-            <p className="text-gray-600">Create professional resumes with multi-agent AI assistance and expert templates</p>
-            <Button className="w-full bg-blue-600 hover:bg-blue-700">
-              Start Building Now
-            </Button>
-          </div>
-        </Card>
-
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('cover-letter')}>
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-green-200 transition-colors">
-              <Briefcase className="w-8 h-8 text-green-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">Cover Letter Builder</h3>
-            <p className="text-gray-600">Craft compelling cover letters with AI assistance and PDF export</p>
-            <Button variant="outline" className="w-full border-green-600 text-green-600 hover:bg-green-50">
-              Create Cover Letter
-            </Button>
-          </div>
-        </Card>
-
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('analyzer')}>
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-purple-200 transition-colors">
-              <Bot className="w-8 h-8 text-purple-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">AI Resume Analyzer</h3>
-            <p className="text-gray-600">Get multi-agent AI analysis with concrete improvement suggestions</p>
-            <Button variant="outline" className="w-full border-purple-600 text-purple-600 hover:bg-purple-50">
-              Analyze Resume
-            </Button>
-          </div>
-        </Card>
-
-        <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('portfolio')}>
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-orange-200 transition-colors">
-              <Palette className="w-8 h-8 text-orange-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">Portfolio Showcase</h3>
-            <p className="text-gray-600">Build and showcase your best work and projects</p>
-            <Button variant="outline" className="w-full border-orange-600 text-orange-600 hover:bg-orange-50">
-              View Templates
-            </Button>
-          </div>
-        </Card>
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-bold text-gray-900">Resume Builder</h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          Create a professional resume that stands out with our AI-powered builder
+        </p>
       </div>
 
-      {/* Call to Action */}
+      {/* Multi-Agent Resume System */}
+      <MultiAgentResumeSystem />
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Resume Builder Form */}
+        <div className="lg:col-span-2">
+          <Card className="p-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid grid-cols-4 lg:grid-cols-7 mb-6">
+                {tabs.map((tab) => (
+                  <TabsTrigger 
+                    key={tab.id} 
+                    value={tab.id}
+                    className="text-xs lg:text-sm"
+                  >
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value="personal">
+                <PersonalInfoSection 
+                  data={resumeData.personalInfo}
+                  onUpdate={(data) => updateResumeData('personalInfo', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="experience">
+                <ExperienceSection 
+                  experience={resumeData.experience}
+                  onUpdate={(data) => updateResumeData('experience', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="education">
+                <EducationSection 
+                  education={resumeData.education}
+                  onUpdate={(data) => updateResumeData('education', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="skills">
+                <SkillsSection 
+                  skills={resumeData.skills}
+                  onUpdate={(data) => updateResumeData('skills', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="projects">
+                <ProjectsSection 
+                  projects={resumeData.projects}
+                  onUpdate={(data) => updateResumeData('projects', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="certifications">
+                <CertificationsSection 
+                  certifications={resumeData.certifications}
+                  onUpdate={(data) => updateResumeData('certifications', data)}
+                />
+              </TabsContent>
+
+              <TabsContent value="preview">
+                <ResumePreview data={resumeData} />
+              </TabsContent>
+            </Tabs>
+
+            <div className="flex justify-between mt-6">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  const currentIndex = tabs.findIndex(tab => tab.id === activeTab);
+                  if (currentIndex > 0) {
+                    setActiveTab(tabs[currentIndex - 1].id);
+                  }
+                }}
+                disabled={activeTab === 'personal'}
+              >
+                Previous
+              </Button>
+              
+              <Button 
+                onClick={() => {
+                  const currentIndex = tabs.findIndex(tab => tab.id === activeTab);
+                  if (currentIndex < tabs.length - 1) {
+                    setActiveTab(tabs[currentIndex + 1].id);
+                  }
+                }}
+                disabled={activeTab === 'preview'}
+              >
+                Next
+              </Button>
+            </div>
+          </Card>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Templates */}
+          <ResumeTemplates />
+          
+          {/* Export Options */}
+          <ResumeExporter resumeData={resumeData} />
+          
+          {/* Quick Actions */}
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+            <div className="space-y-3">
+              <Button variant="outline" className="w-full">
+                <Eye className="w-4 h-4 mr-2" />
+                Preview Resume
+              </Button>
+              <Button variant="outline" className="w-full">
+                <Download className="w-4 h-4 mr-2" />
+                Download PDF
+              </Button>
+              <Button variant="outline" className="w-full">
+                <Wand2 className="w-4 h-4 mr-2" />
+                AI Optimize
+              </Button>
+            </div>
+          </Card>
+
+          {/* Cover Letter */}
+          <CoverLetterBuilder />
+        </div>
+      </div>
+
+      <AskAIHelp />
+
       <CallToAction
-        title="Ready to Build Your Perfect Resume?"
-        description="Use our AI-powered multi-agent system to create, analyze, and enhance your resume with expert guidance and downloadable formats."
+        title="Ready to Land Your Dream Job?"
+        description="Your professional resume is ready! Take the next step and start applying to opportunities that match your skills."
         primaryAction={{
-          label: "Start with AI Resume Builder",
-          onClick: () => setCurrentTool('resume-builder')
+          label: "Browse Jobs",
+          onClick: () => console.log('Browse jobs')
         }}
         secondaryAction={{
-          label: "Analyze Existing Resume",
-          onClick: () => setCurrentTool('analyzer')
+          label: "Practice Interview",
+          onClick: () => console.log('Practice interview')
         }}
       />
     </div>

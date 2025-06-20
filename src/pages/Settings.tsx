@@ -6,38 +6,35 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import BreadcrumbNav from '@/components/common/BreadcrumbNav';
-import CallToAction from '@/components/common/CallToAction';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   User, 
-  Key, 
-  Bell, 
   Shield, 
   Palette, 
+  Bell, 
+  Key, 
   Globe,
-  Eye,
-  EyeOff,
   Save,
-  RefreshCw
+  Eye,
+  EyeOff
 } from 'lucide-react';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import CallToAction from '@/components/common/CallToAction';
 
 const Settings = () => {
-  const [showApiKeys, setShowApiKeys] = useState({
-    openai: false,
-    elevenlabs: false,
-    anthropic: false,
-    youtube: false,
-    codecademy: false,
-    googleAnalytics: false
-  });
-
+  const [showPasswords, setShowPasswords] = useState<{[key: string]: boolean}>({});
   const [apiKeys, setApiKeys] = useState({
     openai: '',
-    elevenlabs: '',
     anthropic: '',
-    youtube: '',
-    codecademy: '',
-    googleAnalytics: ''
+    elevenlabs: '',
+    resend: '',
+    stripe: '',
+    supabase_url: '',
+    supabase_anon_key: '',
+    gemini: '',
+    deepseek: '',
+    huggingface: '',
+    openrouter: ''
   });
 
   const breadcrumbItems = [
@@ -45,91 +42,90 @@ const Settings = () => {
     { label: 'Settings', current: true }
   ];
 
-  const toggleApiKeyVisibility = (keyName: string) => {
-    setShowApiKeys(prev => ({
-      ...prev,
-      [keyName]: !prev[keyName as keyof typeof prev]
-    }));
+  const togglePasswordVisibility = (field: string) => {
+    setShowPasswords(prev => ({ ...prev, [field]: !prev[field] }));
   };
 
-  const handleApiKeyChange = (keyName: string, value: string) => {
-    setApiKeys(prev => ({
-      ...prev,
-      [keyName]: value
-    }));
+  const handleApiKeyChange = (key: string, value: string) => {
+    setApiKeys(prev => ({ ...prev, [key]: value }));
   };
 
   const saveApiKeys = () => {
-    console.log('Saving API keys to Supabase secrets...');
-    // TODO: Save API keys to Supabase secrets
+    console.log('Saving API keys:', apiKeys);
+    // Here you would save to your backend/Supabase secrets
   };
 
-  const apiKeyList = [
+  const apiSections = [
     {
-      key: 'openai',
-      name: 'OpenAI API Key',
-      description: 'Required for AI-powered features like resume analysis and chat assistance',
-      placeholder: 'sk-...',
-      link: 'https://platform.openai.com/api-keys'
+      title: "AI & Language Models",
+      description: "Configure API keys for AI-powered features",
+      keys: [
+        { key: 'openai', label: 'OpenAI API Key', placeholder: 'sk-...', description: 'For resume analysis, chat features, and AI assistance' },
+        { key: 'anthropic', label: 'Anthropic API Key', placeholder: 'sk-ant-...', description: 'For Claude AI features and content generation' },
+        { key: 'gemini', label: 'Google Gemini API Key', placeholder: 'AI...', description: 'For Google AI features and analysis' },
+        { key: 'deepseek', label: 'DeepSeek API Key', placeholder: 'sk-...', description: 'For advanced AI reasoning and code assistance' },
+        { key: 'openrouter', label: 'OpenRouter API Key', placeholder: 'sk-or-...', description: 'For accessing multiple AI models through one API' },
+        { key: 'huggingface', label: 'Hugging Face API Key', placeholder: 'hf_...', description: 'For accessing Hugging Face models and datasets' }
+      ]
     },
     {
-      key: 'elevenlabs',
-      name: 'ElevenLabs API Key',
-      description: 'Enable voice features in help & support and interview practice',
-      placeholder: 'el_...',
-      link: 'https://elevenlabs.io/app/speech-synthesis'
+      title: "Communication & Media",
+      description: "Configure APIs for voice, email, and media features",
+      keys: [
+        { key: 'elevenlabs', label: 'ElevenLabs API Key', placeholder: 'your-api-key', description: 'For voice features in help & support' },
+        { key: 'resend', label: 'Resend API Key', placeholder: 're_...', description: 'For sending transactional emails and notifications' }
+      ]
     },
     {
-      key: 'anthropic',
-      name: 'Anthropic API Key',
-      description: 'Alternative AI provider for Claude-powered features',
-      placeholder: 'sk-ant-...',
-      link: 'https://console.anthropic.com/'
-    },
-    {
-      key: 'youtube',
-      name: 'YouTube Data API Key',
-      description: 'Access YouTube content for learning resources integration',
-      placeholder: 'AIza...',
-      link: 'https://console.developers.google.com/apis/credentials'
-    },
-    {
-      key: 'codecademy',
-      name: 'Codecademy API Key',
-      description: 'Integrate coding courses and track progress',
-      placeholder: 'cc_...',
-      link: 'https://www.codecademy.com/api'
-    },
-    {
-      key: 'googleAnalytics',
-      name: 'Google Analytics API Key',
-      description: 'Track platform usage and provide analytics features',
-      placeholder: 'G-...',
-      link: 'https://analytics.google.com/analytics/web/'
+      title: "Payment & Infrastructure",
+      description: "Configure payment processing and backend services",
+      keys: [
+        { key: 'stripe', label: 'Stripe Secret Key', placeholder: 'sk_...', description: 'For payment processing and subscriptions' },
+        { key: 'supabase_url', label: 'Supabase URL', placeholder: 'https://...supabase.co', description: 'Your Supabase project URL' },
+        { key: 'supabase_anon_key', label: 'Supabase Anon Key', placeholder: 'eyJ...', description: 'Your Supabase anonymous key' }
+      ]
     }
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
       
-      <div className="text-center py-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Settings</h1>
-        <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-          Manage your account, preferences, and API integrations
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-bold text-gray-900">Settings</h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          Manage your account preferences, security settings, and API configurations
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          {/* Profile Settings */}
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="profile">
+            <User className="w-4 h-4 mr-2" />
+            Profile
+          </TabsTrigger>
+          <TabsTrigger value="security">
+            <Shield className="w-4 h-4 mr-2" />
+            Security
+          </TabsTrigger>
+          <TabsTrigger value="api-keys">
+            <Key className="w-4 h-4 mr-2" />
+            API Keys
+          </TabsTrigger>
+          <TabsTrigger value="notifications">
+            <Bell className="w-4 h-4 mr-2" />
+            Notifications
+          </TabsTrigger>
+          <TabsTrigger value="preferences">
+            <Palette className="w-4 h-4 mr-2" />
+            Preferences
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile" className="space-y-6">
           <Card className="p-6">
-            <div className="flex items-center mb-6">
-              <User className="w-5 h-5 text-blue-600 mr-2" />
-              <h2 className="text-xl font-semibold">Profile Settings</h2>
-            </div>
-            
-            <div className="grid md:grid-cols-2 gap-4">
+            <h3 className="text-lg font-semibold mb-4">Profile Information</h3>
+            <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <Label htmlFor="firstName">First Name</Label>
                 <Input id="firstName" placeholder="John" />
@@ -139,155 +135,193 @@ const Settings = () => {
                 <Input id="lastName" placeholder="Doe" />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email Address</Label>
                 <Input id="email" type="email" placeholder="john@example.com" />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">Phone Number</Label>
                 <Input id="phone" placeholder="+1 (555) 123-4567" />
               </div>
+              <div className="md:col-span-2">
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea id="bio" placeholder="Tell us about yourself..." rows={3} />
+              </div>
             </div>
-            
-            <div className="mt-4">
-              <Label htmlFor="bio">Bio</Label>
-              <Textarea id="bio" placeholder="Tell us about yourself..." />
+            <Button className="mt-4">
+              <Save className="w-4 h-4 mr-2" />
+              Save Changes
+            </Button>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="security" className="space-y-6">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Password & Security</h3>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="currentPassword">Current Password</Label>
+                <Input id="currentPassword" type="password" />
+              </div>
+              <div>
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input id="newPassword" type="password" />
+              </div>
+              <div>
+                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Input id="confirmPassword" type="password" />
+              </div>
             </div>
+            <Button className="mt-4">Update Password</Button>
           </Card>
 
-          {/* API Keys Management */}
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center">
-                <Key className="w-5 h-5 text-green-600 mr-2" />
-                <h2 className="text-xl font-semibold">API Keys & Integrations</h2>
+            <h3 className="text-lg font-semibold mb-4">Two-Factor Authentication</h3>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-medium">Enable 2FA</p>
+                <p className="text-sm text-gray-600">Add an extra layer of security to your account</p>
               </div>
-              <Button onClick={saveApiKeys}>
-                <Save className="w-4 h-4 mr-2" />
-                Save All Keys
-              </Button>
+              <Switch />
             </div>
-            
-            <div className="space-y-6">
-              {apiKeyList.map((api) => (
-                <div key={api.key} className="p-4 border rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-medium">{api.name}</h3>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => window.open(api.link, '_blank')}
-                    >
-                      Get Key
-                    </Button>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="api-keys" className="space-y-6">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">API Key Configuration</h2>
+            <p className="text-gray-600">
+              Configure API keys to enable AI features, payment processing, and integrations
+            </p>
+          </div>
+
+          {apiSections.map((section, index) => (
+            <Card key={index} className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">{section.title}</h3>
+                <p className="text-gray-600">{section.description}</p>
+              </div>
+              
+              <div className="space-y-4">
+                {section.keys.map((apiKey) => (
+                  <div key={apiKey.key} className="space-y-2">
+                    <Label htmlFor={apiKey.key} className="font-medium">
+                      {apiKey.label}
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id={apiKey.key}
+                        type={showPasswords[apiKey.key] ? 'text' : 'password'}
+                        value={apiKeys[apiKey.key as keyof typeof apiKeys]}
+                        onChange={(e) => handleApiKeyChange(apiKey.key, e.target.value)}
+                        placeholder={apiKey.placeholder}
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3"
+                        onClick={() => togglePasswordVisibility(apiKey.key)}
+                      >
+                        {showPasswords[apiKey.key] ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-sm text-gray-500">{apiKey.description}</p>
                   </div>
-                  <p className="text-sm text-gray-600 mb-3">{api.description}</p>
-                  <div className="relative">
-                    <Input
-                      type={showApiKeys[api.key as keyof typeof showApiKeys] ? 'text' : 'password'}
-                      placeholder={api.placeholder}
-                      value={apiKeys[api.key as keyof typeof apiKeys]}
-                      onChange={(e) => handleApiKeyChange(api.key, e.target.value)}
-                      className="pr-10"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3"
-                      onClick={() => toggleApiKeyVisibility(api.key)}
-                    >
-                      {showApiKeys[api.key as keyof typeof showApiKeys] ? 
-                        <EyeOff className="w-4 h-4" /> : 
-                        <Eye className="w-4 h-4" />
-                      }
-                    </Button>
+                ))}
+              </div>
+            </Card>
+          ))}
+
+          <div className="flex justify-center">
+            <Button onClick={saveApiKeys} size="lg">
+              <Save className="w-4 h-4 mr-2" />
+              Save All API Keys
+            </Button>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="notifications" className="space-y-6">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Notification Preferences</h3>
+            <div className="space-y-4">
+              {[
+                { title: 'Email Notifications', description: 'Receive notifications via email' },
+                { title: 'Job Alerts', description: 'Get notified about new job opportunities' },
+                { title: 'Application Updates', description: 'Updates on your job applications' },
+                { title: 'Community Activity', description: 'Notifications from community interactions' },
+                { title: 'Learning Progress', description: 'Updates on your learning milestones' }
+              ].map((item, index) => (
+                <div key={index} className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-sm text-gray-600">{item.description}</p>
                   </div>
+                  <Switch />
                 </div>
               ))}
             </div>
           </Card>
+        </TabsContent>
 
-          {/* Notification Settings */}
+        <TabsContent value="preferences" className="space-y-6">
           <Card className="p-6">
-            <div className="flex items-center mb-6">
-              <Bell className="w-5 h-5 text-yellow-600 mr-2" />
-              <h2 className="text-xl font-semibold">Notification Preferences</h2>
-            </div>
-            
+            <h3 className="text-lg font-semibold mb-4">Display Preferences</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Email Notifications</h3>
-                  <p className="text-sm text-gray-600">Receive updates via email</p>
+                  <p className="font-medium">Dark Mode</p>
+                  <p className="text-sm text-gray-600">Toggle dark/light theme</p>
                 </div>
                 <Switch />
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Job Alerts</h3>
-                  <p className="text-sm text-gray-600">Get notified about new job opportunities</p>
+                  <p className="font-medium">Compact View</p>
+                  <p className="text-sm text-gray-600">Use compact layout for lists</p>
                 </div>
                 <Switch />
               </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-medium">Learning Reminders</h3>
-                  <p className="text-sm text-gray-600">Daily reminders to continue learning</p>
-                </div>
-                <Switch />
+              <div>
+                <Label htmlFor="language">Language</Label>
+                <select
+                  id="language"
+                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="en">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="timezone">Timezone</Label>
+                <select
+                  id="timezone"
+                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="UTC-8">Pacific Time (UTC-8)</option>
+                  <option value="UTC-7">Mountain Time (UTC-7)</option>
+                  <option value="UTC-6">Central Time (UTC-6)</option>
+                  <option value="UTC-5">Eastern Time (UTC-5)</option>
+                </select>
               </div>
             </div>
+            <Button className="mt-4">Save Preferences</Button>
           </Card>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="space-y-6">
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
-            <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Reset Password
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Shield className="w-4 h-4 mr-2" />
-                Two-Factor Auth
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Globe className="w-4 h-4 mr-2" />
-                Export Data
-              </Button>
-              <Button variant="outline" className="w-full justify-start text-red-600 hover:text-red-700">
-                Delete Account
-              </Button>
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">API Status</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span>OpenAI</span>
-                <span className="text-green-600">Connected</span>
-              </div>
-              <div className="flex justify-between">
-                <span>ElevenLabs</span>
-                <span className="text-gray-500">Not Connected</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Google Analytics</span>
-                <span className="text-gray-500">Not Connected</span>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
 
       <CallToAction
-        title="Need Help with Setup?"
-        description="Our support team can help you configure API keys and optimize your platform experience."
+        title="Need Help with Settings?"
+        description="Our support team is here to help you configure your account and get the most out of our platform."
         primaryAction={{
           label: "Contact Support",
-          onClick: () => window.location.href = '/help-support'
+          onClick: () => console.log('Contact support')
         }}
         secondaryAction={{
           label: "View Documentation",

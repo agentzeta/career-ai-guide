@@ -51,6 +51,14 @@ const items = [
         title: "Interview Practice",
         url: "/interview-practice",
       },
+      {
+        title: "Career Tools Hub",
+        url: "/career-tools",
+      },
+      {
+        title: "Your Talent Page",
+        url: "/your-talent",
+      },
     ],
   },
   {
@@ -93,7 +101,7 @@ const contentItems = [
   },
   {
     title: "Resource Library", 
-    url: "/resources",
+    url: "/resource-library",
     icon: Archive,
   },
 ]
@@ -109,7 +117,7 @@ const adminItems = [
 export function AppSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [isAdminMode, setIsAdminMode] = useState(true) // This should be connected to actual admin state
+  const [isAdminMode, setIsAdminMode] = useState(true)
 
   const isActive = (url: string) => {
     if (url === "/dashboard" && (location.pathname === "/dashboard" || location.pathname === "/")) {
@@ -170,7 +178,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Only show admin section if user is admin */}
         {isAdminMode && (
           <SidebarGroup>
             <SidebarGroupLabel>Administration</SidebarGroupLabel>

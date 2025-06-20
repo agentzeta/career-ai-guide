@@ -12,10 +12,14 @@ import {
   DollarSign,
   Filter,
   Bookmark,
-  ExternalLink 
+  ExternalLink,
+  Users,
+  Star,
+  Gift
 } from 'lucide-react';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import PageTagline from '@/components/common/PageTagline';
+import CallToAction from '@/components/common/CallToAction';
 
 const JobsBrowser = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,51 +79,57 @@ const JobsBrowser = () => {
       
       <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
       
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold text-gray-900">Browse Jobs & Apply</h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          Find your next career opportunity from thousands of job listings
-        </p>
+      {/* Hero Section */}
+      <div className="relative bg-gradient-to-r from-blue-600 to-purple-700 text-white rounded-2xl p-8 md:p-12">
+        <div className="text-center space-y-6">
+          <h1 className="text-4xl md:text-5xl font-bold">Find Your Dream Job</h1>
+          <p className="text-xl md:text-2xl max-w-3xl mx-auto opacity-90">
+            Discover thousands of opportunities from top companies worldwide
+          </p>
+          
+          {/* Enhanced Search */}
+          <div className="max-w-4xl mx-auto bg-white rounded-lg p-4 shadow-lg">
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  placeholder="Job title, keywords, or company"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 h-12 text-gray-900"
+                />
+              </div>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  placeholder="Location"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value)}
+                  className="pl-10 h-12 text-gray-900"
+                />
+              </div>
+              <Button onClick={handleSearch} className="h-12 bg-blue-600 hover:bg-blue-700">
+                <Search className="w-4 h-4 mr-2" />
+                Search Jobs
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Search Section */}
-      <Card className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100">
-        <div className="space-y-4">
-          <div className="grid md:grid-cols-3 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <Input
-                placeholder="Job title, keywords, or company"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <Input
-                placeholder="Location"
-                value={locationFilter}
-                onChange={(e) => setLocationFilter(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Button onClick={handleSearch} className="bg-blue-600 hover:bg-blue-700">
-              <Search className="w-4 h-4 mr-2" />
-              Search Jobs
-            </Button>
-          </div>
-          
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm">
-              <Filter className="w-4 h-4 mr-2" />
-              All Filters
-            </Button>
-            <Badge variant="secondary">Remote</Badge>
-            <Badge variant="secondary">Full-time</Badge>
-            <Badge variant="secondary">$100k+</Badge>
-            <Badge variant="secondary">Tech</Badge>
-          </div>
+      {/* Quick Filters */}
+      <Card className="p-6">
+        <div className="flex flex-wrap gap-2 items-center">
+          <Button variant="outline" size="sm">
+            <Filter className="w-4 h-4 mr-2" />
+            All Filters
+          </Button>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">Remote</Badge>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">Full-time</Badge>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">$100k+</Badge>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">Tech</Badge>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">Entry Level</Badge>
+          <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">Internships</Badge>
         </div>
       </Card>
 
@@ -200,23 +210,71 @@ const JobsBrowser = () => {
         </div>
       </div>
 
-      {/* Call to Action */}
-      <Card className="p-8 bg-gradient-to-r from-green-50 to-blue-50 text-center">
-        <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-          Ready to Take the Next Step?
-        </h3>
-        <p className="text-gray-600 mb-6">
-          Enhance your skills and improve your chances of landing your dream job
-        </p>
-        <div className="flex justify-center space-x-4">
-          <Button className="bg-green-600 hover:bg-green-700">
-            Improve Your Skills
-          </Button>
-          <Button variant="outline">
-            Build Your Resume
-          </Button>
+      {/* Referrals Section */}
+      <Card className="p-8 bg-gradient-to-r from-green-50 to-blue-50">
+        <div className="text-center space-y-6">
+          <div className="flex justify-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+              <Gift className="w-8 h-8 text-green-600" />
+            </div>
+          </div>
+          <div>
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2">Get Referred by Industry Professionals</h3>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Increase your chances of landing your dream job with referrals from experienced professionals in your field.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-6 mt-8">
+            <div className="text-center">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
+              <h4 className="font-semibold mb-2">Connect with Referrers</h4>
+              <p className="text-sm text-gray-600">Browse our network of industry professionals willing to refer candidates</p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <Star className="w-6 h-6 text-purple-600" />
+              </div>
+              <h4 className="font-semibold mb-2">Get Premium Referrals</h4>
+              <p className="text-sm text-gray-600">Access exclusive referral opportunities from senior professionals</p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <Gift className="w-6 h-6 text-orange-600" />
+              </div>
+              <h4 className="font-semibold mb-2">Earn Rewards</h4>
+              <p className="text-sm text-gray-600">Refer others and earn rewards when they successfully land jobs</p>
+            </div>
+          </div>
+          
+          <div className="flex justify-center space-x-4">
+            <Button className="bg-green-600 hover:bg-green-700">
+              Find a Referrer
+            </Button>
+            <Button variant="outline">
+              Become a Referrer
+            </Button>
+          </div>
         </div>
       </Card>
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Ready to Take the Next Step?"
+        description="Enhance your skills and improve your chances of landing your dream job with our comprehensive career tools."
+        primaryAction={{
+          label: "Improve Your Skills",
+          onClick: () => console.log('Improve skills')
+        }}
+        secondaryAction={{
+          label: "Build Your Resume",
+          onClick: () => console.log('Build resume')
+        }}
+      />
     </div>
   );
 };

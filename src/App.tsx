@@ -27,6 +27,11 @@ import NotFound from "./pages/NotFound";
 import Blog from "./pages/Blog";
 import Resources from "./pages/Resources";
 import AdminDashboard from "./pages/AdminDashboard";
+import HelpSupport from "./pages/HelpSupport";
+import YourTalentPage from "./pages/YourTalentPage";
+import ResourceLibrary from "./pages/ResourceLibrary";
+import CareerTools from "./pages/CareerTools";
+import RecruiterPortal from "./pages/RecruiterPortal";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +64,11 @@ function App() {
                   <Route path="/internships" element={<AppLayout><Internships /></AppLayout>} />
                   <Route path="/career-notebook" element={<AppLayout><CareerNotebook /></AppLayout>} />
                   <Route path="/settings" element={<AppLayout><Settings /></AppLayout>} />
+                  <Route path="/help-support" element={<AppLayout><HelpSupport /></AppLayout>} />
+                  <Route path="/your-talent" element={<AppLayout><YourTalentPage /></AppLayout>} />
+                  <Route path="/resource-library" element={<AppLayout><ResourceLibrary /></AppLayout>} />
+                  <Route path="/career-tools" element={<AppLayout><CareerTools /></AppLayout>} />
+                  <Route path="/recruiter-portal" element={<AppLayout><RecruiterPortal /></AppLayout>} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
