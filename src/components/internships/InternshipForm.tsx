@@ -10,6 +10,7 @@ import EducationSection from './EducationSection';
 import CareerPreferencesSection from './CareerPreferencesSection';
 import SkillsSection from './SkillsSection';
 import ExperienceSection from './ExperienceSection';
+import CertificationsSection from './CertificationsSection';
 import PreviousInternshipsSection from './PreviousInternshipsSection';
 import AvailabilitySection from './AvailabilitySection';
 import PreferencesCheckboxes from './PreferencesCheckboxes';
@@ -30,6 +31,11 @@ const InternshipForm: React.FC = () => {
   } = useInternshipForm();
 
   const canSubmit = formData.termsAccepted && formData.applicationTermsAccepted;
+
+  const handleSaveResume = () => {
+    console.log('Saving resume with data:', formData);
+    // TODO: Implement resume save functionality
+  };
 
   return (
     <Card className="p-12 bg-gradient-to-br from-white via-slate-50/30 to-blue-50/20 border-0 shadow-2xl rounded-3xl backdrop-blur-sm">
@@ -84,6 +90,11 @@ const InternshipForm: React.FC = () => {
           onInputChange={handleInputChange} 
         />
 
+        <CertificationsSection 
+          formData={formData} 
+          onInputChange={handleInputChange} 
+        />
+
         <PreviousInternshipsSection 
           formData={formData} 
           onInputChange={handleInputChange} 
@@ -107,7 +118,19 @@ const InternshipForm: React.FC = () => {
           uploadingProjects={uploading.projects}
         />
 
-        {/* Terms and Conditions - Moved here from header */}
+        {/* Save Resume Button */}
+        <div className="text-center">
+          <Button 
+            type="button" 
+            variant="outline"
+            onClick={handleSaveResume}
+            className="mb-4"
+          >
+            Save Resume
+          </Button>
+        </div>
+
+        {/* Terms and Conditions */}
         <div className="space-y-6 p-6 bg-white/70 rounded-2xl border border-gray-200">
           <div className="flex items-start space-x-3">
             <Checkbox

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Trophy, Github } from 'lucide-react';
+import { Trophy, Github, Code, Database } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import MultiEntryField from './MultiEntryField';
@@ -61,18 +61,48 @@ const ExperienceSection: React.FC<ExperienceSectionProps> = ({
         />
       </div>
 
-      <div>
-        <Label htmlFor="github" className="text-sm font-medium text-gray-700 flex items-center">
-          <Github className="w-4 h-4 mr-2" />
-          GitHub Profile
-        </Label>
-        <Input
-          id="github"
-          value={formData.github}
-          onChange={(e) => onInputChange('github', e.target.value)}
-          className="mt-1"
-          placeholder="https://github.com/yourusername"
-        />
+      <div className="grid md:grid-cols-2 gap-6">
+        <div>
+          <Label htmlFor="github" className="text-sm font-medium text-gray-700 flex items-center">
+            <Github className="w-4 h-4 mr-2" />
+            GitHub Profile
+          </Label>
+          <Input
+            id="github"
+            value={formData.github || ''}
+            onChange={(e) => onInputChange('github', e.target.value)}
+            className="mt-1"
+            placeholder="https://github.com/yourusername"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="leetcode" className="text-sm font-medium text-gray-700 flex items-center">
+            <Code className="w-4 h-4 mr-2" />
+            LeetCode Profile (Optional)
+          </Label>
+          <Input
+            id="leetcode"
+            value={formData.leetcode || ''}
+            onChange={(e) => onInputChange('leetcode', e.target.value)}
+            className="mt-1"
+            placeholder="https://leetcode.com/yourusername"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="kaggle" className="text-sm font-medium text-gray-700 flex items-center">
+            <Database className="w-4 h-4 mr-2" />
+            Kaggle Profile (Optional)
+          </Label>
+          <Input
+            id="kaggle"
+            value={formData.kaggle || ''}
+            onChange={(e) => onInputChange('kaggle', e.target.value)}
+            className="mt-1"
+            placeholder="https://kaggle.com/yourusername"
+          />
+        </div>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import { SidebarUserSection } from "./sidebar/SidebarUserSection"
 import SidebarNewsFeed from "./sidebar/SidebarNewsFeed"
 import { SidebarNewsletter } from "./sidebar/SidebarNewsletter"
@@ -27,7 +27,6 @@ const items = [
     title: "Home",
     url: "/dashboard",
     icon: Home,
-    isActive: true,
   },
   {
     title: "Skill Assessment",
@@ -109,7 +108,15 @@ const adminItems = [
 
 export function AppSidebar() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [isAdminMode, setIsAdminMode] = useState(true) // This should be connected to actual admin state
+
+  const isActive = (url: string) => {
+    if (url === "/dashboard" && (location.pathname === "/dashboard" || location.pathname === "/")) {
+      return true;
+    }
+    return location.pathname === url || location.pathname.startsWith(url + "/");
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -120,7 +127,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild onClick={() => navigate(item.url)}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)} onClick={() => navigate(item.url)}>
                     <a href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
@@ -130,7 +137,7 @@ export function AppSidebar() {
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild onClick={() => navigate(subItem.url)}>
+                          <SidebarMenuSubButton asChild isActive={isActive(subItem.url)} onClick={() => navigate(subItem.url)}>
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>
@@ -151,7 +158,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {contentItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild onClick={() => navigate(item.url)}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)} onClick={() => navigate(item.url)}>
                     <a href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
@@ -171,7 +178,7 @@ export function AppSidebar() {
               <SidebarMenu>
                 {adminItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild onClick={() => navigate(item.url)}>
+                    <SidebarMenuButton asChild isActive={isActive(item.url)} onClick={() => navigate(item.url)}>
                       <a href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
