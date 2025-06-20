@@ -9,9 +9,14 @@ import CommunityChat from '@/components/community/CommunityChat';
 import CommunityPostForm from '@/components/community/CommunityPostForm';
 import CommunityPost from '@/components/community/CommunityPost';
 import LiveVideoConferencing from '@/components/community/LiveVideoConferencing';
+import AdminAnnouncements from '@/components/community/AdminAnnouncements';
+import ThreadSystem from '@/components/community/ThreadSystem';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import CallToAction from '@/components/common/CallToAction';
+import { useNavigate } from 'react-router-dom';
 
 const Community = () => {
+  const navigate = useNavigate();
   const [activeChannel, setActiveChannel] = useState('general');
   
   // Add state for community post form
@@ -86,8 +91,9 @@ const Community = () => {
       <CommunityHeader />
       
       <Tabs defaultValue="discussions" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="discussions">Discussions</TabsTrigger>
+          <TabsTrigger value="threads">Threads</TabsTrigger>
           <TabsTrigger value="channels">Channels</TabsTrigger>
           <TabsTrigger value="events">Live Events</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
@@ -151,6 +157,10 @@ const Community = () => {
             </div>
           </div>
         </TabsContent>
+
+        <TabsContent value="threads" className="space-y-6">
+          <ThreadSystem />
+        </TabsContent>
         
         <TabsContent value="channels" className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -205,6 +215,23 @@ const Community = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Admin Announcements */}
+      <AdminAnnouncements />
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Ready to Connect with Fellow Professionals?"
+        description="Join discussions, share your experiences, and learn from others in our growing community."
+        primaryAction={{
+          label: "Start a Thread",
+          onClick: () => console.log('Start thread')
+        }}
+        secondaryAction={{
+          label: "Join a Channel",
+          onClick: () => console.log('Join channel')
+        }}
+      />
     </div>
   );
 };

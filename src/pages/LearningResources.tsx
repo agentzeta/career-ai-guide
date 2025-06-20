@@ -4,13 +4,18 @@ import LearningResourcesContent from '@/components/learning-resources/LearningRe
 import PlatformDialog from '@/components/learning-resources/PlatformDialog';
 import LearningPathDisplay from '@/components/learning-resources/LearningPathDisplay';
 import CourseCurriculumGenerator from '@/components/learning-resources/CourseCurriculumGenerator';
+import SkillsAssessmentSummary from '@/components/learning-resources/SkillsAssessmentSummary';
+import ReviewSystem from '@/components/learning-resources/ReviewSystem';
 import PageTagline from '@/components/common/PageTagline';
+import CallToAction from '@/components/common/CallToAction';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ExternalLink, Send } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const LearningResources = () => {
+  const navigate = useNavigate();
   const [embeddedPlatform, setEmbeddedPlatform] = useState<{name: string, url: string} | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
   const [agentQuery, setAgentQuery] = useState('');
@@ -140,6 +145,11 @@ The platforms listed above offer different approaches to building and deploying 
       <PageTagline />
       <LearningResourcesHeader />
       
+      {/* Skills Assessment Summary */}
+      <div className="space-y-6">
+        <SkillsAssessmentSummary />
+      </div>
+
       {/* Your Learning Path Section */}
       <div className="space-y-6">
         <div className="space-y-4">
@@ -208,6 +218,15 @@ The platforms listed above offer different approaches to building and deploying 
           onPlatformClick={handlePlatformClick}
         />
       </div>
+
+      {/* Review System for Featured Resource */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-light text-gray-800">Featured Resource Reviews</h2>
+        <ReviewSystem 
+          resourceId="ai-agents-course" 
+          resourceTitle="AI Agents Complete Course - HuggingFace" 
+        />
+      </div>
       
       <PlatformDialog
         embeddedPlatform={embeddedPlatform}
@@ -215,6 +234,20 @@ The platforms listed above offer different approaches to building and deploying 
         onClose={handleCloseEmbedded}
         onToggleMaximize={handleToggleMaximize}
         onOpenInNewTab={handleOpenInNewTab}
+      />
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Ready to Accelerate Your Learning?"
+        description="Take your skills to the next level with personalized learning paths and expert-curated resources."
+        primaryAction={{
+          label: "Create Learning Path",
+          onClick: () => navigate('/learning-path')
+        }}
+        secondaryAction={{
+          label: "Take Skills Assessment",
+          onClick: () => navigate('/skill-assessment')
+        }}
       />
     </div>
   );

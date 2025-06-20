@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,11 @@ import {
 } from 'lucide-react';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import SubNavigation from '@/components/common/SubNavigation';
+import EmailCampaignCreator from '@/components/admin/EmailCampaignCreator';
+import ContentManager from '@/components/admin/ContentManager';
+import UserManager from '@/components/admin/UserManager';
+import LiveEventsManager from '@/components/admin/LiveEventsManager';
+import CallToAction from '@/components/common/CallToAction';
 import { useNavigate } from 'react-router-dom';
 
 const AdminDashboard = () => {
@@ -111,130 +115,12 @@ const AdminDashboard = () => {
     </div>
   );
 
-  const renderContentManagement = () => (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Content Management</h2>
-        <div className="space-x-2">
-          <Button>
-            <Plus className="w-4 h-4 mr-2" />
-            New Blog Post
-          </Button>
-          <Button variant="outline">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Resource
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Blog Posts</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 border rounded">
-              <div>
-                <p className="font-medium">AI Career Trends 2024</p>
-                <p className="text-sm text-gray-600">Published • 1,234 views</p>
-              </div>
-              <Button size="sm" variant="outline">Edit</Button>
-            </div>
-            <div className="flex items-center justify-between p-3 border rounded">
-              <div>
-                <p className="font-medium">Interview Preparation Guide</p>
-                <p className="text-sm text-gray-600">Draft • Last edited 2 days ago</p>
-              </div>
-              <Button size="sm" variant="outline">Edit</Button>
-            </div>
-          </div>
-          <Button variant="link" className="mt-4 p-0">View All Posts →</Button>
-        </Card>
-
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Resources</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 border rounded">
-              <div>
-                <p className="font-medium">AI Agents Course - HuggingFace</p>
-                <p className="text-sm text-gray-600">Course • 89 downloads</p>
-              </div>
-              <Button size="sm" variant="outline">Edit</Button>
-            </div>
-            <div className="flex items-center justify-between p-3 border rounded">
-              <div>
-                <p className="font-medium">Resume Template Pack</p>
-                <p className="text-sm text-gray-600">Template • 234 downloads</p>
-              </div>
-              <Button size="sm" variant="outline">Edit</Button>
-            </div>
-          </div>
-          <Button variant="link" className="mt-4 p-0">View All Resources →</Button>
-        </Card>
-      </div>
-    </div>
-  );
-
-  const renderUserManagement = () => (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">User Management</h2>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Admin
-        </Button>
-      </div>
-
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold mb-4">User Statistics</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center p-4 border rounded">
-            <p className="text-2xl font-bold text-blue-600">1,234</p>
-            <p className="text-sm text-gray-600">Total Users</p>
-          </div>
-          <div className="text-center p-4 border rounded">
-            <p className="text-2xl font-bold text-green-600">89</p>
-            <p className="text-sm text-gray-600">Active Today</p>
-          </div>
-          <div className="text-center p-4 border rounded">
-            <p className="text-2xl font-bold text-purple-600">456</p>
-            <p className="text-sm text-gray-600">This Week</p>
-          </div>
-          <div className="text-center p-4 border rounded">
-            <p className="text-2xl font-bold text-orange-600">12</p>
-            <p className="text-sm text-gray-600">New Today</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Recent Registrations</h3>
-        <div className="space-y-3">
-          {[
-            { name: 'John Doe', email: 'john@example.com', role: 'User', joined: '2 hours ago' },
-            { name: 'Jane Smith', email: 'jane@example.com', role: 'User', joined: '5 hours ago' },
-            { name: 'Mike Johnson', email: 'mike@example.com', role: 'User', joined: '1 day ago' }
-          ].map((user, index) => (
-            <div key={index} className="flex items-center justify-between p-3 border rounded">
-              <div>
-                <p className="font-medium">{user.name}</p>
-                <p className="text-sm text-gray-600">{user.email}</p>
-              </div>
-              <div className="text-right">
-                <Badge variant="outline">{user.role}</Badge>
-                <p className="text-xs text-gray-400 mt-1">{user.joined}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
-  );
-
   const renderEmailSystem = () => (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Email Marketing System</h2>
         <div className="space-x-2">
-          <Button>
+          <Button onClick={() => setActiveSection('email-create')}>
             <Plus className="w-4 h-4 mr-2" />
             New Campaign
           </Button>
@@ -298,64 +184,6 @@ const AdminDashboard = () => {
     </div>
   );
 
-  const renderEventsManagement = () => (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Live Events Management</h2>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
-          Schedule Event
-        </Button>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Upcoming Events</h3>
-          <div className="space-y-3">
-            <div className="p-3 border rounded">
-              <p className="font-medium">AI Career Webinar</p>
-              <p className="text-sm text-gray-600">Dec 25, 2024 • 156 registered</p>
-              <div className="flex gap-2 mt-2">
-                <Button size="sm" variant="outline">Edit</Button>
-                <Button size="sm" variant="outline">View</Button>
-              </div>
-            </div>
-            <div className="p-3 border rounded">
-              <p className="font-medium">Resume Building Workshop</p>
-              <p className="text-sm text-gray-600">Dec 30, 2024 • 89 registered</p>
-              <div className="flex gap-2 mt-2">
-                <Button size="sm" variant="outline">Edit</Button>
-                <Button size="sm" variant="outline">View</Button>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Event Analytics</h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span>Total Events This Month</span>
-              <Badge>12</Badge>
-            </div>
-            <div className="flex justify-between items-center">
-              <span>Average Attendance</span>
-              <Badge>78%</Badge>
-            </div>
-            <div className="flex justify-between items-center">
-              <span>Total Registrations</span>
-              <Badge>1,456</Badge>
-            </div>
-            <div className="flex justify-between items-center">
-              <span>Satisfaction Score</span>
-              <Badge>4.8/5</Badge>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
-
   const renderAnalytics = () => (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">Analytics & Insights</h2>
@@ -411,12 +239,20 @@ const AdminDashboard = () => {
 
   const renderContent = () => {
     switch (activeSection) {
-      case 'content': return renderContentManagement();
-      case 'users': return renderUserManagement();
-      case 'email': return renderEmailSystem();
-      case 'events': return renderEventsManagement();
-      case 'analytics': return renderAnalytics();
-      default: return renderOverview();
+      case 'content': 
+        return <ContentManager onBack={() => setActiveSection('overview')} />;
+      case 'users': 
+        return <UserManager onBack={() => setActiveSection('overview')} />;
+      case 'email': 
+        return renderEmailSystem();
+      case 'email-create':
+        return <EmailCampaignCreator onBack={() => setActiveSection('email')} />;
+      case 'events': 
+        return <LiveEventsManager onBack={() => setActiveSection('overview')} />;
+      case 'analytics': 
+        return renderAnalytics();
+      default: 
+        return renderOverview();
     }
   };
 
@@ -439,6 +275,20 @@ const AdminDashboard = () => {
       />
 
       {renderContent()}
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Need Help Managing Your Platform?"
+        description="Explore advanced admin features or get support for managing your platform effectively."
+        primaryAction={{
+          label: "View Documentation",
+          onClick: () => console.log('View docs')
+        }}
+        secondaryAction={{
+          label: "Contact Support",
+          onClick: () => console.log('Contact support')
+        }}
+      />
     </div>
   );
 };

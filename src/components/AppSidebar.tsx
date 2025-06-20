@@ -70,7 +70,7 @@ const items = [
     icon: Briefcase,
   },
   {
-    title: "Career Notebook",
+    title: "My Career Notebook",
     url: "/career-notebook",
     icon: Calendar,
   },
@@ -78,6 +78,11 @@ const items = [
     title: "Community",
     url: "/community",
     icon: MessageSquare,
+  },
+  {
+    title: "Settings",
+    url: "/settings",
+    icon: Settings,
   },
 ]
 
@@ -104,7 +109,7 @@ const adminItems = [
 
 export function AppSidebar() {
   const navigate = useNavigate()
-  const [isAdminMode, setIsAdminMode] = useState(false) // This should be connected to actual admin state
+  const [isAdminMode, setIsAdminMode] = useState(true) // This should be connected to actual admin state
 
   return (
     <Sidebar collapsible="icon">
@@ -185,16 +190,6 @@ export function AppSidebar() {
       
       <SidebarFooter>
         <SidebarUserSection />
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild onClick={() => navigate("/settings")}>
-              <a href="/settings">
-                <Settings />
-                <span>Settings</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
