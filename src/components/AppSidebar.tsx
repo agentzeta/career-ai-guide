@@ -20,13 +20,24 @@ import { useNavigate } from "react-router-dom"
 import { SidebarUserSection } from "./sidebar/SidebarUserSection"
 import SidebarNewsFeed from "./sidebar/SidebarNewsFeed"
 import { SidebarNewsletter } from "./sidebar/SidebarNewsletter"
+import { useState } from "react"
 
 const items = [
   {
-    title: "Dashboard",
+    title: "Home",
     url: "/dashboard",
     icon: Home,
     isActive: true,
+  },
+  {
+    title: "Skill Assessment",
+    url: "/skill-assessment",
+    icon: Brain,
+  },
+  {
+    title: "Learning Path",
+    url: "/learning-path",
+    icon: Target,
   },
   {
     title: "Career Tools",
@@ -44,24 +55,9 @@ const items = [
     ],
   },
   {
-    title: "Skill Assessment",
-    url: "/skill-assessment",
-    icon: Brain,
-  },
-  {
-    title: "Learning Path",
-    url: "/learning-path",
-    icon: Target,
-  },
-  {
     title: "Learning Resources",
     url: "/learning-resources",
     icon: GraduationCap,
-  },
-  {
-    title: "Browse Jobs & Apply",
-    url: "/jobs-browser",
-    icon: Briefcase,
   },
   {
     title: "Internships",
@@ -69,14 +65,19 @@ const items = [
     icon: Star,
   },
   {
-    title: "Community",
-    url: "/community",
-    icon: MessageSquare,
+    title: "Browse Jobs & Apply",
+    url: "/jobs-browser",
+    icon: Briefcase,
   },
   {
     title: "Career Notebook",
     url: "/career-notebook",
     icon: Calendar,
+  },
+  {
+    title: "Community",
+    url: "/community",
+    icon: MessageSquare,
   },
 ]
 
@@ -103,6 +104,7 @@ const adminItems = [
 
 export function AppSidebar() {
   const navigate = useNavigate()
+  const [isAdminMode, setIsAdminMode] = useState(false) // This should be connected to actual admin state
 
   return (
     <Sidebar collapsible="icon">
@@ -156,23 +158,26 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Administration</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {adminItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild onClick={() => navigate(item.url)}>
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {/* Only show admin section if user is admin */}
+        {isAdminMode && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {adminItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild onClick={() => navigate(item.url)}>
+                      <a href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         <SidebarNewsFeed />
         <SidebarNewsletter />

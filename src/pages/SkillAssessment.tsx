@@ -9,6 +9,7 @@ import CallToAction from '@/components/common/CallToAction';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Play, Target, Brain, TrendingUp, Award } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,6 +20,8 @@ const SkillAssessment = () => {
   const [currentStep, setCurrentStep] = useState<AssessmentStep>('overview');
   const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customGoal, setCustomGoal] = useState('');
+  const [customSkill, setCustomSkill] = useState('');
   const [showAssessment, setShowAssessment] = useState(false);
 
   const handleAssessmentComplete = (responses: any) => {
@@ -52,6 +55,31 @@ const SkillAssessment = () => {
     'Technical Skills', 'Communication', 'Leadership', 'Problem Solving',
     'Project Management', 'Data Analysis', 'Digital Marketing', 'Sales'
   ];
+
+  // AI-generated skills based on selected goals (mock implementation)
+  const getAIGeneratedSkills = () => {
+    if (selectedGoals.includes('Technical Growth')) {
+      return ['Programming', 'System Design', 'Database Management', 'Cloud Computing'];
+    }
+    if (selectedGoals.includes('Leadership Development')) {
+      return ['Team Management', 'Strategic Planning', 'Communication', 'Conflict Resolution'];
+    }
+    return ['Critical Thinking', 'Adaptability', 'Time Management', 'Collaboration'];
+  };
+
+  const handleAddCustomGoal = () => {
+    if (customGoal.trim() && !selectedGoals.includes(customGoal.trim())) {
+      setSelectedGoals([...selectedGoals, customGoal.trim()]);
+      setCustomGoal('');
+    }
+  };
+
+  const handleAddCustomSkill = () => {
+    if (customSkill.trim() && !selectedSkills.includes(customSkill.trim())) {
+      setSelectedSkills([...selectedSkills, customSkill.trim()]);
+      setCustomSkill('');
+    }
+  };
 
   if (showAssessment && currentStep === 'assessment') {
     return (
@@ -224,6 +252,26 @@ const SkillAssessment = () => {
                 </div>
               </Card>
             ))}
+            
+            {/* Something Else Option */}
+            <Card className="p-4 border-2 border-dashed border-gray-300">
+              <div className="space-y-3">
+                <h3 className="font-medium text-gray-900 text-center">Something Else</h3>
+                <Input
+                  placeholder="Enter custom goal..."
+                  value={customGoal}
+                  onChange={(e) => setCustomGoal(e.target.value)}
+                />
+                <Button 
+                  size="sm" 
+                  onClick={handleAddCustomGoal}
+                  disabled={!customGoal.trim()}
+                  className="w-full"
+                >
+                  Add Goal
+                </Button>
+              </div>
+            </Card>
           </div>
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setCurrentStep('overview')}>
@@ -243,6 +291,25 @@ const SkillAssessment = () => {
       {currentStep === 'skills' && (
         <Card className="max-w-4xl mx-auto p-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-6">Select Skills to Assess</h2>
+          
+          {/* AI Generated Skills Section */}
+          {selectedGoals.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">AI Recommended Skills</h3>
+              <p className="text-sm text-gray-600 mb-4">Based on your career goals, we recommend assessing these skills:</p>
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+                {getAIGeneratedSkills().map((skill) => (
+                  <Card key={skill} className="p-3 bg-blue-50 border-blue-200">
+                    <div className="text-center">
+                      <h4 className="font-medium text-blue-900 text-sm">{skill}</h4>
+                      <p className="text-xs text-blue-600">AI Recommended</p>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+          
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {skillsOptions.map((skill) => (
               <Card 
@@ -265,6 +332,26 @@ const SkillAssessment = () => {
                 </div>
               </Card>
             ))}
+            
+            {/* Something Else Option */}
+            <Card className="p-4 border-2 border-dashed border-gray-300">
+              <div className="space-y-3">
+                <h3 className="font-medium text-gray-900 text-center">Something Else</h3>
+                <Input
+                  placeholder="Enter custom skill..."
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                />
+                <Button 
+                  size="sm" 
+                  onClick={handleAddCustomSkill}
+                  disabled={!customSkill.trim()}
+                  className="w-full"
+                >
+                  Add Skill
+                </Button>
+              </div>
+            </Card>
           </div>
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setCurrentStep('goals')}>
