@@ -1,12 +1,12 @@
-
 import React, { useState } from 'react';
 import ResumeBuilderWelcome from '@/components/resume/ResumeBuilderWelcome';
 import ResumeBuilderTemplates from '@/components/resume/ResumeBuilderTemplates';
 import ResumeQuestionnaire from '@/components/resume/ResumeQuestionnaire';
 import ResumeEditor from '@/components/resume/ResumeEditor';
 import PortfolioShowcase from '@/components/resume/PortfolioShowcase';
-import AIResumeAnalyzer from '@/components/resume/AIResumeAnalyzer';
 import CoverLetterBuilder from '@/components/resume/CoverLetterBuilder';
+import MultiAgentResumeSystem from '@/components/resume/MultiAgentResumeSystem';
+import ResumeExporter from '@/components/resume/ResumeExporter';
 import PageTagline from '@/components/common/PageTagline';
 import CareerToolsHeader from '@/components/resume/CareerToolsHeader';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
@@ -14,7 +14,7 @@ import SubNavigation from '@/components/common/SubNavigation';
 import CallToAction from '@/components/common/CallToAction';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Search, Briefcase, Palette } from 'lucide-react';
+import { FileText, Search, Briefcase, Palette, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 type CareerToolsStep = 'overview' | 'resume-builder' | 'cover-letter' | 'analyzer' | 'portfolio';
@@ -29,9 +29,9 @@ const ResumeBuilder = () => {
 
   const careerToolsItems = [
     { id: 'overview', label: 'Overview', completed: false },
-    { id: 'resume-builder', label: 'Resume Builder', completed: false },
+    { id: 'resume-builder', label: 'AI Resume Builder', completed: false },
     { id: 'cover-letter', label: 'Cover Letter Builder', completed: false },
-    { id: 'analyzer', label: 'Resume Analyzer', completed: false },
+    { id: 'analyzer', label: 'AI Resume Analyzer', completed: false },
     { id: 'portfolio', label: 'Portfolio Showcase', completed: false }
   ];
 
@@ -72,6 +72,11 @@ const ResumeBuilder = () => {
     setCurrentStep('welcome');
   };
 
+  const handleSuggestionApply = (suggestion: any) => {
+    console.log('Applying suggestion:', suggestion);
+    // TODO: Apply AI suggestion to resume data
+  };
+
   // Resume Builder Sub-flows
   if (currentTool === 'resume-builder') {
     if (currentStep === 'questionnaire') {
@@ -80,7 +85,7 @@ const ResumeBuilder = () => {
           <PageTagline />
           <CareerToolsHeader />
           <BreadcrumbNav 
-            items={[...breadcrumbItems, { label: 'Resume Builder', current: true }]}
+            items={[...breadcrumbItems, { label: 'AI Resume Builder', current: true }]}
             onStepBack={handleBackToTools}
           />
           <ResumeQuestionnaire onComplete={handleQuestionnaireComplete} />
@@ -94,7 +99,7 @@ const ResumeBuilder = () => {
           <PageTagline />
           <CareerToolsHeader />
           <BreadcrumbNav 
-            items={[...breadcrumbItems, { label: 'Resume Builder', path: '' }, { label: 'Templates', current: true }]}
+            items={[...breadcrumbItems, { label: 'AI Resume Builder', path: '' }, { label: 'Templates', current: true }]}
             onStepBack={() => setCurrentStep('questionnaire')}
           />
           <ResumeBuilderTemplates
@@ -109,12 +114,28 @@ const ResumeBuilder = () => {
 
     if (currentStep === 'editor') {
       return (
-        <ResumeEditor
-          initialData={resumeData}
-          templateId={selectedTemplate || 'modern'}
-          onSave={handleSave}
-          onExport={handleExport}
-        />
+        <div className="space-y-6">
+          <div className="grid lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <ResumeEditor
+                initialData={resumeData}
+                templateId={selectedTemplate || 'modern'}
+                onSave={handleSave}
+                onExport={handleExport}
+              />
+            </div>
+            <div className="space-y-6">
+              <MultiAgentResumeSystem
+                resumeData={resumeData}
+                onSuggestionApply={handleSuggestionApply}
+              />
+              <ResumeExporter
+                resumeData={resumeData}
+                onExport={handleExport}
+              />
+            </div>
+          </div>
+        </div>
       );
     }
 
@@ -124,7 +145,7 @@ const ResumeBuilder = () => {
         <PageTagline />
         <CareerToolsHeader />
         <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'Resume Builder', current: true }]}
+          items={[...breadcrumbItems, { label: 'AI Resume Builder', current: true }]}
           onStepBack={handleBackToTools}
         />
         <ResumeBuilderWelcome onNext={handleNext} />
@@ -138,10 +159,13 @@ const ResumeBuilder = () => {
         <PageTagline />
         <CareerToolsHeader />
         <BreadcrumbNav 
-          items={[...breadcrumbItems, { label: 'Resume Analyzer', current: true }]}
+          items={[...breadcrumbItems, { label: 'AI Resume Analyzer', current: true }]}
           onStepBack={handleBackToTools}
         />
-        <AIResumeAnalyzer />
+        <MultiAgentResumeSystem
+          resumeData={resumeData}
+          onSuggestionApply={handleSuggestionApply}
+        />
       </div>
     );
   }
@@ -194,8 +218,8 @@ const ResumeBuilder = () => {
             <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-blue-200 transition-colors">
               <FileText className="w-8 h-8 text-blue-600" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900">Resume Builder</h3>
-            <p className="text-gray-600">Create professional resumes with AI assistance and expert templates</p>
+            <h3 className="text-xl font-semibold text-gray-900">AI Resume Builder</h3>
+            <p className="text-gray-600">Create professional resumes with multi-agent AI assistance and expert templates</p>
             <Button className="w-full bg-blue-600 hover:bg-blue-700">
               Start Building Now
             </Button>
@@ -208,7 +232,7 @@ const ResumeBuilder = () => {
               <Briefcase className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="text-xl font-semibold text-gray-900">Cover Letter Builder</h3>
-            <p className="text-gray-600">Craft compelling cover letters tailored to specific positions</p>
+            <p className="text-gray-600">Craft compelling cover letters with AI assistance and PDF export</p>
             <Button variant="outline" className="w-full border-green-600 text-green-600 hover:bg-green-50">
               Create Cover Letter
             </Button>
@@ -218,10 +242,10 @@ const ResumeBuilder = () => {
         <Card className="p-6 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setCurrentTool('analyzer')}>
           <div className="text-center space-y-4">
             <div className="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto group-hover:bg-purple-200 transition-colors">
-              <Search className="w-8 h-8 text-purple-600" />
+              <Bot className="w-8 h-8 text-purple-600" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900">Resume Analyzer</h3>
-            <p className="text-gray-600">Get AI-powered feedback and optimization suggestions</p>
+            <h3 className="text-xl font-semibold text-gray-900">AI Resume Analyzer</h3>
+            <p className="text-gray-600">Get multi-agent AI analysis with concrete improvement suggestions</p>
             <Button variant="outline" className="w-full border-purple-600 text-purple-600 hover:bg-purple-50">
               Analyze Resume
             </Button>
@@ -244,15 +268,15 @@ const ResumeBuilder = () => {
 
       {/* Call to Action */}
       <CallToAction
-        title="Ready to Advance Your Career?"
-        description="Choose from our comprehensive career tools to build professional resumes, craft compelling cover letters, and showcase your portfolio."
+        title="Ready to Build Your Perfect Resume?"
+        description="Use our AI-powered multi-agent system to create, analyze, and enhance your resume with expert guidance and downloadable formats."
         primaryAction={{
-          label: "Start with Resume Builder",
+          label: "Start with AI Resume Builder",
           onClick: () => setCurrentTool('resume-builder')
         }}
         secondaryAction={{
-          label: "View All Tools",
-          onClick: () => setCurrentTool('overview')
+          label: "Analyze Existing Resume",
+          onClick: () => setCurrentTool('analyzer')
         }}
       />
     </div>

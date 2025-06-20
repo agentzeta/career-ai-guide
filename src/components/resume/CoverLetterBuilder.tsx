@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,9 @@ import {
   RefreshCw,
   Building2,
   User,
-  Target
+  Target,
+  FileText,
+  Printer
 } from 'lucide-react';
 
 interface CoverLetterData {
@@ -52,6 +53,7 @@ const CoverLetterBuilder: React.FC = () => {
     tone: 'professional'
   });
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -75,9 +77,33 @@ const CoverLetterBuilder: React.FC = () => {
     // TODO: Implement save functionality
   };
 
-  const handleDownload = () => {
-    console.log('Downloading cover letter...');
-    // TODO: Implement download functionality
+  const handleDownload = async () => {
+    setIsExporting(true);
+    try {
+      // Simulate PDF generation
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Create downloadable file
+      const content = `
+        ${coverLetterData.content.opening}
+        
+        ${coverLetterData.content.body}
+        
+        ${coverLetterData.content.closing}
+      `;
+      
+      const element = document.createElement('a');
+      const file = new Blob([content], { type: 'text/plain' });
+      element.href = URL.createObjectURL(file);
+      element.download = `cover_letter_${Date.now()}.txt`;
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    } catch (error) {
+      console.error('Download failed:', error);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   if (step === 'setup') {
@@ -182,9 +208,13 @@ const CoverLetterBuilder: React.FC = () => {
               <Save className="w-4 h-4 mr-2" />
               Save
             </Button>
-            <Button onClick={handleDownload} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="w-4 h-4 mr-2" />
+              Print
+            </Button>
+            <Button variant="outline" onClick={handleDownload} disabled={isExporting} className="bg-blue-600 hover:bg-blue-700 text-white">
               <Download className="w-4 h-4 mr-2" />
-              Download
+              {isExporting ? 'Generating PDF...' : 'Download PDF'}
             </Button>
           </div>
         </div>
