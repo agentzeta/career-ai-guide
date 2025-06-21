@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -264,7 +263,7 @@ const Settings = () => {
               </Card>
             </div>
           </Card>
-        </TabContent>
+        </TabsContent>
 
         <TabsContent value="security" className="space-y-6">
           <Card className="p-6">
