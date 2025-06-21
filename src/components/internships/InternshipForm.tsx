@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,11 +38,16 @@ const InternshipForm = () => {
     gpa: '',
     graduationYear: '',
     coursework: '',
+    highestEducation: '',
+    college: '',
+    expectedGraduation: '',
     
     // Skills
     technicalSkills: [],
     softSkills: [],
     languages: [],
+    selectedSkills: [],
+    customSkills: '',
     
     // Experience
     experiences: [],
@@ -79,6 +83,22 @@ const InternshipForm = () => {
     'Japan', 'Singapore', 'India', 'Netherlands', 'Sweden', 'Switzerland'
   ];
 
+  const educationLevels = [
+    'High School',
+    'Associate Degree',
+    'Bachelor\'s Degree',
+    'Master\'s Degree',
+    'PhD',
+    'Professional Certification',
+    'Other'
+  ];
+
+  const availableSkills = [
+    'JavaScript', 'Python', 'React', 'Node.js', 'HTML/CSS', 'Java', 'C++', 'SQL',
+    'Machine Learning', 'Data Analysis', 'UI/UX Design', 'Project Management',
+    'Communication', 'Leadership', 'Problem Solving', 'Teamwork'
+  ];
+
   const tabs = [
     { id: 'personal', label: 'Personal Info', icon: '👤' },
     { id: 'education', label: 'Education', icon: '🎓' },
@@ -91,6 +111,15 @@ const InternshipForm = () => {
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSkillToggle = (skill: string) => {
+    setFormData(prev => ({
+      ...prev,
+      selectedSkills: prev.selectedSkills.includes(skill)
+        ? prev.selectedSkills.filter(s => s !== skill)
+        : [...prev.selectedSkills, skill]
+    }));
   };
 
   const handleFileUpload = async (field: string, file: File) => {
@@ -156,6 +185,7 @@ const InternshipForm = () => {
             <EducationSection 
               formData={formData}
               onInputChange={handleInputChange}
+              educationLevels={educationLevels}
             />
           </TabsContent>
 
@@ -163,6 +193,8 @@ const InternshipForm = () => {
             <SkillsSection 
               formData={formData}
               onInputChange={handleInputChange}
+              onSkillToggle={handleSkillToggle}
+              availableSkills={availableSkills}
             />
           </TabsContent>
 
