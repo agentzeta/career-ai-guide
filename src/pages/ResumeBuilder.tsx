@@ -22,7 +22,15 @@ import ResumeExporter from '@/components/resume/ResumeExporter';
 const ResumeBuilder = () => {
   const [activeTab, setActiveTab] = useState('personal');
   const [resumeData, setResumeData] = useState({
-    personalInfo: {},
+    personalInfo: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      location: '',
+      linkedin: '',
+      website: ''
+    },
     experience: [],
     education: [],
     skills: [],
@@ -142,7 +150,10 @@ const ResumeBuilder = () => {
               </TabsContent>
 
               <TabsContent value="preview">
-                <ResumePreview data={resumeData} />
+                <ResumePreview 
+                  data={resumeData} 
+                  templateId="modern"
+                />
               </TabsContent>
             </Tabs>
 
