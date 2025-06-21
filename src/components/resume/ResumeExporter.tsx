@@ -6,10 +6,10 @@ import { Download, FileText, Share2, Printer } from 'lucide-react';
 
 interface ResumeExporterProps {
   resumeData: any;
-  onExport: (format: string) => void;
+  onExport?: (format: string) => void;
 }
 
-const ResumeExporter: React.FC<ResumeExporterProps> = ({ resumeData, onExport }) => {
+const ResumeExporter: React.FC<ResumeExporterProps> = ({ resumeData, onExport = () => {} }) => {
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async (format: string) => {

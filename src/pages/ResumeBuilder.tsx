@@ -27,7 +27,9 @@ const ResumeBuilder = () => {
     education: [],
     skills: [],
     projects: [],
-    certifications: []
+    certifications: [],
+    summary: '',
+    achievements: []
   });
 
   const breadcrumbItems = [
@@ -41,6 +43,16 @@ const ResumeBuilder = () => {
       ...prev,
       [section]: data
     }));
+  };
+
+  const handleSuggestionApply = (suggestion: any) => {
+    console.log('Applying suggestion:', suggestion);
+    // Implement suggestion application logic here
+  };
+
+  const handleExport = (format: string) => {
+    console.log('Exporting resume as:', format);
+    // Implement export logic here
   };
 
   const tabs = [
@@ -65,7 +77,10 @@ const ResumeBuilder = () => {
       </div>
 
       {/* Multi-Agent Resume System */}
-      <MultiAgentResumeSystem />
+      <MultiAgentResumeSystem 
+        resumeData={resumeData} 
+        onSuggestionApply={handleSuggestionApply}
+      />
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Resume Builder Form */}
@@ -166,7 +181,10 @@ const ResumeBuilder = () => {
           <ResumeTemplates />
           
           {/* Export Options */}
-          <ResumeExporter resumeData={resumeData} />
+          <ResumeExporter 
+            resumeData={resumeData}
+            onExport={handleExport}
+          />
           
           {/* Quick Actions */}
           <Card className="p-6">

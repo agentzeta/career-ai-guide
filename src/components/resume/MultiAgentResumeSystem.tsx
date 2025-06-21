@@ -6,13 +6,13 @@ import { Badge } from '@/components/ui/badge';
 import { Bot, Brain, Target, Sparkles, CheckCircle, AlertTriangle } from 'lucide-react';
 
 interface MultiAgentResumeSystemProps {
-  resumeData: any;
-  onSuggestionApply: (suggestion: any) => void;
+  resumeData?: any;
+  onSuggestionApply?: (suggestion: any) => void;
 }
 
 const MultiAgentResumeSystem: React.FC<MultiAgentResumeSystemProps> = ({ 
-  resumeData, 
-  onSuggestionApply 
+  resumeData = {}, 
+  onSuggestionApply = () => {} 
 }) => {
   const [activeAgent, setActiveAgent] = useState<'builder' | 'analyzer' | 'enhancer'>('analyzer');
   const [isAnalyzing, setIsAnalyzing] = useState(false);

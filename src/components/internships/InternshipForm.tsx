@@ -66,6 +66,23 @@ const InternshipForm: React.FC = () => {
     projectsShowcaseUrl: ''
   });
 
+  // Static data arrays
+  const countries = [
+    'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
+    'India', 'Singapore', 'Japan', 'South Korea', 'Netherlands', 'Sweden', 'Other'
+  ];
+
+  const educationLevels = [
+    'High School', 'Associate Degree', 'Bachelor\'s Degree', 'Master\'s Degree', 'PhD', 'Other'
+  ];
+
+  const availableSkills = [
+    'JavaScript', 'Python', 'React', 'Node.js', 'Java', 'C++', 'SQL', 'MongoDB',
+    'AWS', 'Docker', 'Git', 'HTML/CSS', 'TypeScript', 'Vue.js', 'Angular',
+    'Django', 'Flask', 'Spring Boot', 'Machine Learning', 'Data Science',
+    'UI/UX Design', 'Figma', 'Photoshop', 'Project Management', 'Agile'
+  ];
+
   const steps = [
     { id: 'personal', label: 'Personal Info', completed: false },
     { id: 'education', label: 'Education', completed: false },
@@ -80,6 +97,15 @@ const InternshipForm: React.FC = () => {
     setFormData(prev => ({
       ...prev,
       [field]: value
+    }));
+  };
+
+  const handleSkillToggle = (skill: string) => {
+    setFormData(prev => ({
+      ...prev,
+      selectedSkills: prev.selectedSkills.includes(skill)
+        ? prev.selectedSkills.filter(s => s !== skill)
+        : [...prev.selectedSkills, skill]
     }));
   };
 
@@ -103,11 +129,30 @@ const InternshipForm: React.FC = () => {
   const renderCurrentSection = () => {
     switch (currentStep) {
       case 0:
-        return <PersonalInfoSection formData={formData} onInputChange={handleInputChange} />;
+        return (
+          <PersonalInfoSection 
+            formData={formData} 
+            onInputChange={handleInputChange}
+            countries={countries}
+          />
+        );
       case 1:
-        return <EducationSection formData={formData} onInputChange={handleInputChange} />;
+        return (
+          <EducationSection 
+            formData={formData} 
+            onInputChange={handleInputChange}
+            educationLevels={educationLevels}
+          />
+        );
       case 2:
-        return <SkillsSection formData={formData} onInputChange={handleInputChange} />;
+        return (
+          <SkillsSection 
+            formData={formData} 
+            onInputChange={handleInputChange}
+            onSkillToggle={handleSkillToggle}
+            availableSkills={availableSkills}
+          />
+        );
       case 3:
         return <ExperienceSection formData={formData} onInputChange={handleInputChange} />;
       case 4:

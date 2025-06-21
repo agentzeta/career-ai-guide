@@ -50,6 +50,21 @@ const CareerTools = () => {
     }
   ];
 
+  const handleSuggestionApply = (suggestion: any) => {
+    console.log('Applying suggestion:', suggestion);
+  };
+
+  const mockResumeData = {
+    personalInfo: {},
+    experience: [],
+    education: [],
+    skills: [],
+    projects: [],
+    certifications: [],
+    summary: '',
+    achievements: []
+  };
+
   return (
     <div className="space-y-8">
       <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
@@ -87,7 +102,10 @@ const CareerTools = () => {
       <VideoIntroRecorder />
 
       {/* Multi-Agent Resume System */}
-      <MultiAgentResumeSystem />
+      <MultiAgentResumeSystem 
+        resumeData={mockResumeData}
+        onSuggestionApply={handleSuggestionApply}
+      />
 
       {/* Call to Action */}
       <CallToAction
