@@ -1,44 +1,73 @@
 
 import React from 'react';
-import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
-import Navigation from './Navigation';
-import QuickActionsSidebar from './common/QuickActionsSidebar';
-import { ThemeProvider } from './common/DarkModeToggle';
+import YourTalentLogo from './common/YourTalentLogo';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Settings, User, LogOut } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
+  const { user, signOut } = useAuth();
+
   return (
-    <ThemeProvider>
-      <SidebarProvider>
-        <div className="min-h-screen flex w-full bg-gradient-to-br from-cyan-50/30 to-teal-50/30 dark:from-gray-900 dark:to-gray-800">
-          <AppSidebar />
-          <SidebarInset className="flex-1">
-            <div className="flex flex-col min-h-screen">
-              {/* Top Navigation */}
-              <Navigation />
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col">
+          {/* Top Navigation Bar */}
+          <header className="bg-white border-b border-gray-200 px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <SidebarTrigger />
+                <YourTalentLogo variant="compact" size="md" />
+              </div>
               
-              {/* Main Content with top padding for fixed navigation */}
-              <main className="flex-1 pt-16 p-6 bg-white/60 backdrop-blur-sm dark:bg-gray-900/60">
-                <div className="max-w-7xl mx-auto">
-                  {children}
-                </div>
-              </main>
-              
-              <footer className="bg-gradient-to-r from-cyan-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 border-t-2 border-cyan-200 dark:border-gray-600 py-4 px-6">
-                <div className="max-w-7xl mx-auto text-center text-sm text-cyan-700 dark:text-gray-300">
-                  © 2025 Your Talent. Ace your career one step at a time, with AI intelligence.
-                </div>
-              </footer>
+              <div className="flex items-center space-x-4">
+                <Link to="/terms-conditions" className="text-sm text-gray-600 hover:text-gray-900">
+                  Terms & Conditions
+                </Link>
+                <Link to="/help-support" className="text-sm text-gray-600 hover:text-gray-900">
+                  Help & Support
+                </Link>
+                
+                {user ? (
+                  <div className="flex items-center space-x-2">
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to="/settings">
+                        <Settings className="w-4 h-4 mr-2" />
+                        Settings
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={signOut}>
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sign Out
+                    </Button>
+                  </div>
+                ) : (
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link to="/auth">
+                      <User className="w-4 h-4 mr-2" />
+                      Sign In
+                    </Link>
+                  </Button>
+                )}
+              </div>
             </div>
-          </SidebarInset>
-          <QuickActionsSidebar />
+          </header>
+          
+          {/* Main Content */}
+          <main className="flex-1 p-6 bg-gray-50">
+            {children}
+          </main>
         </div>
-      </SidebarProvider>
-    </ThemeProvider>
+      </div>
+    </SidebarProvider>
   );
 };
 

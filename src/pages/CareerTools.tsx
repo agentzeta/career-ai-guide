@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -12,7 +12,11 @@ import {
   Target,
   Star,
   Sparkles,
-  Crown
+  Crown,
+  ArrowRight,
+  Zap,
+  Brain,
+  Award
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
@@ -30,35 +34,66 @@ const CareerTools = () => {
   const tools = [
     {
       title: "Resume Builder",
-      description: "Create professional resumes with AI assistance",
+      description: "Create professional resumes with AI assistance and multiple templates",
       icon: FileText,
       path: "/resume-builder",
       color: "bg-blue-500",
-      features: ["AI-Powered", "Multiple Templates", "ATS Optimized"]
+      features: ["AI-Powered Analysis", "Multiple Templates", "ATS Optimized", "Resume Enhancer"],
+      isNew: false
     },
     {
       title: "Cover Letter Builder", 
-      description: "Generate personalized cover letters instantly",
+      description: "Generate personalized cover letters with AI customization",
       icon: PenTool,
       path: "/cover-letter-builder",
       color: "bg-purple-500",
-      features: ["AI-Generated", "Role-Specific", "Professional"]
+      features: ["AI-Generated Content", "Role-Specific", "Professional Templates", "Smart Matching"],
+      isNew: true
     },
     {
       title: "Interview Practice",
-      description: "Practice interviews with AI-powered feedback",
+      description: "Practice interviews with AI-powered feedback and video recording",
       icon: Video,
       path: "/interview-practice", 
       color: "bg-green-500",
-      features: ["Real-time Feedback", "Video Recording", "Industry-Specific"]
+      features: ["Real-time Feedback", "Video Recording", "Industry-Specific", "AI Coach"],
+      isNew: false
     },
     {
       title: "Portfolio Showcase",
-      description: "Create your professional showcase page",
+      description: "Create your professional showcase with public sharing",
       icon: User,
       path: "/your-talent",
       color: "bg-orange-500",
-      features: ["Public Profile", "Custom Domain", "Analytics"]
+      features: ["Public Profile", "Custom Links", "Analytics", "SEO Optimized"],
+      isNew: false
+    }
+  ];
+
+  const aiFeatures = [
+    {
+      title: "Resume Analyzer",
+      description: "AI-powered analysis of your resume with detailed feedback",
+      icon: Brain,
+      color: "from-blue-500 to-cyan-500"
+    },
+    {
+      title: "Career Path AI",
+      description: "Get personalized career recommendations based on your profile",
+      icon: Target,
+      color: "from-purple-500 to-pink-500"
+    },
+    {
+      title: "Skill Assessments",
+      description: "AI-driven skill evaluation with improvement suggestions",
+      icon: Award,
+      color: "from-green-500 to-teal-500"
+    },
+    {
+      title: "Job Matching AI",
+      description: "Smart job recommendations tailored to your experience",
+      icon: Zap,
+      color: "from-orange-500 to-red-500"
     }
   ];
 
@@ -88,23 +123,35 @@ const CareerTools = () => {
             Complete toolkit to accelerate your career growth with <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent font-semibold">AI-powered features</span>
           </p>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center space-x-4">
             <div className="bg-gradient-to-r from-purple-100 to-blue-100 px-4 py-2 rounded-full border border-purple-200">
               <span className="text-sm font-medium text-purple-700 flex items-center">
                 <Sparkles className="w-4 h-4 mr-2" />
                 Powered by AI
               </span>
             </div>
+            <div className="bg-gradient-to-r from-green-100 to-teal-100 px-4 py-2 rounded-full border border-green-200">
+              <span className="text-sm font-medium text-green-700 flex items-center">
+                <Award className="w-4 h-4 mr-2" />
+                Enterprise Grade
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Career Tools Grid */}
+      {/* Main Career Tools Grid */}
       <div className="grid md:grid-cols-2 gap-8">
-        {tools.map((tool) => {
+        {tools.map((tool, index) => {
           const Icon = tool.icon;
           return (
-            <Card key={tool.title} className="p-8 hover:shadow-2xl transition-all duration-300 cursor-pointer group border-2 hover:border-cyan-200" onClick={() => navigate(tool.path)}>
+            <Card key={tool.title} className="p-8 hover:shadow-2xl transition-all duration-300 cursor-pointer group border-2 hover:border-cyan-200 relative overflow-hidden" onClick={() => navigate(tool.path)}>
+              {tool.isNew && (
+                <div className="absolute top-4 right-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                  NEW
+                </div>
+              )}
+              
               <div className="space-y-6">
                 <div className="flex items-start justify-between">
                   <div className={`w-16 h-16 ${tool.color} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg`}>
@@ -123,22 +170,48 @@ const CareerTools = () => {
                   <p className="text-gray-600 text-lg">{tool.description}</p>
                   
                   <div className="flex flex-wrap gap-2">
-                    {tool.features.map((feature, index) => (
-                      <span key={index} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                    {tool.features.map((feature, featureIndex) => (
+                      <span key={featureIndex} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
                         {feature}
                       </span>
                     ))}
                   </div>
                 </div>
                 
-                <Button className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white">
+                <Button className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white group-hover:shadow-lg transition-all">
                   <ExternalLink className="w-4 h-4 mr-2" />
                   Launch Tool
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
             </Card>
           );
         })}
+      </div>
+
+      {/* AI Features Showcase */}
+      <div className="space-y-6">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">AI-Powered Features</h2>
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            Advanced artificial intelligence to supercharge your career development
+          </p>
+        </div>
+        
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {aiFeatures.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <Card key={index} className="p-6 text-center hover:shadow-lg transition-shadow">
+                <div className={`w-12 h-12 bg-gradient-to-r ${feature.color} rounded-xl flex items-center justify-center mx-auto mb-4`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">{feature.title}</h3>
+                <p className="text-gray-600 text-sm">{feature.description}</p>
+              </Card>
+            );
+          })}
+        </div>
       </div>
 
       {/* Your Talent Page Highlight */}
@@ -156,18 +229,43 @@ const CareerTools = () => {
                 </h3>
               </div>
               <p className="text-gray-600">Create your professional showcase with a custom public link</p>
+              <div className="flex items-center space-x-2 mt-2">
+                <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+                  Public Links Available
+                </span>
+                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
+                  SEO Optimized
+                </span>
+              </div>
             </div>
           </div>
           <Button onClick={() => navigate('/your-talent')} className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700">
             Create Your Page
+            <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
       </Card>
 
+      {/* Statistics Section */}
+      <div className="grid md:grid-cols-3 gap-6">
+        <Card className="p-6 text-center">
+          <div className="text-3xl font-bold text-blue-600 mb-2">10,000+</div>
+          <div className="text-gray-600">Resumes Created</div>
+        </Card>
+        <Card className="p-6 text-center">
+          <div className="text-3xl font-bold text-green-600 mb-2">95%</div>
+          <div className="text-gray-600">Success Rate</div>
+        </Card>
+        <Card className="p-6 text-center">
+          <div className="text-3xl font-bold text-purple-600 mb-2">500+</div>
+          <div className="text-gray-600">Companies Hiring</div>
+        </Card>
+      </div>
+
       {/* Call to Action */}
       <CallToAction
         title="Ready to Build Your Career?"
-        description="Use our comprehensive AI-powered career tools to create professional materials and practice your skills."
+        description="Use our comprehensive AI-powered career tools to create professional materials and practice your skills. Start your journey to career success today!"
         primaryAction={{
           label: "Start Building Resume",
           onClick: () => navigate('/resume-builder')

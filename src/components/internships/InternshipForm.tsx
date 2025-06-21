@@ -2,19 +2,21 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PersonalInfoSection from './PersonalInfoSection';
 import EducationSection from './EducationSection';
 import SkillsSection from './SkillsSection';
 import ExperienceSection from './ExperienceSection';
-import PreferencesSection from './PreferencesSection';
-import AdditionalInfoSection from './AdditionalInfoSection';
-import CertificationsSection from './CertificationsSection';
-import AvailabilitySection from './AvailabilitySection';
+import ProjectsSection from './ProjectsSection';
 import FileUploadSection from './FileUploadSection';
-import { Sparkles } from 'lucide-react';
+import PreferencesSection from './PreferencesSection';
+import { ChevronLeft, ChevronRight, Send, Sparkles } from 'lucide-react';
 
-const InternshipForm: React.FC = () => {
-  const [activeSection, setActiveSection] = useState('personal');
+const InternshipForm = () => {
+  const [activeTab, setActiveTab] = useState('personal');
+  const [uploadingResume, setUploadingResume] = useState(false);
+  const [uploadingProjects, setUploadingProjects] = useState(false);
+  
   const [formData, setFormData] = useState({
     // Personal Info
     fullName: '',
@@ -31,202 +33,207 @@ const InternshipForm: React.FC = () => {
     website: '',
     
     // Education
-    highestEducation: '',
-    college: '',
-    expectedGraduation: '',
+    university: '',
+    degree: '',
+    major: '',
     gpa: '',
+    graduationYear: '',
+    coursework: '',
     
     // Skills
-    selectedSkills: [],
+    technicalSkills: [],
+    softSkills: [],
+    languages: [],
     
     // Experience
-    hasWorkExperience: false,
-    workExperience: [],
+    experiences: [],
     
-    // Preferences
-    preferredInternshipTypes: [],
-    preferredIndustries: [],
-    preferredLocations: [],
-    
-    // Additional Info
-    portfolioUrl: '',
-    githubUrl: '',
-    additionalInfo: '',
-    
-    // Certifications
-    certifications: [],
-    
-    // Availability
-    availableStartDate: '',
-    duration: '',
-    hoursPerWeek: '',
+    // Projects
+    projects: [],
     
     // Files
-    resume: null,
-    coverLetter: null,
-    transcript: null,
-    portfolio: null,
+    resumeFile: null,
+    portfolioFile: null,
     
-    // Social Media
-    socialMediaProfiles: {
-      linkedin: '',
-      discord: '',
-      telegram: '',
-      medium: '',
-      substack: '',
-      notion: ''
-    },
-    
-    // Career Preferences
+    // Preferences
+    preferredIndustries: [],
+    preferredLocations: [],
+    startDate: '',
+    duration: '',
+    workType: '',
+    salaryExpectation: '',
+    additionalInfo: '',
+    motivationLetter: '',
     careerGoals: '',
-    preferredMentorshipStyle: '',
-    learningObjectives: [],
+    whyThisCompany: '',
+    availabilitySchedule: '',
+    emergencyContact: '',
+    references: [],
+    portfolioUrl: '',
+    githubUrl: '',
     projectsShowcaseUrl: ''
   });
 
-  const handleInputChange = (field: string, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const sections = [
-    { id: 'personal', label: 'Personal Info', completed: false },
-    { id: 'education', label: 'Education', completed: false },
-    { id: 'skills', label: 'Skills', completed: false },
-    { id: 'experience', label: 'Experience', completed: false },
-    { id: 'achievements', label: 'Achievements', completed: false },
-    { id: 'certifications', label: 'Certifications', completed: false },
-    { id: 'preferences', label: 'Preferences', completed: false },
-    { id: 'additional', label: 'Additional Info', completed: false },
-    { id: 'availability', label: 'Availability', completed: false },
-    { id: 'files', label: 'Files', completed: false }
+  const countries = [
+    'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
+    'Japan', 'Singapore', 'India', 'Netherlands', 'Sweden', 'Switzerland'
   ];
 
-  const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 'Other'];
-  const educationLevels = ['High School', 'Associate Degree', 'Bachelor\'s Degree', 'Master\'s Degree', 'PhD', 'Other'];
-  const availableSkills = ['JavaScript', 'Python', 'React', 'Node.js', 'Java', 'C++', 'SQL', 'Machine Learning', 'Data Science', 'UI/UX Design'];
+  const tabs = [
+    { id: 'personal', label: 'Personal Info', icon: '👤' },
+    { id: 'education', label: 'Education', icon: '🎓' },
+    { id: 'skills', label: 'Skills', icon: '💪' },
+    { id: 'experience', label: 'Experience', icon: '💼' },
+    { id: 'projects', label: 'Projects', icon: '🚀' },
+    { id: 'files', label: 'Files', icon: '📁' },
+    { id: 'preferences', label: 'Preferences', icon: '⚙️' }
+  ];
 
-  const onSkillToggle = (skill: string) => {
-    const currentSkills = formData.selectedSkills;
-    const updatedSkills = currentSkills.includes(skill)
-      ? currentSkills.filter(s => s !== skill)
-      : [...currentSkills, skill];
-    handleInputChange('selectedSkills', updatedSkills);
+  const handleInputChange = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const renderSection = () => {
-    switch (activeSection) {
-      case 'personal':
-        return (
-          <PersonalInfoSection 
-            formData={formData} 
-            onInputChange={handleInputChange}
-            countries={countries}
-          />
-        );
-      case 'education':
-        return (
-          <EducationSection 
-            formData={formData} 
-            onInputChange={handleInputChange}
-            educationLevels={educationLevels}
-          />
-        );
-      case 'skills':
-        return (
-          <SkillsSection 
-            formData={formData} 
-            onInputChange={handleInputChange}
-            onSkillToggle={onSkillToggle}
-            availableSkills={availableSkills}
-          />
-        );
-      case 'experience':
-        return <ExperienceSection formData={formData} onInputChange={handleInputChange} />;
-      case 'certifications':
-        return <CertificationsSection formData={formData} onInputChange={handleInputChange} />;
-      case 'preferences':
-        return <PreferencesSection formData={formData} onInputChange={handleInputChange} />;
-      case 'additional':
-        return <AdditionalInfoSection formData={formData} onInputChange={handleInputChange} />;
-      case 'availability':
-        return <AvailabilitySection formData={formData} onInputChange={handleInputChange} />;
-      case 'files':
-        return <FileUploadSection formData={formData} onInputChange={handleInputChange} />;
-      default:
-        return <div>Select a section</div>;
+  const handleFileUpload = async (field: string, file: File) => {
+    if (field === 'resumeFile') {
+      setUploadingResume(true);
+    } else if (field === 'portfolioFile') {
+      setUploadingProjects(true);
+    }
+    
+    // Simulate file upload
+    setTimeout(() => {
+      handleInputChange(field, file);
+      setUploadingResume(false);
+      setUploadingProjects(false);
+    }, 2000);
+  };
+
+  const handleSubmit = () => {
+    console.log('Submitting internship application:', formData);
+    // Here you would typically send the data to your backend
+  };
+
+  const currentTabIndex = tabs.findIndex(tab => tab.id === activeTab);
+  const isLastTab = currentTabIndex === tabs.length - 1;
+  const isFirstTab = currentTabIndex === 0;
+
+  const goToNextTab = () => {
+    if (!isLastTab) {
+      const nextTab = tabs[currentTabIndex + 1];
+      setActiveTab(nextTab.id);
+    }
+  };
+
+  const goToPreviousTab = () => {
+    if (!isFirstTab) {
+      const prevTab = tabs[currentTabIndex - 1];
+      setActiveTab(prevTab.id);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Enhanced Sub-navigation */}
-      <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-        <div className="flex flex-wrap gap-2">
-          {sections.map((section) => (
-            <Button
-              key={section.id}
-              variant={activeSection === section.id ? "default" : "outline"}
-              size="sm"
-              onClick={() => setActiveSection(section.id)}
-              className={`relative ${
-                activeSection === section.id 
-                  ? "bg-blue-600 text-white" 
-                  : "border-blue-200 text-blue-700 hover:bg-blue-50"
-              }`}
-            >
-              {section.label}
-              {section.completed && (
-                <div className="ml-2 bg-green-100 text-green-700 text-xs px-1 rounded">
-                  ✓
-                </div>
-              )}
-            </Button>
+    <div className="max-w-6xl mx-auto">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-7 mb-8">
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} className="flex items-center space-x-2">
+              <span>{tab.icon}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
+            </TabsTrigger>
           ))}
-        </div>
-      </div>
+        </TabsList>
 
-      {/* AI Feature Highlight */}
-      <div className="bg-gradient-to-r from-purple-100 to-blue-100 p-4 rounded-lg border border-purple-200">
-        <div className="flex items-center justify-center">
-          <Sparkles className="w-5 h-5 text-purple-600 mr-2" />
-          <span className="text-purple-700 font-medium">AI-Powered Application Assistance</span>
-        </div>
-      </div>
+        <Card className="p-8">
+          <TabsContent value="personal">
+            <PersonalInfoSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+              countries={countries}
+            />
+          </TabsContent>
 
-      <Card className="p-8">
-        {renderSection()}
-      </Card>
+          <TabsContent value="education">
+            <EducationSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+            />
+          </TabsContent>
 
-      {/* Navigation buttons */}
-      <div className="flex justify-between">
-        <Button 
-          variant="outline" 
-          onClick={() => {
-            const currentIndex = sections.findIndex(s => s.id === activeSection);
-            if (currentIndex > 0) {
-              setActiveSection(sections[currentIndex - 1].id);
-            }
-          }}
-          disabled={activeSection === 'personal'}
-        >
-          Previous
-        </Button>
-        
-        <Button 
-          onClick={() => {
-            const currentIndex = sections.findIndex(s => s.id === activeSection);
-            if (currentIndex < sections.length - 1) {
-              setActiveSection(sections[currentIndex + 1].id);
-            }
-          }}
-          disabled={activeSection === 'files'}
-        >
-          Next
-        </Button>
-      </div>
+          <TabsContent value="skills">
+            <SkillsSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+            />
+          </TabsContent>
+
+          <TabsContent value="experience">
+            <ExperienceSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+            />
+          </TabsContent>
+
+          <TabsContent value="projects">
+            <ProjectsSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+            />
+          </TabsContent>
+
+          <TabsContent value="files">
+            <FileUploadSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+              onFileUpload={handleFileUpload}
+              uploadingResume={uploadingResume}
+              uploadingProjects={uploadingProjects}
+            />
+          </TabsContent>
+
+          <TabsContent value="preferences">
+            <PreferencesSection 
+              formData={formData}
+              onInputChange={handleInputChange}
+            />
+          </TabsContent>
+
+          {/* Navigation */}
+          <div className="flex justify-between items-center mt-8 pt-6 border-t">
+            <Button
+              variant="outline"
+              onClick={goToPreviousTab}
+              disabled={isFirstTab}
+              className="flex items-center space-x-2"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Previous</span>
+            </Button>
+
+            <div className="flex items-center space-x-2 text-sm text-gray-600">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>AI-Enhanced Application</span>
+            </div>
+
+            {isLastTab ? (
+              <Button
+                onClick={handleSubmit}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center space-x-2"
+              >
+                <Send className="w-4 h-4" />
+                <span>Submit Application</span>
+              </Button>
+            ) : (
+              <Button
+                onClick={goToNextTab}
+                className="flex items-center space-x-2"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+        </Card>
+      </Tabs>
     </div>
   );
 };
