@@ -1,370 +1,343 @@
-import React, { useState, useEffect } from 'react';
-import LearningPathHeader from '@/components/learning-path/LearningPathHeader';
-import LearningPathEmptyState from '@/components/learning-path/LearningPathEmptyState';
-import ProgressTracker from '@/components/learning-path/ProgressTracker';
-import LearningPathModule from '@/components/learning-path/LearningPathModule';
-import AssessmentResults from '@/components/learning-path/AssessmentResults';
-import InspireMeSection from '@/components/learning-path/InspireMeSection';
-import ExploreNewSection from '@/components/learning-path/ExploreNewSection';
-import PageTagline from '@/components/common/PageTagline';
-import { useAIOrchestrator } from '@/hooks/useAIOrchestrator';
-import { Button } from '@/components/ui/button';
+
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { 
-  BookOpen, 
   Target, 
-  Trophy, 
-  Users, 
+  Book, 
+  CheckCircle, 
   Clock, 
-  Star,
-  TrendingUp,
-  Award,
-  CheckCircle,
+  Star, 
+  ArrowRight,
   Brain,
-  Zap,
-  Calendar,
-  BarChart3
+  Lightbulb,
+  Trophy,
+  Play,
+  Sparkles
 } from 'lucide-react';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import CallToAction from '@/components/common/CallToAction';
+import { useNavigate } from 'react-router-dom';
 
 const LearningPath = () => {
-  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(true);
-  const [showModules, setShowModules] = useState(true);
-  const [aiRecommendations, setAiRecommendations] = useState({
-    focusArea: 'Loading AI recommendations...',
-    nextSteps: 'Loading AI recommendations...'
-  });
+  const navigate = useNavigate();
+  const [selectedPath, setSelectedPath] = useState('fullstack');
 
-  const { analyzeSkills, loading } = useAIOrchestrator();
+  const breadcrumbItems = [
+    { label: 'Home', path: '/dashboard' },
+    { label: 'Learning Path', current: true }
+  ];
 
-  // Generate AI recommendations based on mock assessment data
-  useEffect(() => {
-    const generateRecommendations = async () => {
-      if (hasCompletedAssessment) {
-        try {
-          const mockUserProgress = {
-            currentSkills: ['JavaScript basics', 'HTML/CSS', 'React components'],
-            strugglingAreas: ['async programming', 'array methods', 'state management'],
-            completedLessons: ['Variables and Functions', 'DOM Manipulation'],
-            timeSpent: '42 hours',
-            recentActivity: 'JavaScript fundamentals module'
-          };
+  const learningPaths = [
+    {
+      id: 'fullstack',
+      title: 'Full Stack Developer',
+      description: 'Complete path to becoming a full stack developer',
+      duration: '6-8 months',
+      difficulty: 'Intermediate',
+      progress: 35,
+      modules: 12,
+      color: 'bg-blue-500'
+    },
+    {
+      id: 'datascience',
+      title: 'Data Scientist',
+      description: 'Master data science and machine learning',
+      duration: '8-10 months',
+      difficulty: 'Advanced',
+      progress: 0,
+      modules: 16,
+      color: 'bg-purple-500'
+    },
+    {
+      id: 'uiux',
+      title: 'UI/UX Designer',
+      description: 'Learn user interface and experience design',
+      duration: '4-6 months',
+      difficulty: 'Beginner',
+      progress: 60,
+      modules: 10,
+      color: 'bg-pink-500'
+    }
+  ];
 
-          const result = await analyzeSkills(mockUserProgress, 'web-development');
-          
-          if (result.analysis) {
-            // Parse AI response to extract focus area and next steps
-            const analysis = result.analysis;
-            const focusMatch = analysis.match(/focus.*?:(.*?)(?:\n|next|$)/i);
-            const nextMatch = analysis.match(/next.*?:(.*?)(?:\n|focus|$)/i);
-            
-            setAiRecommendations({
-              focusArea: focusMatch ? focusMatch[1].trim() : 'Continue practicing JavaScript array methods and async programming concepts for stronger foundations.',
-              nextSteps: nextMatch ? nextMatch[1].trim() : 'Explore React Hooks in depth, particularly useState and useEffect, to build more dynamic applications.'
-            });
-          }
-        } catch (error) {
-          console.error('Failed to generate AI recommendations:', error);
-          setAiRecommendations({
-            focusArea: 'Focus on strengthening JavaScript fundamentals, particularly async programming and array manipulation.',
-            nextSteps: 'Consider advancing to React Hooks and state management patterns after completing current modules.'
-          });
-        }
-      }
-    };
+  const currentPath = learningPaths.find(path => path.id === selectedPath);
 
-    generateRecommendations();
-  }, [hasCompletedAssessment, analyzeSkills]);
-
-  const handleTakeAssessment = () => {
-    console.log('Taking assessment...');
-    // Navigate to assessment page or start assessment
-  };
-
-  const handleCreatePath = () => {
-    console.log('Creating learning path...');
-    setHasCompletedAssessment(true);
-    setShowModules(true);
-  };
-
-  const handleRetakeAssessment = () => {
-    console.log('Retaking assessment...');
-    setHasCompletedAssessment(false);
-    setShowModules(false);
-  };
-
-  // Mock data for demonstration
-  const mockAssessmentResults = {
-    overallScore: 78,
-    industryPercentile: 85,
-    topSkills: ['JavaScript', 'React', 'Problem Solving'],
-    improvementAreas: ['System Design', 'Database Management', 'DevOps'],
-    recommendedPath: 'Full Stack Development',
-    estimatedTimeframe: '6-8 months'
-  };
-
-  const mockModules = [
+  const modules = [
     {
       id: 1,
-      title: 'JavaScript Fundamentals',
-      description: 'Master the core concepts of JavaScript programming',
-      status: 'in-progress' as const,
-      duration: '4 weeks',
-      lessons: 12,
-      progress: 65
+      title: 'HTML & CSS Fundamentals',
+      description: 'Learn the building blocks of web development',
+      duration: '2 weeks',
+      status: 'completed',
+      lessons: 8
     },
     {
       id: 2,
+      title: 'JavaScript Essentials',
+      description: 'Master JavaScript programming language',
+      duration: '3 weeks',
+      status: 'completed',
+      lessons: 12
+    },
+    {
+      id: 3,
       title: 'React Development',
       description: 'Build modern web applications with React',
-      status: 'locked' as const,
-      duration: '6 weeks',
-      lessons: 18,
-      progress: 0
+      duration: '4 weeks',
+      status: 'current',
+      lessons: 15
     },
     {
-      id: 3,
-      title: 'Backend Development',
-      description: 'Learn server-side programming and APIs',
-      status: 'locked' as const,
-      duration: '8 weeks',
-      lessons: 24,
-      progress: 0
-    }
-  ];
-
-  const learningStats = [
-    {
-      icon: BookOpen,
-      label: 'Modules Completed',
-      value: '1/3',
-      color: 'text-blue-600'
+      id: 4,
+      title: 'Node.js & Express',
+      description: 'Server-side development with Node.js',
+      duration: '3 weeks',
+      status: 'locked',
+      lessons: 10
     },
     {
-      icon: Clock,
-      label: 'Study Time',
-      value: '42 hrs',
-      color: 'text-emerald-600'
-    },
-    {
-      icon: Trophy,
-      label: 'Achievements',
-      value: '3',
-      color: 'text-purple-600'
-    },
-    {
-      icon: Target,
-      label: 'Current Streak',
-      value: '7 days',
-      color: 'text-orange-600'
-    }
-  ];
-
-  const weeklyGoals = [
-    { day: 'Mon', completed: true, lessons: 2 },
-    { day: 'Tue', completed: true, lessons: 1 },
-    { day: 'Wed', completed: false, lessons: 0 },
-    { day: 'Thu', completed: false, lessons: 0 },
-    { day: 'Fri', completed: false, lessons: 0 },
-    { day: 'Sat', completed: false, lessons: 0 },
-    { day: 'Sun', completed: false, lessons: 0 }
-  ];
-
-  const achievements = [
-    {
-      id: 1,
-      title: 'First Steps',
-      description: 'Complete your first lesson',
-      icon: Star,
-      earned: true,
-      date: '2 days ago'
-    },
-    {
-      id: 2,
-      title: 'Week Warrior',
-      description: 'Complete 7 consecutive days of learning',
-      icon: Calendar,
-      earned: true,
-      date: '1 day ago'
-    },
-    {
-      id: 3,
-      title: 'Module Master',
-      description: 'Complete your first learning module',
-      icon: Trophy,
-      earned: false,
-      date: null
+      id: 5,
+      title: 'Database Design',
+      description: 'Learn SQL and database management',
+      duration: '2 weeks',
+      status: 'locked',
+      lessons: 8
     }
   ];
 
   return (
-    <div className="space-y-12">
-      <PageTagline />
-      <LearningPathHeader />
+    <div className="space-y-8">
+      <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
       
-      {!hasCompletedAssessment ? (
-        <LearningPathEmptyState onTakeAssessment={handleTakeAssessment} />
-      ) : (
-        <div className="space-y-12">
-          <AssessmentResults 
-            assessmentResults={mockAssessmentResults}
-            onCreatePath={handleCreatePath}
-            onRetakeAssessment={handleRetakeAssessment}
-          />
-
-          {/* Learning Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {learningStats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <Card key={index} className="p-6 text-center border border-slate-200 hover:shadow-md transition-all shadow-sm">
-                  <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Icon className={`w-6 h-6 ${stat.color}`} />
-                  </div>
-                  <div className="text-2xl font-light text-slate-900 mb-2">{stat.value}</div>
-                  <div className="text-sm text-slate-600 font-light">{stat.label}</div>
-                </Card>
-              );
-            })}
+      {/* Beautiful Header */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-green-50/40 rounded-2xl p-8 shadow-xl border border-slate-100/50">
+        <div className="absolute inset-0 bg-gradient-to-r from-green-50/20 via-blue-50/20 to-purple-50/20"></div>
+        
+        <div className="relative text-center space-y-6">
+          <div className="flex justify-center items-center mb-4">
+            <div className="relative p-3 bg-gradient-to-r from-green-600 to-blue-700 rounded-xl shadow-lg">
+              <Target className="text-white text-3xl" />
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-green-400 to-blue-400 rounded-full animate-pulse"></div>
+            </div>
           </div>
+          
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-green-700 to-blue-800 bg-clip-text text-transparent leading-tight tracking-tight">
+            Learning Path
+          </h1>
+          
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            Personalized learning journeys powered by <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent font-semibold">AI intelligence</span>
+          </p>
 
-          <ProgressTracker 
-            totalLessons={54}
-            completedLessons={8}
-            currentStreak={7}
-            weeklyGoal={10}
-            weeklyProgress={3}
-          />
+          <div className="flex justify-center">
+            <div className="bg-gradient-to-r from-purple-100 to-blue-100 px-4 py-2 rounded-full border border-purple-200">
+              <span className="text-sm font-medium text-purple-700 flex items-center">
+                <Sparkles className="w-4 h-4 mr-2" />
+                AI Personalized
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          {/* Weekly Progress Chart */}
-          <Card className="p-8 shadow-sm border-slate-200">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
-                <BarChart3 className="w-6 h-6 text-blue-600" />
-                <h2 className="text-2xl font-light text-slate-900">This Week's Progress</h2>
+      {/* Learning Paths Overview */}
+      <div className="grid md:grid-cols-3 gap-6">
+        {learningPaths.map((path) => (
+          <Card 
+            key={path.id} 
+            className={`p-6 cursor-pointer transition-all duration-300 hover:shadow-lg ${
+              selectedPath === path.id ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+            }`}
+            onClick={() => setSelectedPath(path.id)}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className={`w-12 h-12 ${path.color} rounded-lg flex items-center justify-center`}>
+                <Target className="w-6 h-6 text-white" />
               </div>
-              <Badge variant="secondary" className="bg-blue-50 text-blue-800 font-light px-4 py-2">
-                3/10 lessons completed
+              <Badge variant={path.progress > 0 ? 'default' : 'secondary'}>
+                {path.difficulty}
               </Badge>
             </div>
             
-            <div className="grid grid-cols-7 gap-3">
-              {weeklyGoals.map((day, index) => (
-                <div key={index} className="text-center">
-                  <div className={`w-full h-16 mb-3 rounded-xl border-2 flex items-center justify-center font-light text-lg ${
-                    day.completed 
-                      ? 'bg-emerald-100 border-emerald-300 text-emerald-800' 
-                      : 'bg-slate-50 border-slate-200 text-slate-400'
-                  }`}>
-                    {day.lessons > 0 ? day.lessons : '-'}
-                  </div>
-                  <div className="text-sm text-slate-600 font-light">{day.day}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Learning Modules */}
-          {showModules && (
-            <div className="space-y-8">
-              <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-light text-slate-900">Your Learning Modules</h2>
-                <Badge variant="secondary" className="bg-blue-50 text-blue-800 font-light px-4 py-2">
-                  {mockAssessmentResults.recommendedPath}
-                </Badge>
-              </div>
-              
-              {mockModules.map((module) => (
-                <LearningPathModule key={module.id} module={module} />
-              ))}
-            </div>
-          )}
-
-          {/* AI Recommendations - Now with real AI-generated content */}
-          <Card className="p-8 bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200 shadow-sm">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
-                <Brain className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-light text-slate-900">AI Learning Recommendations</h3>
-                <p className="text-slate-600 font-light">Personalized suggestions based on your progress</p>
-              </div>
-            </div>
+            <h3 className="text-xl font-semibold mb-2">{path.title}</h3>
+            <p className="text-gray-600 mb-4">{path.description}</p>
             
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white/70 p-6 rounded-xl border border-white/20">
-                <div className="flex items-center gap-3 mb-3">
-                  <Zap className="w-5 h-5 text-orange-500" />
-                  <span className="font-medium text-slate-900">Focus Area</span>
-                  {loading && <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>}
-                </div>
-                <p className="text-sm text-slate-700 font-light leading-relaxed">{aiRecommendations.focusArea}</p>
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span>Progress</span>
+                <span>{path.progress}%</span>
               </div>
+              <Progress value={path.progress} className="h-2" />
               
-              <div className="bg-white/70 p-6 rounded-xl border border-white/20">
-                <div className="flex items-center gap-3 mb-3">
-                  <TrendingUp className="w-5 h-5 text-emerald-500" />
-                  <span className="font-medium text-slate-900">Next Steps</span>
-                  {loading && <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>}
-                </div>
-                <p className="text-sm text-slate-700 font-light leading-relaxed">{aiRecommendations.nextSteps}</p>
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>{path.modules} modules</span>
+                <span>{path.duration}</span>
               </div>
             </div>
           </Card>
+        ))}
+      </div>
 
-          <InspireMeSection />
-          <ExploreNewSection />
-
-          {/* Achievement Gallery */}
-          <Card className="p-10 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 shadow-sm">
-            <div className="space-y-8">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
-                  <Award className="w-8 h-8 text-purple-600" />
+      {/* Current Learning Path Details */}
+      {currentPath && (
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold">{currentPath.title} Path</h2>
+                <div className="flex items-center space-x-2">
+                  <Badge variant="outline" className="bg-purple-100 text-purple-700">
+                    <Sparkles className="w-3 h-3 mr-1" />
+                    AI Optimized
+                  </Badge>
                 </div>
-                <h3 className="text-3xl font-light text-slate-900">Achievement Gallery</h3>
-                <p className="text-slate-600 font-light max-w-2xl mx-auto leading-relaxed">
-                  Complete modules and challenges to unlock achievements and showcase your progress
-                </p>
               </div>
               
-              <div className="grid md:grid-cols-3 gap-6">
-                {achievements.map((achievement) => {
-                  const Icon = achievement.icon;
-                  return (
-                    <div key={achievement.id} className={`p-6 rounded-xl border-2 transition-all ${
-                      achievement.earned 
-                        ? 'bg-white border-purple-200 shadow-sm' 
-                        : 'bg-slate-50 border-slate-200 opacity-60'
-                    }`}>
-                      <div className="text-center space-y-4">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto ${
-                          achievement.earned ? 'bg-purple-100' : 'bg-slate-200'
+              <div className="space-y-4">
+                {modules.map((module) => (
+                  <div 
+                    key={module.id}
+                    className={`p-4 rounded-lg border-2 transition-all ${
+                      module.status === 'completed' 
+                        ? 'border-green-200 bg-green-50' 
+                        : module.status === 'current'
+                        ? 'border-blue-200 bg-blue-50'
+                        : 'border-gray-200 bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                          module.status === 'completed' 
+                            ? 'bg-green-500 text-white' 
+                            : module.status === 'current'
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-gray-300 text-gray-600'
                         }`}>
-                          <Icon className={`w-6 h-6 ${
-                            achievement.earned ? 'text-purple-600' : 'text-slate-400'
-                          }`} />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-slate-900 mb-2">{achievement.title}</h4>
-                          <p className="text-sm text-slate-600 font-light leading-relaxed">{achievement.description}</p>
-                          {achievement.earned && achievement.date && (
-                            <p className="text-xs text-purple-600 mt-3 font-light">Earned {achievement.date}</p>
+                          {module.status === 'completed' ? (
+                            <CheckCircle className="w-5 h-5" />
+                          ) : module.status === 'current' ? (
+                            <Play className="w-5 h-5" />
+                          ) : (
+                            <Book className="w-5 h-5" />
                           )}
                         </div>
-                        {achievement.earned && (
-                          <CheckCircle className="w-5 h-5 text-emerald-500 mx-auto" />
-                        )}
+                        
+                        <div>
+                          <h3 className="font-semibold">{module.title}</h3>
+                          <p className="text-gray-600 text-sm">{module.description}</p>
+                          <div className="flex items-center space-x-4 mt-1 text-xs text-gray-500">
+                            <span className="flex items-center">
+                              <Clock className="w-3 h-3 mr-1" />
+                              {module.duration}
+                            </span>
+                            <span className="flex items-center">
+                              <Book className="w-3 h-3 mr-1" />
+                              {module.lessons} lessons
+                            </span>
+                          </div>
+                        </div>
                       </div>
+                      
+                      <Button 
+                        size="sm" 
+                        variant={module.status === 'locked' ? 'outline' : 'default'}
+                        disabled={module.status === 'locked'}
+                      >
+                        {module.status === 'completed' ? 'Review' : 
+                         module.status === 'current' ? 'Continue' : 'Start'}
+                      </Button>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4 flex items-center">
+                <Trophy className="w-5 h-5 mr-2 text-yellow-500" />
+                Your Progress
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>Overall Progress</span>
+                    <span>{currentPath.progress}%</span>
+                  </div>
+                  <Progress value={currentPath.progress} className="h-3" />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div className="p-3 bg-green-50 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">2</div>
+                    <div className="text-sm text-green-600">Completed</div>
+                  </div>
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">1</div>
+                    <div className="text-sm text-blue-600">In Progress</div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4 flex items-center">
+                <Brain className="w-5 h-5 mr-2 text-purple-600" />
+                AI Insights
+              </h3>
+              <div className="space-y-3">
+                <div className="p-3 bg-purple-50 rounded-lg">
+                  <p className="text-sm text-purple-700">
+                    You're progressing 20% faster than average learners in this path!
+                  </p>
+                </div>
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-700">
+                    Focus on JavaScript practice exercises to strengthen your foundation.
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4 flex items-center">
+                <Lightbulb className="w-5 h-5 mr-2 text-yellow-500" />
+                Recommended
+              </h3>
+              <div className="space-y-3">
+                <Button variant="outline" className="w-full justify-start">
+                  <Star className="w-4 h-4 mr-2" />
+                  Practice Coding
+                </Button>
+                <Button variant="outline" className="w-full justify-start">
+                  <Book className="w-4 h-4 mr-2" />
+                  Join Study Group
+                </Button>
+              </div>
+            </Card>
+          </div>
         </div>
       )}
+
+      {/* Call to Action */}
+      <CallToAction
+        title="Ready to Reverse Engineer a Resume for a Desired Role?"
+        description="Take your career to the next level with our AI-powered resume builder that creates the perfect resume for your target position."
+        primaryAction={{
+          label: "Start Here",
+          onClick: () => navigate('/career-tools')
+        }}
+        secondaryAction={{
+          label: "Continue Learning",
+          onClick: () => console.log('Continue learning')
+        }}
+      />
     </div>
   );
 };

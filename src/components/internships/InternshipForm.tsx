@@ -1,19 +1,20 @@
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { CheckCircle, ArrowRight, ArrowLeft, Save } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import PersonalInfoSection from './PersonalInfoSection';
 import EducationSection from './EducationSection';
 import SkillsSection from './SkillsSection';
 import ExperienceSection from './ExperienceSection';
-import CertificationsSection from './CertificationsSection';
 import PreferencesSection from './PreferencesSection';
 import AdditionalInfoSection from './AdditionalInfoSection';
-import SubNavigation from '@/components/common/SubNavigation';
+import CertificationsSection from './CertificationsSection';
+import AvailabilitySection from './AvailabilitySection';
+import FileUploadSection from './FileUploadSection';
+import { Sparkles } from 'lucide-react';
 
 const InternshipForm: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState(0);
+  const [activeSection, setActiveSection] = useState('personal');
   const [formData, setFormData] = useState({
     // Personal Info
     fullName: '',
@@ -21,77 +22,67 @@ const InternshipForm: React.FC = () => {
     phone: '',
     currentLocation: '',
     country: '',
+    linkedin: '',
+    discord: '',
+    telegram: '',
+    medium: '',
+    substack: '',
+    notion: '',
+    website: '',
     
     // Education
     highestEducation: '',
     college: '',
     expectedGraduation: '',
+    gpa: '',
     
     // Skills
     selectedSkills: [],
-    customSkills: '',
     
     // Experience
-    projectsList: [''],
-    achievementsList: [''],
-    hackathonsList: [''],
-    extracurricularsList: [''],
-    github: '',
-    leetcode: '',
-    kaggle: '',
+    hasWorkExperience: false,
+    workExperience: [],
+    
+    // Preferences
+    preferredInternshipTypes: [],
+    preferredIndustries: [],
+    preferredLocations: [],
+    
+    // Additional Info
+    portfolioUrl: '',
+    githubUrl: '',
+    additionalInfo: '',
     
     // Certifications
     certifications: [],
     
-    // Previous Experience
-    previousInternships: '',
+    // Availability
+    availableStartDate: '',
+    duration: '',
+    hoursPerWeek: '',
     
-    // Preferences
-    preferredIndustry: '',
-    preferredJobArea: '',
-    preferredLocation: '',
-    workPreference: '',
+    // Files
+    resume: null,
+    coverLetter: null,
+    transcript: null,
+    portfolio: null,
     
-    // Additional Info
-    openToAI: false,
-    openToWeb3: false,
-    openToRelocation: false,
-    openToShortProjects: false,
-    openToOtherOpportunities: false,
-    willWorkProBono: '',
-    hoursPerDay: '',
-    specialCircumstances: '',
-    coverLetter: '',
-    resumeUrl: '',
+    // Social Media
+    socialMediaProfiles: {
+      linkedin: '',
+      discord: '',
+      telegram: '',
+      medium: '',
+      substack: '',
+      notion: ''
+    },
+    
+    // Career Preferences
+    careerGoals: '',
+    preferredMentorshipStyle: '',
+    learningObjectives: [],
     projectsShowcaseUrl: ''
   });
-
-  // Static data arrays
-  const countries = [
-    'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
-    'India', 'Singapore', 'Japan', 'South Korea', 'Netherlands', 'Sweden', 'Other'
-  ];
-
-  const educationLevels = [
-    'High School', 'Associate Degree', 'Bachelor\'s Degree', 'Master\'s Degree', 'PhD', 'Other'
-  ];
-
-  const availableSkills = [
-    'JavaScript', 'Python', 'React', 'Node.js', 'Java', 'C++', 'SQL', 'MongoDB',
-    'AWS', 'Docker', 'Git', 'HTML/CSS', 'TypeScript', 'Vue.js', 'Angular',
-    'Django', 'Flask', 'Spring Boot', 'Machine Learning', 'Data Science',
-    'UI/UX Design', 'Figma', 'Photoshop', 'Project Management', 'Agile'
-  ];
-
-  const steps = [
-    { id: 'personal', label: 'Personal Info', completed: false },
-    { id: 'education', label: 'Education', completed: false },
-    { id: 'skills', label: 'Skills', completed: false },
-    { id: 'experience', label: 'Experience & Achievements', completed: false },
-    { id: 'certifications', label: 'Certifications', completed: false },
-    { id: 'preferences', label: 'Preferences', completed: false },
-    { id: 'additional', label: 'Additional Info', completed: false }
-  ];
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
@@ -100,35 +91,34 @@ const InternshipForm: React.FC = () => {
     }));
   };
 
-  const handleSkillToggle = (skill: string) => {
-    setFormData(prev => ({
-      ...prev,
-      selectedSkills: prev.selectedSkills.includes(skill)
-        ? prev.selectedSkills.filter(s => s !== skill)
-        : [...prev.selectedSkills, skill]
-    }));
+  const sections = [
+    { id: 'personal', label: 'Personal Info', completed: false },
+    { id: 'education', label: 'Education', completed: false },
+    { id: 'skills', label: 'Skills', completed: false },
+    { id: 'experience', label: 'Experience', completed: false },
+    { id: 'achievements', label: 'Achievements', completed: false },
+    { id: 'certifications', label: 'Certifications', completed: false },
+    { id: 'preferences', label: 'Preferences', completed: false },
+    { id: 'additional', label: 'Additional Info', completed: false },
+    { id: 'availability', label: 'Availability', completed: false },
+    { id: 'files', label: 'Files', completed: false }
+  ];
+
+  const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 'Other'];
+  const educationLevels = ['High School', 'Associate Degree', 'Bachelor\'s Degree', 'Master\'s Degree', 'PhD', 'Other'];
+  const availableSkills = ['JavaScript', 'Python', 'React', 'Node.js', 'Java', 'C++', 'SQL', 'Machine Learning', 'Data Science', 'UI/UX Design'];
+
+  const onSkillToggle = (skill: string) => {
+    const currentSkills = formData.selectedSkills;
+    const updatedSkills = currentSkills.includes(skill)
+      ? currentSkills.filter(s => s !== skill)
+      : [...currentSkills, skill];
+    handleInputChange('selectedSkills', updatedSkills);
   };
 
-  const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  const handlePrevious = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const handleSubmit = () => {
-    console.log('Submitting internship application:', formData);
-    // Here you would submit to your backend
-  };
-
-  const renderCurrentSection = () => {
-    switch (currentStep) {
-      case 0:
+  const renderSection = () => {
+    switch (activeSection) {
+      case 'personal':
         return (
           <PersonalInfoSection 
             formData={formData} 
@@ -136,7 +126,7 @@ const InternshipForm: React.FC = () => {
             countries={countries}
           />
         );
-      case 1:
+      case 'education':
         return (
           <EducationSection 
             formData={formData} 
@@ -144,91 +134,99 @@ const InternshipForm: React.FC = () => {
             educationLevels={educationLevels}
           />
         );
-      case 2:
+      case 'skills':
         return (
           <SkillsSection 
             formData={formData} 
             onInputChange={handleInputChange}
-            onSkillToggle={handleSkillToggle}
+            onSkillToggle={onSkillToggle}
             availableSkills={availableSkills}
           />
         );
-      case 3:
+      case 'experience':
         return <ExperienceSection formData={formData} onInputChange={handleInputChange} />;
-      case 4:
+      case 'certifications':
         return <CertificationsSection formData={formData} onInputChange={handleInputChange} />;
-      case 5:
+      case 'preferences':
         return <PreferencesSection formData={formData} onInputChange={handleInputChange} />;
-      case 6:
+      case 'additional':
         return <AdditionalInfoSection formData={formData} onInputChange={handleInputChange} />;
+      case 'availability':
+        return <AvailabilitySection formData={formData} onInputChange={handleInputChange} />;
+      case 'files':
+        return <FileUploadSection formData={formData} onInputChange={handleInputChange} />;
       default:
-        return null;
+        return <div>Select a section</div>;
     }
   };
 
   return (
-    <div className="space-y-8">
-      <SubNavigation 
-        items={steps}
-        activeItem={steps[currentStep].id}
-        onItemSelect={(itemId) => {
-          const stepIndex = steps.findIndex(step => step.id === itemId);
-          if (stepIndex !== -1) {
-            setCurrentStep(stepIndex);
-          }
-        }}
-      />
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Enhanced Sub-navigation */}
+      <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+        <div className="flex flex-wrap gap-2">
+          {sections.map((section) => (
+            <Button
+              key={section.id}
+              variant={activeSection === section.id ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveSection(section.id)}
+              className={`relative ${
+                activeSection === section.id 
+                  ? "bg-blue-600 text-white" 
+                  : "border-blue-200 text-blue-700 hover:bg-blue-50"
+              }`}
+            >
+              {section.label}
+              {section.completed && (
+                <div className="ml-2 bg-green-100 text-green-700 text-xs px-1 rounded">
+                  ✓
+                </div>
+              )}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* AI Feature Highlight */}
+      <div className="bg-gradient-to-r from-purple-100 to-blue-100 p-4 rounded-lg border border-purple-200">
+        <div className="flex items-center justify-center">
+          <Sparkles className="w-5 h-5 text-purple-600 mr-2" />
+          <span className="text-purple-700 font-medium">AI-Powered Application Assistance</span>
+        </div>
+      </div>
 
       <Card className="p-8">
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold text-gray-900">
-              {steps[currentStep].label}
-            </h2>
-            <span className="text-sm text-gray-500">
-              Step {currentStep + 1} of {steps.length}
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {renderCurrentSection()}
-
-        <div className="flex justify-between mt-8">
-          <Button
-            variant="outline"
-            onClick={handlePrevious}
-            disabled={currentStep === 0}
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Previous
-          </Button>
-
-          <div className="flex gap-4">
-            <Button variant="outline">
-              <Save className="w-4 h-4 mr-2" />
-              Save Draft
-            </Button>
-            
-            {currentStep === steps.length - 1 ? (
-              <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
-                <CheckCircle className="w-4 h-4 mr-2" />
-                Submit Application
-              </Button>
-            ) : (
-              <Button onClick={handleNext}>
-                Next
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            )}
-          </div>
-        </div>
+        {renderSection()}
       </Card>
+
+      {/* Navigation buttons */}
+      <div className="flex justify-between">
+        <Button 
+          variant="outline" 
+          onClick={() => {
+            const currentIndex = sections.findIndex(s => s.id === activeSection);
+            if (currentIndex > 0) {
+              setActiveSection(sections[currentIndex - 1].id);
+            }
+          }}
+          disabled={activeSection === 'personal'}
+        >
+          Previous
+        </Button>
+        
+        <Button 
+          onClick={() => {
+            const currentIndex = sections.findIndex(s => s.id === activeSection);
+            if (currentIndex < sections.length - 1) {
+              setActiveSection(sections[currentIndex + 1].id);
+            }
+          }}
+          disabled={activeSection === 'files'}
+        >
+          Next
+        </Button>
+      </div>
     </div>
   );
 };

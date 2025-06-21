@@ -16,13 +16,19 @@ import {
   Globe,
   Save,
   Eye,
-  EyeOff
+  EyeOff,
+  Upload,
+  Crown,
+  UserPlus,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import CallToAction from '@/components/common/CallToAction';
+import YourTalentLogo from '@/components/common/YourTalentLogo';
 
 const Settings = () => {
   const [showPasswords, setShowPasswords] = useState<{[key: string]: boolean}>({});
+  const [profileImage, setProfileImage] = useState<string | null>(null);
   const [apiKeys, setApiKeys] = useState({
     openai: '',
     anthropic: '',
@@ -34,7 +40,12 @@ const Settings = () => {
     gemini: '',
     deepseek: '',
     huggingface: '',
-    openrouter: ''
+    openrouter: '',
+    perplexity: '',
+    cohere: '',
+    together: '',
+    fireworks: '',
+    replicate: ''
   });
 
   const breadcrumbItems = [
@@ -55,6 +66,17 @@ const Settings = () => {
     // Here you would save to your backend/Supabase secrets
   };
 
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setProfileImage(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const apiSections = [
     {
       title: "AI & Language Models",
@@ -65,7 +87,12 @@ const Settings = () => {
         { key: 'gemini', label: 'Google Gemini API Key', placeholder: 'AI...', description: 'For Google AI features and analysis' },
         { key: 'deepseek', label: 'DeepSeek API Key', placeholder: 'sk-...', description: 'For advanced AI reasoning and code assistance' },
         { key: 'openrouter', label: 'OpenRouter API Key', placeholder: 'sk-or-...', description: 'For accessing multiple AI models through one API' },
-        { key: 'huggingface', label: 'Hugging Face API Key', placeholder: 'hf_...', description: 'For accessing Hugging Face models and datasets' }
+        { key: 'huggingface', label: 'Hugging Face API Key', placeholder: 'hf_...', description: 'For accessing Hugging Face models and datasets' },
+        { key: 'perplexity', label: 'Perplexity API Key', placeholder: 'pplx-...', description: 'For web search and real-time information' },
+        { key: 'cohere', label: 'Cohere API Key', placeholder: 'co-...', description: 'For natural language processing and embeddings' },
+        { key: 'together', label: 'Together AI API Key', placeholder: 'tog-...', description: 'For distributed AI model inference' },
+        { key: 'fireworks', label: 'Fireworks AI API Key', placeholder: 'fw-...', description: 'For fast AI model inference' },
+        { key: 'replicate', label: 'Replicate API Key', placeholder: 'r8_...', description: 'For running AI models in the cloud' }
       ]
     },
     {
@@ -91,18 +118,37 @@ const Settings = () => {
     <div className="space-y-8">
       <BreadcrumbNav items={breadcrumbItems} showBackButton={false} />
       
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold text-gray-900">Settings</h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          Manage your account preferences, security settings, and API configurations
-        </p>
+      {/* Beautiful Header */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-gray-50/40 rounded-2xl p-8 shadow-xl border border-slate-100/50">
+        <div className="absolute inset-0 bg-gradient-to-r from-gray-50/20 via-blue-50/20 to-purple-50/20"></div>
+        
+        <div className="relative text-center space-y-6">
+          <div className="flex justify-center items-center mb-4">
+            <div className="relative p-3 bg-gradient-to-r from-gray-600 to-blue-700 rounded-xl shadow-lg">
+              <SettingsIcon className="text-white text-3xl" />
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-gray-400 to-blue-400 rounded-full animate-pulse"></div>
+            </div>
+          </div>
+          
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-gray-700 to-blue-800 bg-clip-text text-transparent leading-tight tracking-tight">
+            Settings
+          </h1>
+          
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            Manage your account preferences, security settings, and API configurations
+          </p>
+        </div>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="profile">
             <User className="w-4 h-4 mr-2" />
             Profile
+          </TabsTrigger>
+          <TabsTrigger value="account">
+            <UserPlus className="w-4 h-4 mr-2" />
+            Account
           </TabsTrigger>
           <TabsTrigger value="security">
             <Shield className="w-4 h-4 mr-2" />
@@ -125,6 +171,37 @@ const Settings = () => {
         <TabsContent value="profile" className="space-y-6">
           <Card className="p-6">
             <h3 className="text-lg font-semibold mb-4">Profile Information</h3>
+            
+            {/* Avatar Upload */}
+            <div className="flex items-center space-x-6 mb-6">
+              <div className="relative">
+                {profileImage ? (
+                  <img src={profileImage} alt="Profile" className="w-20 h-20 rounded-full object-cover" />
+                ) : (
+                  <div className="w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                    <User className="w-8 h-8 text-white" />
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  id="avatar-upload"
+                />
+                <label
+                  htmlFor="avatar-upload"
+                  className="absolute -bottom-2 -right-2 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 transition-colors"
+                >
+                  <Upload className="w-4 h-4" />
+                </label>
+              </div>
+              <div>
+                <h4 className="font-medium">Upload Avatar</h4>
+                <p className="text-sm text-gray-600">Click the upload button to change your profile picture</p>
+              </div>
+            </div>
+
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <Label htmlFor="firstName">First Name</Label>
@@ -153,6 +230,41 @@ const Settings = () => {
             </Button>
           </Card>
         </TabsContent>
+
+        <TabsContent value="account" className="space-y-6">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4 flex items-center">
+              <Crown className="w-5 h-5 mr-2 text-purple-600" />
+              Account Type & Registration
+            </h3>
+            
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card className="p-4 border-2 border-blue-200 bg-blue-50">
+                <h4 className="font-semibold text-blue-800">User Account</h4>
+                <p className="text-sm text-blue-600 mt-2">Access career tools, job search, and learning resources</p>
+                <Button className="w-full mt-4 bg-blue-600">
+                  Current Account
+                </Button>
+              </Card>
+              
+              <Card className="p-4 border-2 border-purple-200 bg-purple-50">
+                <h4 className="font-semibold text-purple-800">Recruiter Account</h4>
+                <p className="text-sm text-purple-600 mt-2">Post jobs, search candidates, and manage hiring</p>
+                <Button variant="outline" className="w-full mt-4 border-purple-300 text-purple-600">
+                  Switch to Recruiter
+                </Button>
+              </Card>
+              
+              <Card className="p-4 border-2 border-red-200 bg-red-50">
+                <h4 className="font-semibold text-red-800">Admin Account</h4>
+                <p className="text-sm text-red-600 mt-2">Manage platform, users, and content</p>
+                <Button variant="outline" className="w-full mt-4 border-red-300 text-red-600">
+                  Admin Access
+                </Button>
+              </Card>
+            </div>
+          </Card>
+        </TabContent>
 
         <TabsContent value="security" className="space-y-6">
           <Card className="p-6">
@@ -254,7 +366,9 @@ const Settings = () => {
                 { title: 'Job Alerts', description: 'Get notified about new job opportunities' },
                 { title: 'Application Updates', description: 'Updates on your job applications' },
                 { title: 'Community Activity', description: 'Notifications from community interactions' },
-                { title: 'Learning Progress', description: 'Updates on your learning milestones' }
+                { title: 'Learning Progress', description: 'Updates on your learning milestones' },
+                { title: 'AI Insights', description: 'Weekly AI-powered career insights' },
+                { title: 'Platform Updates', description: 'News about new features and updates' }
               ].map((item, index) => (
                 <div key={index} className="flex items-center justify-between">
                   <div>
@@ -285,6 +399,13 @@ const Settings = () => {
                   <p className="text-sm text-gray-600">Use compact layout for lists</p>
                 </div>
                 <Switch />
+              </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium">AI Features</p>
+                  <p className="text-sm text-gray-600">Enable AI-powered suggestions and insights</p>
+                </div>
+                <Switch defaultChecked />
               </div>
               <div>
                 <Label htmlFor="language">Language</Label>

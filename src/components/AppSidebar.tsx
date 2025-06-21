@@ -15,11 +15,13 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarRail,
+  SidebarHeader,
 } from "@/components/ui/sidebar"
 import { useNavigate, useLocation } from "react-router-dom"
 import { SidebarUserSection } from "./sidebar/SidebarUserSection"
 import SidebarNewsFeed from "./sidebar/SidebarNewsFeed"
 import { SidebarNewsletter } from "./sidebar/SidebarNewsletter"
+import YourTalentLogo from "./common/YourTalentLogo"
 import { useState } from "react"
 
 const items = [
@@ -128,6 +130,10 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
+      <SidebarHeader className="p-4 border-b border-gray-200">
+        <YourTalentLogo variant="compact" size="md" />
+      </SidebarHeader>
+      
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Platform</SidebarGroupLabel>

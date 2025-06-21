@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { User } from 'lucide-react';
+import { User, Globe, MessageSquare, Edit3, FileText, Link as LinkIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -77,14 +77,103 @@ const PersonalInfoSection: React.FC<PersonalInfoSectionProps> = ({ data, onUpdat
           />
         </div>
         <div>
-          <Label htmlFor="linkedin" className="text-sm font-medium text-gray-700">LinkedIn</Label>
+          <Label htmlFor="website" className="text-sm font-medium text-gray-700">Website</Label>
           <Input
-            id="linkedin"
-            value={data.linkedin || ''}
-            onChange={(e) => handleChange('linkedin', e.target.value)}
+            id="website"
+            value={data.website || ''}
+            onChange={(e) => handleChange('website', e.target.value)}
             className="mt-1"
-            placeholder="linkedin.com/in/johndoe"
+            placeholder="www.johndoe.com"
           />
+        </div>
+      </div>
+
+      {/* Social Media Section */}
+      <div className="space-y-4">
+        <h4 className="text-lg font-semibold text-gray-900 flex items-center">
+          <Globe className="w-5 h-5 mr-2 text-blue-600" />
+          Social Media & Professional Links
+        </h4>
+        
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <Label htmlFor="linkedin" className="text-sm font-medium text-gray-700 flex items-center">
+              <LinkIcon className="w-4 h-4 mr-1" />
+              LinkedIn
+            </Label>
+            <Input
+              id="linkedin"
+              value={data.linkedin || ''}
+              onChange={(e) => handleChange('linkedin', e.target.value)}
+              className="mt-1"
+              placeholder="linkedin.com/in/johndoe"
+            />
+          </div>
+          <div>
+            <Label htmlFor="discord" className="text-sm font-medium text-gray-700 flex items-center">
+              <MessageSquare className="w-4 h-4 mr-1" />
+              Discord
+            </Label>
+            <Input
+              id="discord"
+              value={data.discord || ''}
+              onChange={(e) => handleChange('discord', e.target.value)}
+              className="mt-1"
+              placeholder="johndoe#1234"
+            />
+          </div>
+          <div>
+            <Label htmlFor="telegram" className="text-sm font-medium text-gray-700 flex items-center">
+              <MessageSquare className="w-4 h-4 mr-1" />
+              Telegram
+            </Label>
+            <Input
+              id="telegram"
+              value={data.telegram || ''}
+              onChange={(e) => handleChange('telegram', e.target.value)}
+              className="mt-1"
+              placeholder="@johndoe"
+            />
+          </div>
+          <div>
+            <Label htmlFor="medium" className="text-sm font-medium text-gray-700 flex items-center">
+              <Edit3 className="w-4 h-4 mr-1" />
+              Medium
+            </Label>
+            <Input
+              id="medium"
+              value={data.medium || ''}
+              onChange={(e) => handleChange('medium', e.target.value)}
+              className="mt-1"
+              placeholder="medium.com/@johndoe"
+            />
+          </div>
+          <div>
+            <Label htmlFor="substack" className="text-sm font-medium text-gray-700 flex items-center">
+              <FileText className="w-4 h-4 mr-1" />
+              Substack
+            </Label>
+            <Input
+              id="substack"
+              value={data.substack || ''}
+              onChange={(e) => handleChange('substack', e.target.value)}
+              className="mt-1"
+              placeholder="johndoe.substack.com"
+            />
+          </div>
+          <div>
+            <Label htmlFor="notion" className="text-sm font-medium text-gray-700 flex items-center">
+              <FileText className="w-4 h-4 mr-1" />
+              Notion
+            </Label>
+            <Input
+              id="notion"
+              value={data.notion || ''}
+              onChange={(e) => handleChange('notion', e.target.value)}
+              className="mt-1"
+              placeholder="notion.so/johndoe"
+            />
+          </div>
         </div>
       </div>
 
