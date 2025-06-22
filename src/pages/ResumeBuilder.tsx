@@ -11,11 +11,15 @@ const ResumeBuilder: React.FC = () => {
     { label: 'Resume Builder', current: true }
   ];
 
+  const handleNext = () => {
+    console.log('Proceeding to next step');
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
         <BreadcrumbNav items={breadcrumbItems} />
-        <ResumeBuilderWelcome />
+        <ResumeBuilderWelcome onNext={handleNext} />
       </div>
     </AppLayout>
   );

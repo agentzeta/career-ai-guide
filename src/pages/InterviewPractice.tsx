@@ -12,12 +12,16 @@ const InterviewPractice: React.FC = () => {
     { label: 'Interview Practice', current: true }
   ];
 
+  const handleModeSelect = (mode: string) => {
+    console.log('Selected mode:', mode);
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
         <BreadcrumbNav items={breadcrumbItems} />
         <InterviewPracticeHeader />
-        <InterviewModeSelection />
+        <InterviewModeSelection onModeSelect={handleModeSelect} />
       </div>
     </AppLayout>
   );
