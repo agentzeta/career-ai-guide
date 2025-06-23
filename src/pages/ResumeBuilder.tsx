@@ -13,7 +13,7 @@ import {
   Plus, 
   Trash2,
   Save,
-  Template,
+  Layout,
   User,
   Briefcase,
   GraduationCap,
@@ -77,6 +77,27 @@ const ResumeBuilder = () => {
   const updateExperience = (id: number, field: string, value: any) => {
     setExperiences(experiences.map(exp => 
       exp.id === id ? { ...exp, [field]: value } : exp
+    ));
+  };
+
+  const addEducation = () => {
+    setEducation([...education, {
+      id: Date.now(),
+      degree: '',
+      institution: '',
+      location: '',
+      graduationDate: '',
+      gpa: ''
+    }]);
+  };
+
+  const removeEducation = (id: number) => {
+    setEducation(education.filter(edu => edu.id !== id));
+  };
+
+  const updateEducation = (id: number, field: string, value: string) => {
+    setEducation(education.map(edu => 
+      edu.id === id ? { ...edu, [field]: value } : edu
     ));
   };
 
@@ -237,29 +258,47 @@ const ResumeBuilder = () => {
             
             <TabsContent value="education" className="space-y-4">
               <Card className="p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <GraduationCap className="w-5 h-5 text-blue-600" />
-                  <h3 className="text-lg font-semibold">Education</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-2">
+                    <GraduationCap className="w-5 h-5 text-blue-600" />
+                    <h3 className="text-lg font-semibold">Education</h3>
+                  </div>
+                  <Button onClick={addEducation} size="sm">
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Education
+                  </Button>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {education.map((edu, index) => (
-                    <div key={edu.id} className="space-y-4">
+                    <div key={edu.id} className="border-l-2 border-green-200 pl-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Education {index + 1}</span>
+                        {education.length > 1 && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => removeEducation(edu.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
                       <div className="grid gap-4">
                         <Input
                           placeholder="Degree/Certification"
                           value={edu.degree}
-                          onChange={(e) => setEducation(education.map(e => 
-                            e.id === edu.id ? {...e, degree: e.target.value} : e
-                          ))}
+                          onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
                         />
                         <div className="grid md:grid-cols-2 gap-4">
                           <Input
                             placeholder="Institution"
                             value={edu.institution}
+                            onChange={(e) => updateEducation(edu.id, 'institution', e.target.value)}
                           />
                           <Input
                             placeholder="Location"
                             value={edu.location}
+                            onChange={(e) => updateEducation(edu.id, 'location', e.target.value)}
                           />
                         </div>
                         <div className="grid md:grid-cols-2 gap-4">
@@ -267,10 +306,12 @@ const ResumeBuilder = () => {
                             placeholder="Graduation Date"
                             type="date"
                             value={edu.graduationDate}
+                            onChange={(e) => updateEducation(edu.id, 'graduationDate', e.target.value)}
                           />
                           <Input
                             placeholder="GPA (optional)"
                             value={edu.gpa}
+                            onChange={(e) => updateEducation(edu.id, 'gpa', e.target.value)}
                           />
                         </div>
                       </div>
@@ -326,7 +367,7 @@ const ResumeBuilder = () => {
                   Preview
                 </Button>
                 <Button variant="outline" size="sm">
-                  <Template className="w-4 h-4 mr-1" />
+                  <Layout className="w-4 h-4 mr-1" />
                   Templates
                 </Button>
                 <Button size="sm">
@@ -371,6 +412,29 @@ const ResumeBuilder = () => {
                           {exp.description && (
                             <p className="text-sm text-gray-700 mt-2">{exp.description}</p>
                           )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Education */}
+                {education.some(edu => edu.degree || edu.institution) && (
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900 mb-3">Education</h2>
+                    <div className="space-y-4">
+                      {education.filter(edu => edu.degree || edu.institution).map((edu) => (
+                        <div key={edu.id}>
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <h3 className="font-medium">{edu.degree || 'Degree'}</h3>
+                              <p className="text-gray-600">{edu.institution || 'Institution'}</p>
+                            </div>
+                            <div className="text-right text-sm text-gray-500">
+                              <div>{edu.location}</div>
+                              <div>{edu.graduationDate}</div>
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
