@@ -5,8 +5,15 @@ import { AppSidebar } from './AppSidebar';
 import YourTalentLogo from './common/YourTalentLogo';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Settings, User, LogOut } from 'lucide-react';
+import { Settings, User, LogOut, HelpCircle, FileText, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -29,34 +36,49 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               </div>
               
               <div className="flex items-center space-x-4">
-                <Link to="/terms-conditions" className="text-sm text-gray-600 hover:text-gray-900">
-                  Terms & Conditions
-                </Link>
-                <Link to="/help-support" className="text-sm text-gray-600 hover:text-gray-900">
-                  Help & Support
-                </Link>
-                
-                {user ? (
-                  <div className="flex items-center space-x-2">
-                    <Button variant="ghost" size="sm" asChild>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="flex items-center space-x-2">
+                      <User className="w-4 h-4" />
+                      <span>Account</span>
+                      <ChevronDown className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem asChild>
                       <Link to="/settings">
                         <Settings className="w-4 h-4 mr-2" />
                         Settings
                       </Link>
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={signOut}>
-                      <LogOut className="w-4 h-4 mr-2" />
-                      Sign Out
-                    </Button>
-                  </div>
-                ) : (
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to="/auth">
-                      <User className="w-4 h-4 mr-2" />
-                      Sign In
-                    </Link>
-                  </Button>
-                )}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/help-support">
+                        <HelpCircle className="w-4 h-4 mr-2" />
+                        Help & Support
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/terms-conditions">
+                        <FileText className="w-4 h-4 mr-2" />
+                        Terms & Conditions
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {user ? (
+                      <DropdownMenuItem onClick={signOut}>
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Sign Out
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <Link to="/auth">
+                          <User className="w-4 h-4 mr-2" />
+                          Sign In
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </header>
