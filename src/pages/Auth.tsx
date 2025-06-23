@@ -1,305 +1,301 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Card } from '@/components/ui/card';
+import { Navigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { signUpSchema, signInSchema, sanitizeContent } from '@/lib/validation';
-import { useSecurityContext } from '@/contexts/SecurityContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useEnhancedAuth } from '@/contexts/EnhancedAuthContext';
+import { useSecureInput } from '@/hooks/useSecureInput';
+import YourTalentLogo from '@/components/common/YourTalentLogo';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [attemptCount, setAttemptCount] = useState(0);
+  const { user, secureSignIn, secureSignUp, loading, isBlocked, blockTimeRemaining } = useEnhancedAuth();
+  const { validateInput, isFormValid } = useSecureInput();
   
-  const { signIn, signUp, user } = useAuth();
-  const { toast } = useToast();
-  const navigate = useNavigate();
-  const { reportSecurityIssue } = useSecurityContext();
+  const [signInData, setSignInData] = useState({ email: '', password: '' });
+  const [signUpData, setSignUpData] = useState({ 
+    email: '', 
+    password: '', 
+    confirmPassword: '', 
+    fullName: '',
+    role: 'user'
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Redirect authenticated users
-  useEffect(() => {
-    if (user) {
-      navigate('/dashboard');
-    }
-  }, [user, navigate]);
+  // Redirect if already authenticated
+  if (user && !loading) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
-  // Rate limiting for auth attempts
-  useEffect(() => {
-    if (attemptCount > 5) {
-      reportSecurityIssue('excessive_auth_attempts', { count: attemptCount });
-      toast({
-        title: "Too many attempts",
-        description: "Please wait before trying again.",
-        variant: "destructive"
-      });
-    }
-  }, [attemptCount, reportSecurityIssue, toast]);
-
-  const validateForm = () => {
-    // Reset previous errors
-    setErrors({});
-    
-    const formData = isLogin 
-      ? { email: email.trim(), password }
-      : { 
-          email: email.trim(), 
-          password, 
-          fullName: sanitizeContent(fullName.trim()) 
-        };
-    
-    const schema = isLogin ? signInSchema : signUpSchema;
-    const result = schema.safeParse(formData);
-    
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((error) => {
-        if (error.path[0]) {
-          fieldErrors[error.path[0] as string] = error.message;
-        }
-      });
-      setErrors(fieldErrors);
-      
-      // Report validation failures for security monitoring
-      reportSecurityIssue('validation_failure', { 
-        errors: result.error.errors,
-        formType: isLogin ? 'login' : 'signup'
-      });
-      
-      return false;
-    }
-    
-    return true;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Rate limiting check
-    if (attemptCount > 5) {
+    setError('');
+    setIsSubmitting(true);
+
+    // Validate inputs
+    const emailValidation = validateInput('email', signInData.email, 'email');
+    const passwordValidation = validateInput('password', signInData.password);
+
+    if (!emailValidation.isValid || !passwordValidation.isValid) {
+      setIsSubmitting(false);
       return;
     }
-    
-    if (!validateForm()) {
-      setAttemptCount(prev => prev + 1);
-      return;
-    }
-    
-    setLoading(true);
-    setAttemptCount(prev => prev + 1);
 
     try {
-      if (isLogin) {
-        const { error } = await signIn(email.trim(), password);
-        if (error) {
-          console.error('Login error:', error);
-          reportSecurityIssue('failed_auth_attempt', { 
-            type: 'login',
-            email: email.trim(),
-            error: error.message
-          });
-          
-          toast({
-            title: "Login failed",
-            description: error.message,
-            variant: "destructive"
-          });
-        } else {
-          toast({
-            title: "Welcome back!",
-            description: "You've been logged in successfully."
-          });
-          setAttemptCount(0); // Reset on success
-        }
-      } else {
-        const { error } = await signUp(email.trim(), password, sanitizeContent(fullName.trim()));
-        if (error) {
-          console.error('Sign up error:', error);
-          reportSecurityIssue('failed_auth_attempt', { 
-            type: 'signup',
-            email: email.trim(),
-            error: error.message
-          });
-          
-          toast({
-            title: "Sign up failed",
-            description: error.message,
-            variant: "destructive"
-          });
-        } else {
-          toast({
-            title: "Account created!",
-            description: "Welcome! Let's set up your profile."
-          });
-          setAttemptCount(0); // Reset on success
-        }
+      const { error } = await secureSignIn(emailValidation.sanitized, signInData.password);
+      if (error) {
+        setError(error.message);
       }
-    } catch (error) {
-      console.error('Auth error:', error);
-      reportSecurityIssue('auth_system_error', { error: String(error) });
-      
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive"
-      });
+    } catch (err) {
+      setError('An unexpected error occurred');
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
-  // Prevent form submission if too many attempts
-  const isBlocked = attemptCount > 5;
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+
+    // Validate inputs
+    const emailValidation = validateInput('signUpEmail', signUpData.email, 'email');
+    const nameValidation = validateInput('fullName', signUpData.fullName);
+    
+    if (!emailValidation.isValid || !nameValidation.isValid) {
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (signUpData.password !== signUpData.confirmPassword) {
+      setError('Passwords do not match');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (signUpData.password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const { error } = await secureSignUp(
+        emailValidation.sanitized, 
+        signUpData.password, 
+        nameValidation.sanitized,
+        signUpData.role
+      );
+      
+      if (error) {
+        setError(error.message);
+      } else {
+        setError('');
+        // Show success message or redirect
+      }
+    } catch (err) {
+      setError('An unexpected error occurred');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="mb-8">
-          <Link 
-            to="/" 
-            className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-6"
-          >
-            <ArrowLeft size={16} className="mr-2" />
-            Back to home
-          </Link>
-          
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              {isLogin ? 'Welcome back' : 'Start Your Journey'}
-            </h1>
-            <p className="text-gray-600">
-              {isLogin 
-                ? 'Sign in to your CareerAI Pro account' 
-                : 'Create your account and unlock AI-powered career development'
-              }
-            </p>
-          </div>
+        {/* Logo */}
+        <div className="text-center mb-8">
+          <YourTalentLogo size="lg" />
+          <p className="text-gray-600 mt-2">Your career growth platform</p>
         </div>
 
-        <Card className="p-8 shadow-lg border-0 bg-white">
-          {isBlocked && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
-              <p className="text-sm text-red-600">
-                Too many failed attempts. Please wait before trying again.
-              </p>
-            </div>
-          )}
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                  required={!isLogin}
-                  className="h-12"
-                  disabled={isBlocked}
-                  maxLength={100}
-                />
-                {errors.fullName && (
-                  <p className="text-sm text-red-600">{errors.fullName}</p>
-                )}
-              </div>
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-center">Welcome</CardTitle>
+            <CardDescription className="text-center">
+              Sign in to your account or create a new one
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {/* Rate Limiting Warning */}
+            {isBlocked && (
+              <Alert className="mb-4" variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Too many attempts. Please wait {Math.ceil(blockTimeRemaining / 1000)} seconds.
+                </AlertDescription>
+              </Alert>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                required
-                className="h-12"
-                disabled={isBlocked}
-                maxLength={254}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-600">{errors.email}</p>
-              )}
-            </div>
+            {/* Error Alert */}
+            {error && (
+              <Alert className="mb-4" variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  required
-                  className="h-12 pr-12"
-                  disabled={isBlocked}
-                  maxLength={128}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-12 w-12 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={isBlocked}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </Button>
-              </div>
-              {errors.password && (
-                <p className="text-sm text-red-600">{errors.password}</p>
-              )}
-            </div>
+            <Tabs defaultValue="signin" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="signin">Sign In</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="signin" className="space-y-4">
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-email">Email</Label>
+                    <Input
+                      id="signin-email"
+                      type="email"
+                      placeholder="Enter your email"
+                      value={signInData.email}
+                      onChange={(e) => setSignInData(prev => ({ ...prev, email: e.target.value }))}
+                      required
+                      disabled={isSubmitting || isBlocked}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-password">Password</Label>
+                    <div className="relative">
+                      <Input
+                        id="signin-password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        value={signInData.password}
+                        onChange={(e) => setSignInData(prev => ({ ...prev, password: e.target.value }))}
+                        required
+                        disabled={isSubmitting || isBlocked}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                        disabled={isSubmitting || isBlocked}
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    disabled={isSubmitting || isBlocked}
+                  >
+                    {isSubmitting ? 'Signing In...' : 'Sign In'}
+                  </Button>
+                </form>
+              </TabsContent>
+              
+              <TabsContent value="signup" className="space-y-4">
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name">Full Name</Label>
+                    <Input
+                      id="signup-name"
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={signUpData.fullName}
+                      onChange={(e) => setSignUpData(prev => ({ ...prev, fullName: e.target.value }))}
+                      required
+                      disabled={isSubmitting || isBlocked}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">Email</Label>
+                    <Input
+                      id="signup-email"
+                      type="email"
+                      placeholder="Enter your email"
+                      value={signUpData.email}
+                      onChange={(e) => setSignUpData(prev => ({ ...prev, email: e.target.value }))}
+                      required
+                      disabled={isSubmitting || isBlocked}
+                    />
+                  </div>
 
-            <Button 
-              type="submit" 
-              className="w-full h-12 bg-openai-green hover:bg-openai-green/90 text-white font-semibold"
-              disabled={loading || isBlocked}
-            >
-              {loading ? (
-                <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isLogin ? 'Signing in...' : 'Creating account...'}</span>
-                </div>
-              ) : (
-                isLogin ? 'Sign In' : 'Start Your Journey'
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              {isLogin ? "New to CareerAI Pro?" : "Already have an account?"}
-              <Button
-                variant="link"
-                className="p-0 ml-1 text-openai-green hover:text-openai-green/80"
-                onClick={() => {
-                  setIsLogin(!isLogin);
-                  setErrors({});
-                  setEmail('');
-                  setPassword('');
-                  setFullName('');
-                  setAttemptCount(0); // Reset attempts when switching forms
-                }}
-                disabled={isBlocked}
-              >
-                {isLogin ? 'Start your journey' : 'Sign in'}
-              </Button>
-            </p>
-          </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-role">I am a...</Label>
+                    <Select
+                      value={signUpData.role}
+                      onValueChange={(value) => setSignUpData(prev => ({ ...prev, role: value }))}
+                      disabled={isSubmitting || isBlocked}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="user">Candidate/Job Seeker</SelectItem>
+                        <SelectItem value="recruiter">Recruiter</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password">Password</Label>
+                    <Input
+                      id="signup-password"
+                      type="password"
+                      placeholder="Create a password (min 8 chars)"
+                      value={signUpData.password}
+                      onChange={(e) => setSignUpData(prev => ({ ...prev, password: e.target.value }))}
+                      required
+                      disabled={isSubmitting || isBlocked}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-confirm">Confirm Password</Label>
+                    <Input
+                      id="signup-confirm"
+                      type="password"
+                      placeholder="Confirm your password"
+                      value={signUpData.confirmPassword}
+                      onChange={(e) => setSignUpData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                      required
+                      disabled={isSubmitting || isBlocked}
+                    />
+                  </div>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    disabled={isSubmitting || isBlocked}
+                  >
+                    {isSubmitting ? 'Creating Account...' : 'Create Account'}
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
         </Card>
+        
+        <div className="text-center text-sm text-gray-500 mt-4">
+          <p>Protected by advanced security measures</p>
+        </div>
       </div>
     </div>
   );

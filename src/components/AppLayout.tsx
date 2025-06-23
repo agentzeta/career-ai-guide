@@ -3,10 +3,11 @@ import React from 'react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import YourTalentLogo from './common/YourTalentLogo';
+import UserModeIndicator from './UserModeIndicator';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Settings, User, LogOut, HelpCircle, FileText, ChevronDown } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useEnhancedAuth } from '@/contexts/EnhancedAuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +21,7 @@ interface AppLayoutProps {
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { user, signOut } = useAuth();
+  const { user, signOut } = useEnhancedAuth();
 
   return (
     <SidebarProvider>
@@ -36,6 +37,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               </div>
               
               <div className="flex items-center space-x-4">
+                <UserModeIndicator />
+                
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="flex items-center space-x-2">
