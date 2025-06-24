@@ -47,7 +47,12 @@ export const useSecureInput = () => {
       });
     }
 
-    return result;
+    // Return a proper ValidationResult with sanitized property
+    return {
+      isValid: result.isValid,
+      sanitized: file.name, // Use filename as sanitized value
+      errors: result.errors
+    };
   }, [toast]);
 
   const getFieldValidation = useCallback((fieldName: string) => {

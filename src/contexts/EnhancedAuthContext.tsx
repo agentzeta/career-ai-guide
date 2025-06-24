@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,7 +18,7 @@ interface EnhancedAuthContextType {
   secureSignUp: (email: string, password: string, fullName?: string, role?: string) => Promise<{ error: any }>;
   secureSignIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
-  switchUserMode: (newMode: string) => Promise<void>;
+  switchUserMode: (newMode: 'user' | 'recruiter' | 'admin') => Promise<void>;
   hasPermission: (permission: string) => boolean;
   isBlocked: boolean;
   blockTimeRemaining: number;
@@ -203,15 +202,9 @@ export const EnhancedAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   };
 
-  const switchUserMode = async (newMode: string) => {
+  const switchUserMode = async (newMode: 'user' | 'recruiter' | 'admin') => {
     if (!user) return;
     
-    // Validate the new mode
-    const validModes = ['user', 'recruiter', 'admin'];
-    if (!validModes.includes(newMode)) {
-      throw new Error('Invalid user mode');
-    }
-
     try {
       // Check if user already has this role
       const { data: existingRole } = await supabase
@@ -227,24 +220,13 @@ export const EnhancedAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
           .from('user_roles')
           .insert({
             user_id: user.id,
-            role: newMode as any
+            role: newMode
           });
 
         if (error) {
           console.error('Error adding role:', error);
           return;
         }
-      }
-
-      // Update profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ user_mode: newMode as any })
-        .eq('id', user.id);
-
-      if (profileError) {
-        console.error('Error updating profile:', profileError);
-        return;
       }
 
       setUserRole(newMode);
