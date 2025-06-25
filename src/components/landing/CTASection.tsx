@@ -2,14 +2,14 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useEnhancedAuth } from "@/contexts/EnhancedAuthContext";
 
 interface CTASectionProps {
   onGetStarted: () => void;
 }
 
 const CTASection: React.FC<CTASectionProps> = ({ onGetStarted }) => {
-  const { user } = useAuth();
+  const { user } = useEnhancedAuth();
 
   return (
     <section className="px-6 py-20">
