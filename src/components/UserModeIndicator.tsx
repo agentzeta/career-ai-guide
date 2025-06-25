@@ -2,7 +2,7 @@
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { User, Crown, Briefcase, Settings } from 'lucide-react';
+import { User, Crown, Shield, Settings } from 'lucide-react';
 import { useEnhancedAuth } from '@/contexts/EnhancedAuthContext';
 import {
   DropdownMenu,
@@ -21,8 +21,8 @@ const UserModeIndicator: React.FC = () => {
     switch (mode) {
       case 'admin':
         return <Crown className="w-3 h-3" />;
-      case 'recruiter':
-        return <Briefcase className="w-3 h-3" />;
+      case 'moderator':
+        return <Shield className="w-3 h-3" />;
       default:
         return <User className="w-3 h-3" />;
     }
@@ -32,7 +32,7 @@ const UserModeIndicator: React.FC = () => {
     switch (mode) {
       case 'admin':
         return 'bg-red-100 text-red-800 border-red-200';
-      case 'recruiter':
+      case 'moderator':
         return 'bg-blue-100 text-blue-800 border-blue-200';
       default:
         return 'bg-green-100 text-green-800 border-green-200';
@@ -43,10 +43,10 @@ const UserModeIndicator: React.FC = () => {
     switch (mode) {
       case 'admin':
         return 'Admin';
-      case 'recruiter':
-        return 'Recruiter';
+      case 'moderator':
+        return 'Moderator';
       default:
-        return 'Candidate';
+        return 'User';
     }
   };
 
@@ -69,14 +69,14 @@ const UserModeIndicator: React.FC = () => {
             className="cursor-pointer"
           >
             <User className="w-4 h-4 mr-2" />
-            Switch to Candidate
+            Switch to User
           </DropdownMenuItem>
           <DropdownMenuItem 
-            onClick={() => switchUserMode('recruiter')}
+            onClick={() => switchUserMode('moderator')}
             className="cursor-pointer"
           >
-            <Briefcase className="w-4 h-4 mr-2" />
-            Switch to Recruiter
+            <Shield className="w-4 h-4 mr-2" />
+            Switch to Moderator
           </DropdownMenuItem>
           {hasPermission('manage_users') && (
             <DropdownMenuItem 

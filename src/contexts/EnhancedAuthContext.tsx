@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,7 +7,7 @@ import { SecurityValidator, RateLimiter } from '@/utils/enhancedValidation';
 interface UserRole {
   id: string;
   user_id: string;
-  role: 'user' | 'recruiter' | 'admin';
+  role: 'user' | 'moderator' | 'admin';
   created_at: string;
 }
 
@@ -18,7 +19,7 @@ interface EnhancedAuthContextType {
   secureSignUp: (email: string, password: string, fullName?: string, role?: string) => Promise<{ error: any }>;
   secureSignIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
-  switchUserMode: (newMode: 'user' | 'recruiter' | 'admin') => Promise<void>;
+  switchUserMode: (newMode: 'user' | 'moderator' | 'admin') => Promise<void>;
   hasPermission: (permission: string) => boolean;
   isBlocked: boolean;
   blockTimeRemaining: number;
@@ -202,7 +203,7 @@ export const EnhancedAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   };
 
-  const switchUserMode = async (newMode: 'user' | 'recruiter' | 'admin') => {
+  const switchUserMode = async (newMode: 'user' | 'moderator' | 'admin') => {
     if (!user) return;
     
     try {
@@ -240,7 +241,7 @@ export const EnhancedAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     
     const permissions: Record<string, string[]> = {
       'user': ['view_jobs', 'apply_jobs', 'save_jobs'],
-      'recruiter': ['view_jobs', 'create_jobs', 'manage_own_jobs', 'view_candidates'],
+      'moderator': ['view_jobs', 'create_jobs', 'manage_own_jobs', 'view_candidates'],
       'admin': ['view_jobs', 'create_jobs', 'manage_all_jobs', 'manage_users', 'view_analytics']
     };
 
