@@ -1,7 +1,7 @@
+
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import AppLayout from '@/components/AppLayout';
+import { useEnhancedAuth } from '@/contexts/EnhancedAuthContext';
 import Header from '@/components/landing/Header';
 import HeroSection from '@/components/landing/HeroSection';
 import FeaturesGrid from '@/components/landing/FeaturesGrid';
@@ -16,7 +16,7 @@ import { CallToActionSection } from '@/components/dashboard/CallToActionSection'
 import PreviewButton from '@/components/ui/preview-button';
 
 const Index = () => {
-  const { user } = useAuth();
+  const { user } = useEnhancedAuth();
   const navigate = useNavigate();
 
   const handleGetStarted = () => {
@@ -27,20 +27,18 @@ const Index = () => {
     }
   };
 
-  // If user is logged in, show dashboard content with AppLayout
+  // If user is logged in, show dashboard content
   if (user) {
     return (
-      <AppLayout>
-        <div className="space-y-8">
-          <WelcomeHeader />
-          <QuickActionsGrid />
-          <UserStatsSection />
-          <RecentActivitySection />
-          <MarketingStatsSection />
-          <CallToActionSection />
-        </div>
+      <div className="space-y-8">
+        <WelcomeHeader />
+        <QuickActionsGrid />
+        <UserStatsSection />
+        <RecentActivitySection />
+        <MarketingStatsSection />
+        <CallToActionSection />
         <PreviewButton />
-      </AppLayout>
+      </div>
     );
   }
 
